@@ -84,7 +84,7 @@ npm run dev
 <pre><code class="language-bash">npm test              # unit tests, no database needed
 npm run typecheck     # frontend and server
 npm run format:check
-npm run test:db       # applies the migration to a throwaway Postgres in Docker
+npm run test:db       # applies the migrations to a throwaway Postgres in Docker (CI runs it too)
 </code></pre>
 <p>CI (<code>.github/workflows/deploy.yml</code>) runs the first three, builds both the demo and the real site, and fails on any of them. Run <code>npm run format</code> before you commit.</p>
 <p>Use Node 26, the version in <code>.nvmrc</code> (CI reads the same file). With <a href="https://github.com/Schniz/fnm">fnm</a>, run <code>fnm use</code> in the repository, or <code>fnm install</code> the first time. Tests need a Node that can load <code>.ts</code> files; some Linux distributions ship a Node without TypeScript support, and the tests fail on the first import.</p>

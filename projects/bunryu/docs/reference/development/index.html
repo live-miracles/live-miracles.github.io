@@ -107,11 +107,10 @@ bonded-input status.</p>
 <p><strong>4. Start the app</strong> (terminal 3):</p>
 <pre><code class="language-bash">npm run dev           # tsx watch + tsc watch + tailwind watch
 </code></pre>
-<p>A fresh database is seeded with the <code>dashboard_password</code> in <code>bunryu.json</code>, which
-the repo ships as <code>admin</code> for development only (the installer and the Docker image
-never use that file). The app has no built-in default: if you empty or delete that
-line it refuses to start on a fresh database, unless <code>BUNRYU_DASHBOARD_PASSWORD</code> is
-set. Later starts use the hash stored in the database.</p>
+<p><code>npm run dev</code> seeds a fresh database with the password <code>admin</code>, or
+<code>BUNRYU_DASHBOARD_PASSWORD</code> when it is set. The app itself has no default: started
+another way on a fresh database without that variable, it refuses to start. Later
+starts use the hash stored in the database.</p>
 <p>There are no migrations. When a change bumps the schema version, <code>npm run dev</code> finds
 the old <code>db.sqlite</code> before it starts the watchers and asks whether to wipe it. Answer
 <code>y</code> and the file is deleted and the app creates a fresh database; anything else leaves

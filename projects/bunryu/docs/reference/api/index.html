@@ -267,7 +267,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/settings/key-vault</code></td>
-<td>Save the Key Vault link <code>{ url, secret? }</code> and apply it at once. An empty <code>secret</code> keeps the saved one (needed the first time); an empty <code>url</code> turns the reports off and forgets it. Answers <code>{ keyVault }</code>, the link without its secret (<code>{ url, secretSet }</code>, or <code>null</code> when off). <code>400</code> for a value that is not valid or a host that is link-local or unspecified; nothing is saved then</td>
+<td>Save the Key Vault link <code>{ url, secret? }</code> and apply it at once. An empty <code>secret</code> keeps the saved one (needed the first time and when the <code>url</code> moves to another origin); an empty <code>url</code> turns the reports off and forgets it. Answers <code>{ keyVault }</code>, the link without its secret (<code>{ url, secretSet }</code>, or <code>null</code> when off). <code>400</code> for a value that is not valid or a host that is link-local or unspecified; nothing is saved then</td>
 </tr>
 <tr>
 <td>POST</td>

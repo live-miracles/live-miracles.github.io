@@ -90,9 +90,9 @@
 in the app root; the native install keeps it at <code>/etc/bunryu/bunryu.json</code> next to
 <code>srs.conf</code> and <code>goryu.json</code> (outside the git checkout, which every update resets)
 and the unit points the app at it with <code>BUNRYU_CONFIG</code>. The Docker image keeps it
-in the <code>/data</code> volume. The installer and the Docker entrypoint set only <code>port</code>, the
-file paths and <code>dashboard_password</code>; every other setting you add stays when you
-update.</p>
+in the <code>/data</code> volume. The installer and the Docker entrypoint set only <code>port</code> and the
+file paths; every other setting you add stays when you update. The dashboard password
+is not in this file (see <code>BUNRYU_DASHBOARD_PASSWORD</code> below).</p>
 <p>The app reads <code>bunryu.json</code>, <code>srs.conf</code> and <code>goryu.json</code> once, when it starts:
 restart the app after changing any of them. SRS and Goryu read their own file only
 at startup too. If one of the three is missing or is not valid JSON, the app prints
@@ -120,7 +120,7 @@ which file and exits with status 78, which systemd does not restart (see
 <tr>
 <td><code>trust_proxy</code></td>
 <td><code>0</code></td>
-<td>Reverse-proxy hops whose <code>X-Forwarded-For</code> is trusted for client IPs (login rate limit, logs). Set <code>1</code> behind cloudflared/nginx; leave <code>0</code> when the port is reachable directly</td>
+<td>Reverse-proxy hops whose <code>X-Forwarded-For</code> is trusted for client IPs (login rate limit, logs). Set <code>1</code> behind cloudflared/nginx on this host. The header is used only when the connection comes from loopback, so a client reaching the port directly cannot set its own address, and a proxy on another machine is treated as the client</td>
 </tr>
 <tr>
 <td><code>database_path</code></td>
@@ -141,11 +141,6 @@ which file and exits with status 78, which systemd does not restart (see
 <td><code>ffprobe_path</code></td>
 <td><code>ffprobe</code></td>
 <td>FFprobe binary for input media probing and validation</td>
-</tr>
-<tr>
-<td><code>dashboard_password</code></td>
-<td>none (the repo&#39;s dev <code>bunryu.json</code> ships <code>admin</code>)</td>
-<td>Initial dashboard password, used only when the database has no password yet (first boot or after a reset). There is no default: with an empty database and no password the server does not start (exit status 78). The installer and the Docker image require one on a fresh install and never generate or print it. Stored in plain text; the installer sets the file to mode <code>0600</code></td>
 </tr>
 <tr>
 <td><code>stream_key_count</code></td>
@@ -302,7 +297,8 @@ once a minute, and at once when an output or an input changes status (at most on
 (<code>Authorization: Bearer &lt;token&gt;</code>) and the hash secret for the destination hashes, the same
 way Key Vault does, so the two always agree.</p>
 <p>A wrong value is refused when you save it, so the saved link always works as far as its
-format goes. The secret is never shown again: leave it empty to keep the saved one, and
+format goes. The secret is never shown again: leave it empty to keep the saved one (a link to
+another host needs it again, so the token is never sent to a host it was not entered for), and
 clear the link to turn the reports off (this also forgets it). The token and hash secret
 derived from it are stored in the database, like the server name (the secret itself is
 not), and the dashboard and <a href="/projects/bunryu/docs/reference/api/">API</a> return only whether it is set.</p>
@@ -466,8 +462,8 @@ counts as another version; an empty one is stamped.</p>
 </tr>
 <tr>
 <td><code>BUNRYU_DASHBOARD_PASSWORD</code></td>
-<td>the app, <code>server-install.sh</code>, Docker entrypoint</td>
-<td>Initial dashboard password, required when the database is empty (first install, a wipe, or an empty <code>/data</code> volume). Overrides <code>dashboard_password</code> in <code>bunryu.json</code></td>
+<td>the app, <code>server-install.sh</code>, <code>server-set-password.sh</code>, Docker entrypoint</td>
+<td>Initial dashboard password, required when the database is empty (first install, a wipe, or an empty <code>/data</code> volume); the installer asks for it when it is unset and it runs in a terminal. Only its hash is stored, in the database. There is no default: with an empty database and no password the server does not start (exit status 78). <code>npm run dev</code> uses <code>admin</code> when it is unset</td>
 </tr>
 <tr>
 <td><code>BUNRYU_CONFIG</code></td>

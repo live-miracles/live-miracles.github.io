@@ -138,12 +138,13 @@ docker run -d --name bunryu --restart unless-stopped \
 <code>bunryu.json</code>, the generated <code>srs.conf</code> / <code>goryu.json</code>, HLS
 previews and diagnostics. On every start the SRS and relay configs are
 refreshed from the image and keep their SRT passphrase, like a reinstall;
-<code>bunryu.json</code> keeps any setting you added and gets only the port, paths and
-password set.</li>
-<li><strong>Secrets</strong>: the first start needs <code>BUNRYU_DASHBOARD_PASSWORD</code> (it is stored
-as <code>dashboard_password</code> in <code>/data/bunryu.json</code>, so later starts don&#39;t) and
-otherwise stops with an error in the logs; it never generates or logs a
-password. The container does generate a random SRT passphrase.</li>
+<code>bunryu.json</code> keeps any setting you added and gets only the port and paths
+set.</li>
+<li><strong>Secrets</strong>: the first start needs <code>BUNRYU_DASHBOARD_PASSWORD</code> of at least 12
+characters (only its hash is stored, in the database, so later starts don&#39;t)
+and otherwise stops with an
+error in the logs; it never generates or logs a password. To set a new one, see
+<a href="/projects/bunryu/docs/operations/security/#authentication">Authentication</a>. The container does generate a random SRT passphrase.</li>
 <li><strong>Public host</strong>: set <strong>Settings → Public Host</strong> to the address encoders use,
 so the dashboard&#39;s publish URLs are correct.</li>
 <li><strong>Limitations</strong>: the dashboard&#39;s SRS/relay/app log viewers read journald, so

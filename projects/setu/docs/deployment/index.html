@@ -195,10 +195,12 @@ this in the SQL editor (skip any secret that already exists):</li>
 select vault.create_secret(&#39;&lt;same-random-string&gt;&#39;, &#39;setu_email_dispatch_secret&#39;);
 </code></pre>
 <p><code>GMAIL_SENDER</code> must be the authorized mailbox&#39;s address (or one of its Gmail
-“Send mail as” aliases). Optional secrets: <code>EMAIL_SENDER_NAME</code> (defaults to
-<code>Live Stream Setu</code>), <code>EMAIL_REPLY_TO</code> (where replies should go instead of the
-sending mailbox), <code>EMAIL_TIME_ZONE</code> for session times (defaults to
-<code>Asia/Kolkata</code>). Addresses that should receive a copy of every email are
+“Send mail as” aliases). Optional secrets: <code>EMAIL_REPLY_TO</code> (where replies
+should go instead of the sending mailbox) and <code>EMAIL_TIME_ZONE</code> for session
+times (defaults to <code>Asia/Kolkata</code>). The sender name is managed by an Admin in
+the app (<strong>Other settings → Email sender name</strong>, stored in
+<code>home_content.email_sender_name</code>) and defaults to <code>Setu Team</code> until one
+is set. Addresses that should receive a copy of every email are
 managed by an Admin in the app (<strong>Other settings → Email copies (CC)</strong>, stored
 in the <code>email_cc_addresses</code> table), not as a secret; the dispatcher reads the
 list on every run. They are added alongside the request participants and the

@@ -102,13 +102,16 @@ password signs out every other session; new passwords must be ≥ 12 characters;
 the cookie gets <code>Secure</code> when the request came over TLS (directly or via
 <code>X-Forwarded-Proto: https</code>). Logins, logouts and password changes are logged
 with the client IP.</li>
-<li><strong>Login rate limit:</strong> 5 failures per minute per client, grouped per IPv6 /64.
-Behind a proxy set <code>trust_proxy</code>, or every user shares the proxy&#39;s address.</li>
+<li><strong>Login rate limit:</strong> 5 failures per minute per client, grouped per IPv6 /64. A wrong current
+password on a password change counts as a failure too.
+Behind a proxy on this host set <code>trust_proxy</code>, or every user shares the proxy&#39;s address;
+the forwarded address is taken only from a connection that comes from loopback.</li>
 <li><strong>Headers:</strong> <code>X-Frame-Options: DENY</code>, <code>frame-ancestors &#39;none&#39;</code>, <code>nosniff</code>,
 <code>Referrer-Policy: no-referrer</code>, a <code>Permissions-Policy</code> that turns off camera,
 microphone, location and payment, <code>Cross-Origin-Resource-Policy: same-origin</code>,
 <code>Strict-Transport-Security</code> when the request came over TLS, and <code>Cache-Control: no-store</code> on every <code>/api</code> answer (they carry stream keys and the SRT passphrase). A
-full CSP is not possible until the dashboard&#39;s inline event handlers are removed.</li>
+Content-Security-Policy runs only the dashboard&#39;s own script files: no inline script,
+inline event handlers or <code>eval</code>, and no other origin for scripts, API calls or media.</li>
 <li><strong>Cross-site writes:</strong> a <code>POST</code>/<code>DELETE</code> that the browser marks <code>Sec-Fetch-Site: cross-site</code> or <code>same-site</code> is refused with 403, on top of the <code>SameSite=Strict</code>
 cookie. Requests without that header (scripts, <code>curl</code>) are unaffected.</li>
 <li><strong>Logs are not redacted:</strong> journald, the diagnostics files, the output History
@@ -154,8 +157,15 @@ must be a hostname or IP. The dashboard escapes everything it renders on top of
 this. Existing longer names are kept but must comply when edited.</li>
 <li><strong>Installer ownership:</strong> <code>/opt/bunryu</code> is root-owned and read-only to the
 service user (root runs code from it on every update); the service user writes
-only to the data and config directories. <code>server-reset-password.sh</code> also signs
-out every existing session.</li>
+only to the data and config directories, and the installer reads and writes the
+files in them only as that user, so a symlink planted there cannot redirect a
+root write. It names any file there not owned by the service user (one edited
+with <code>sudo</code> and saved as a new file, say) instead of taking it over.
+<code>server-set-password.sh</code> also signs out every existing session.</li>
+<li><strong>SRS and Goryu run as their own user</strong> (<code>bunryu-media</code>), which can read only their
+two config files: the units hide the data directory (database, diagnostics), drop
+every capability and allow only ordinary system calls. A flaw in either cannot reach
+the database or the dashboard&#39;s processes.</li>
 <li><strong>Key Vault reports (optional):</strong> once the link is set in Settings the app makes one
 outbound HTTPS request a minute, carrying the bearer token. The URL must be <code>https</code>
 (plain <code>http</code> only for localhost) and must not resolve to a link-local or unspecified
@@ -199,11 +209,11 @@ incomplete id lands there rather than in <code>on_publish</code>.</li>
 <p>Never expose <code>1985</code> (SRS HTTP API) or <code>8081</code> (relay status) — the app only
 talks to those over loopback.</p>
 <h2 id="authentication">Authentication</h2>
-<p>The dashboard is protected by a password. <code>dashboard_password</code> in <code>bunryu.json</code> is only the <em>initial</em> password: it is hashed into the database on first boot, and ignored whenever the database already has a password. The installer requires one on a fresh install (<code>BUNRYU_DASHBOARD_PASSWORD</code>, or <code>dashboard_password</code> in <code>/etc/bunryu/bunryu.json</code>) and fails before changing anything if there is none; it never generates or prints a password, so none ends up in install logs. A reinstall that keeps the database needs none. The Docker image works the same way, and the app itself exits with status 78 (not restarted by systemd) if it finds an empty database and no password; there is no default password. Change it in <strong>Settings → Change Password</strong> after logging in — that updates the database only, not <code>bunryu.json</code>.</p>
-<p>To reset a forgotten password, set <code>dashboard_password</code> in <code>/etc/bunryu/bunryu.json</code>, then:</p>
-<pre><code class="language-bash">sudo bash /opt/bunryu/scripts/server-reset-password.sh
+<p>The dashboard is protected by a password, stored only as a salted scrypt hash in the database, never in a file. A fresh install asks for it (or takes <code>BUNRYU_DASHBOARD_PASSWORD</code> for an unattended install) and fails before changing anything if there is none; it never generates or prints a password, so none ends up in install logs. A reinstall that keeps the database needs none. The Docker image takes <code>BUNRYU_DASHBOARD_PASSWORD</code> on its first start, and the app itself exits with status 78 (not restarted by systemd) if it finds an empty database and no password; there is no default password. Change it in <strong>Settings → Change Password</strong> after logging in.</p>
+<p>To set a new password when it has been forgotten:</p>
+<pre><code class="language-bash">sudo bash /opt/bunryu/scripts/server-set-password.sh
 </code></pre>
-<p>This clears the stored password and restarts the service, which re-seeds it from <code>dashboard_password</code> in <code>/etc/bunryu/bunryu.json</code>. The script refuses to run when that field is empty.</p>
+<p>It asks for the new password, signs out every session and restarts the dashboard service. In Docker, run <code>docker exec -it -e BUNRYU_DASHBOARD_PASSWORD= bunryu node /app/dist/setPassword.js</code>, then <code>docker restart bunryu</code>.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/3-operations/1-security.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/usage/outputs/"><div class="text-muted caption">Previous</div><div class="font-semibold">Outputs</div></a>
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/operations/remote-access/"><div class="text-muted caption">Next</div><div class="font-semibold">Remote access (Cloudflare Tunnel)</div></a>
