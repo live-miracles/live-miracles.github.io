@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Bunryu is designed to keep running through long live events: failures are
 isolated to one output, recovered automatically where it is safe, and recorded
@@ -221,6 +221,12 @@ succeeds:</p>
 <td>An input whose last probe passed, when one of its outputs is killed for getting no input data or for a progress stall</td>
 <td>One ffprobe at once, at most one per pipeline per 5 minutes (<code>media-probe-requested</code> with <code>reason: output-watchdog</code>)</td>
 <td>An encoder that lost its source (an SDI feed switched off) keeps sending at the same bitrate with nothing decodable, so the connect-time probe stays green. A failing re-check turns the input red and the 30 s retry above watches for its recovery; outputs keep retrying meanwhile. Needs a running output. Why: <a href="/projects/bunryu/docs/reference/design-decisions/#re-probe-an-input-when-an-outputs-watchdog-finds-it-stuck-not-on-a-timer">Re-probe an input when an output&#39;s watchdog finds it stuck</a>.</td>
+</tr>
+<tr>
+<td>Streams not served</td>
+<td>Every live input and running shared encode</td>
+<td>Every 5 s poll, from SRS&#39;s clients list (no extra process)</td>
+<td>Reconnects the publisher, at most once per 10 minutes and 3 times in a row. See <a href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a>.</td>
 </tr>
 <tr>
 <td>Keyframe interval</td>
@@ -556,6 +562,31 @@ publish, and a new publisher restarts the measurement. SRT inputs are not checke
 with <code>srt_to_rtmp off</code> SRS does not count their frames (<code>frames</code> stays 0). An SRT
 input through Goryu has loss, drop and retransmission alerts from the relay; one
 sent straight to SRS port 10080 has no link-quality alerts today.</p>
+<h2 id="streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</h2>
+<p>SRS 6.0 can list a stream as publishing at its normal rate while sending nothing to
+anything that plays it (a <a href="/projects/bunryu/docs/operations/known-issues/#a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">known issue</a>
+with a race in SRS as its cause). A new publisher session cures it, and readers already
+waiting on the stream are then served without a restart.</p>
+<p>The health poll checks every live input and every running shared encode&#39;s internal
+stream against SRS&#39;s clients list, which it already reads. It counts the <strong>readers</strong> that
+joined during the current publisher session and are at least 10 s old: outputs, the input
+probe, a shared encode, a preview. A reader SRS has sent less than 64 KB is starved (a stuck
+one stays at about 4.4 KB; a healthy one has megabytes). When two different readers have
+been starved and none was fed, while the publisher sends at least 100 kbps, the stream is
+not served:</p>
+<ul>
+<li>on an input, a <code>stream-not-served</code> error alert, which turns the input red;</li>
+<li>the publisher&#39;s SRS connection is ended (<code>DELETE /api/v1/clients/&lt;id&gt;</code>), so it publishes
+again: an RTMP encoder or an output reconnects by itself, the relay publishes an SRT input
+again, and a shared encode&#39;s FFmpeg exits and is restarted with its outputs;</li>
+<li>a <code>stream-not-served</code> diagnostics event with the starved readers and the result, and a
+<code>stream_not_served</code> pipeline-log line.</li>
+</ul>
+<p>Bounds: at most one reconnect per stream every 10 minutes, and at most 3 in a row for
+publisher sessions that were stuck again; the count starts over once a reader is fed or a
+session ends without being stuck. Nothing is done while SRS&#39;s clients list cannot be
+read. Detection takes about 15-20 s with outputs, about a minute with only the input probe.
+Why: <a href="/projects/bunryu/docs/reference/design-decisions/#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">the design decision</a>.</p>
 <h2 id="input-keyframe-interval">Input keyframe interval</h2>
 <p>Once per publisher, 60 s after its first successful probe, a second ffprobe reads the
 input&#39;s video packets for 12 s (demuxing only, no decoding) and measures the gaps
@@ -589,10 +620,10 @@ many times. It is reporting only, like the other alerts, and it clears once fewe
 than 3 disconnects remain inside the window. Each disconnect is still its own line in
 the pipeline log; the alert is what makes a pattern visible without reading it.</p>
 <p>Input alerts (<code>input-flapping</code>, <code>input-low-framerate</code>, <code>input-high-framerate</code>,
-<code>input-keyframe-interval</code>, <code>input-interlaced</code>) belong
+<code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>stream-not-served</code>) belong
 to the input itself, so they show on every input, RTMP included: the pipeline&#39;s
-status icon and the Inputs table&#39;s status and Issues column turn to warning, with the
-time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
+status icon and the Inputs table&#39;s status and Issues column turn to warning (error for
+<code>stream-not-served</code>), with the time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
 belated packets, latency, a bitrate collapse, forwarding) stay with the SRT relay views, and
 they set its status too: the relay&#39;s input half (its forward to SRS for the forwarding alert)
 turns to a warning, or an error for 5% or 1000 dropped packets in one 5 s interval, 10% loss, or
@@ -613,10 +644,12 @@ unless the format changed (see below). If the encoder&#39;s timeline restarted (
 see a discontinuity and may log timestamp warnings until the condition clears (see
 <a href="#input-timestamp-fault-detection">Input timestamp fault detection</a>); restarting the
 outputs by hand clears it, at the cost of dropping the destination connections.</p>
-<p><strong>Exception: a changed format.</strong> When the encoder reconnects with a different video
-codec, resolution or number of audio tracks, the running outputs cannot carry it (an
-output copying the stream cannot change its codec parameters mid-stream), so they are
-restarted. This needs no guess about why the encoder reconnected: the ffprobe result of
+<p><strong>Exception: a changed format.</strong> When the encoder reconnects with different video or
+audio codec parameters, the running outputs cannot carry it: an output copying the stream
+writes its codec headers once, at start, and keeps them (a test with FFmpeg 7.1 copying a
+High stream that turns to Main to FLV wrote one header, still High). A receiver that trusts
+the header can fail on a stream that no longer matches it, above all after a switch to a
+higher profile or level. So they are restarted. This needs no guess about why the encoder reconnected: the ffprobe result of
 the new publisher is compared with the last successful one for that pipeline.</p>
 <ul>
 <li>Only outputs that were already running before the new publisher connected are
@@ -624,7 +657,12 @@ restarted, 200 ms apart; one that started afterwards already reads the new strea
 Readers of a shared encode restart with it.</li>
 <li>A failed probe restarts nothing, and the comparison keeps the last good format. The
 first probe after a server start only records one.</li>
-<li>Frame rate and bitrate changes do not count.</li>
+<li>What counts: the video codec, profile, level and size, and for each audio track its
+codec, profile, sample rate and channels, plus the number of tracks. Frame rate and
+bitrate do not count (no header carries them; the <a href="#input-frame-rate">input frame rate</a>
+alert covers the first), nor do track tags and PIDs, nor the scan type, which only the
+<a href="#interlaced-input">interlaced warning</a> reports (ffprobe reads it from SEI data that
+can be absent from one probe and present in the next, which would restart for nothing).</li>
 <li>At most one such restart per pipeline per minute, so an encoder that alternates
 formats cannot start a restart storm; a change inside that window is only reported.</li>
 <li>Each restart is an <code>input-format-changed</code> diagnostics event (outputs restarted,

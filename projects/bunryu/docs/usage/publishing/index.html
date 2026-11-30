@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Publishing to a pipeline — Bunryu</title>
-    <meta name="description" content="A pipeline is one live input. Creating a pipeline assigns it a stream key; the pipeline panel&#39;s Publish to this input card shows one input mode at a time (RTMP or SRT), chosen with the buttons at its " />
+    <meta name="description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name, stream key (the next free one is selected) and group, and saving it creates the pipeline. The pipeline panel&#39;s " />
     <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/usage/publishing/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Publishing to a pipeline — Bunryu" />
-    <meta property="og:description" content="A pipeline is one live input. Creating a pipeline assigns it a stream key; the pipeline panel&#39;s Publish to this input card shows one input mode at a time (RTMP or SRT), chosen with the buttons at its " />
+    <meta property="og:description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name, stream key (the next free one is selected) and group, and saving it creates the pipeline. The pipeline panel&#39;s " />
     <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/usage/publishing/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,8 +86,9 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. Creating a pipeline assigns it a stream key;
-the pipeline panel&#39;s <strong>Publish to this input</strong> card shows one input mode at a
+            </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. The <strong>+</strong> at the top of the sidebar opens a form for its
+name, stream key (the next free one is selected) and group, and saving it creates the pipeline.
+The pipeline panel&#39;s <strong>Publish to this input</strong> card shows one input mode at a
 time (<strong>RTMP</strong> or <strong>SRT</strong>), chosen with the buttons at its top. It
 follows the encoder: when a publisher connects the card switches to the mode it is
 using (marked with a green dot; an encoder sending SRT straight to SRS opens the SRT mode
@@ -198,13 +199,17 @@ and each change is saved at once:</p>
 <ul>
 <li><strong>Add:</strong> the folder button beside <strong>+</strong> at the top of the list asks for a name.</li>
 <li><strong>Rename or delete:</strong> the pencil and bin on a group&#39;s header (shown on hover; a touch
-screen does not show them). Deleting asks first and does not delete the pipelines in it:
-they move out of any group.</li>
+screen does not show them). Deleting a group deletes the pipelines in it and their outputs,
+and asks first, listing them. As for deleting one pipeline, it is refused while any of
+those pipelines has an output that is not stopped: stop those outputs, or drag the pipeline
+into another group, first.</li>
 <li><strong>Reorder:</strong> drag a group&#39;s header or a pipeline&#39;s row (anywhere on it, not only the name);
 drop a pipeline on a group to move it in. A pipeline&#39;s group can also be set in its edit
 dialog.</li>
 <li><strong>Collapse:</strong> the arrow folds a group; the choice is kept per browser.</li>
 </ul>
+<p>A dropdown that lists pipelines (an output&#39;s destination pipeline, the Logs events filter) follows
+the sidebar&#39;s order, under a heading per group once groups are in use.</p>
 <h2 id="copy-a-configuration-to-another-server">Copy a configuration to another server</h2>
 <p><strong>Settings → Configuration</strong> has two buttons that copy every group, pipeline and output of
 this server and add them to another one, to set up a second Bunryu without retyping:</p>

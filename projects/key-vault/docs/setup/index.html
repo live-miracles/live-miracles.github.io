@@ -107,19 +107,17 @@
 <li><p>Authentication → URL Configuration: set the <strong>Site URL</strong> to the site&#39;s URL and add <code>https://&lt;your-site&gt;/**</code> under <strong>Redirect URLs</strong> (and <code>http://localhost:2837/**</code> if you want to sign in during local development). Until you do, Supabase&#39;s default Site URL sends you back to <code>http://localhost:3000</code> after signing in.</p>
 </li>
 <li><p>Set the function secrets. Run this from this repository, with the project ref given explicitly (<code>supabase link</code> is remembered per directory):</p>
-<pre><code class="language-bash">read -rs SECRET; echo   # paste the secret
-npx supabase secrets set \
+<pre><code class="language-bash">npx supabase secrets set \
   KEY_VAULT_APP_ORIGIN=https://&lt;your-site&gt; \
-  KEY_VAULT_SECRET=&quot;$SECRET&quot; \
   KEY_VAULT_OWNER_EMAILS=&quot;you@example.com,other@example.com&quot; \
   --project-ref &lt;project-ref&gt;
-unset SECRET
 npx supabase secrets list --project-ref &lt;project-ref&gt;
 </code></pre>
 <ul>
 <li><code>KEY_VAULT_APP_ORIGIN</code> is exactly the site&#39;s origin: no trailing slash, no path.</li>
 <li><code>KEY_VAULT_OWNER_EMAILS</code> is a comma-separated list of Google sign-in addresses. Owners can do everything in every event, and are the only ones who open the bunryu settings; for anyone who needs less, grant a role in the app. These owners are fixed: the app cannot remove them. Once signed in they can add other admins in the <strong>Admins</strong> dialog, who can be removed there and cannot open the bunryu settings. The first owner is how the first event and roles get created.</li>
-<li>The <code>list</code> should show all three <code>KEY_VAULT_*</code> names. Values are not shown afterwards, so keep your copies.</li>
+<li>The <code>list</code> should show both <code>KEY_VAULT_*</code> names.</li>
+<li>There is no secret to make for bunryu: Key Vault makes it the first time it is needed and keeps it in the database (step 5).</li>
 </ul>
 </li>
 </ol>
@@ -142,7 +140,7 @@ npx supabase secrets list --project-ref &lt;project-ref&gt;
 </tr>
 <tr>
 <td>&quot;The server is not configured.&quot;</td>
-<td><code>KEY_VAULT_SECRET</code> (or another <code>KEY_VAULT_*</code> secret) is missing, or <code>KEY_VAULT_SECRET</code> is shorter than 32 characters; compare <code>secrets list</code> with the three names above.</td>
+<td>A <code>KEY_VAULT_*</code> secret is missing; compare <code>secrets list</code> with the two names above.</td>
 </tr>
 <tr>
 <td>Build fails with &quot;Set KEY_VAULT_SUPABASE_URL …&quot;</td>
@@ -150,7 +148,7 @@ npx supabase secrets list --project-ref &lt;project-ref&gt;
 </tr>
 </tbody></table>
 <h2 id="5-turn-on-bunryu">5. Turn on bunryu</h2>
-<p>In bunryu open <strong>Settings &gt; Key Vault</strong> and enter the <strong>Link</strong> and the <strong>Secret</strong>, then <strong>Save</strong> and <strong>Send test report</strong>. Signed in as a Key Vault owner, click the bunryu indicator in the Key Vault header: it shows both values with copy buttons. The secret is the <code>KEY_VAULT_SECRET</code> from step 4; bunryu derives the token and the hash secret from it, as Key Vault does. If you ever change <code>KEY_VAULT_SECRET</code>, enter the new one in bunryu too. bunryu reports under its <strong>Server Name</strong> (Settings &gt; General); give each server its own.</p>
+<p>In bunryu open <strong>Settings &gt; Key Vault</strong> and enter the <strong>Link</strong> and the <strong>Secret</strong>, then <strong>Save</strong> and <strong>Send test report</strong>. Signed in as a Key Vault owner, click the bunryu indicator in the Key Vault header: it shows both values with copy buttons. Key Vault makes the secret the first time it is needed and keeps it in the database; bunryu derives the token and the hash secret from it, as Key Vault does. If the secret may have leaked, click <strong>Replace secret</strong> in the same dialog and enter the new one in every bunryu. The old one stops working at once, every bunryu server is forgotten, and destinations show &quot;Not set up yet&quot; until bunryu reports with the new one. bunryu reports under its <strong>Server Name</strong> (Settings &gt; General); give each server its own.</p>
 <p>Check, within two minutes:</p>
 <ul>
 <li><code>ingest_instances</code> has a row named after bunryu&#39;s Server Name and <code>stream_outputs</code> has one row per configured output.</li>

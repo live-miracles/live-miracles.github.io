@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Native install — Bunryu</title>
-    <meta name="description" content="The native install is the recommended way to run Bunryu in production. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
+    <meta name="description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/getting-started/install/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Native install — Bunryu" />
-    <meta property="og:description" content="The native install is the recommended way to run Bunryu in production. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
+    <meta property="og:description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/getting-started/install/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,8 +86,8 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#firewall-ports">Firewall ports</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-and-srt-relay-config">SRS and SRT relay config</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>The native install is the recommended way to run Bunryu in production. It
-targets Debian/Ubuntu on x86_64 and sets up three systemd services:</p>
+            </details><article class="readme min-w-0"><p>The native install is the supported way to run Bunryu in production; the
+<a href="/projects/bunryu/docs/getting-started/docker/">Docker image</a> is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:</p>
 <table>
 <thead>
 <tr>
@@ -190,6 +190,22 @@ publish/play hooks go to the app&#39;s separate loopback-only hook port (<code>h
 default <strong>8082</strong>), so neither can be reached from outside even with a permissive
 firewall. Neither port needs a firewall rule; check with <code>ss -tlnp</code> after install
 that 1985 and 8082 listen only on <code>127.0.0.1</code>.</p>
+<p><strong>Allow only your encoders&#39; IPs (recommended).</strong> On a cloud server, open the ingest
+ports (21935, 10080, 10081) only to the public IPs your encoders publish from, in the
+provider&#39;s firewall (on GCP, a VPC firewall rule with those source ranges). This is
+the recommended production setup: SRS&#39;s connection limit is shared by every client,
+including the server&#39;s own FFmpeg processes, and one host that holds enough
+connections open could block encoders from reconnecting. The allowlist keeps
+everyone else off the ingest ports. Before you turn it on:</p>
+<ul>
+<li>Add every network an encoder publishes from: the venue&#39;s line, a backup line and
+each SRT bonding leg. Cellular legs usually change IP, so if you cannot list them,
+leave the SRT ports open (they need the passphrase) and allowlist only the RTMP
+port.</li>
+<li>An encoder that is not on the list gets a refused or timed-out connection, with no
+sign of the cause in the dashboard. Keep the addresses in one rule that the event
+crew knows how to edit, and add a new venue&#39;s IP before the event.</li>
+</ul>
 <h2 id="srs-and-srt-relay-config">SRS and SRT relay config</h2>
 <p>The repository copies both runtime config files during install:</p>
 <ul>

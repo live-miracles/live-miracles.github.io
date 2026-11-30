@@ -128,7 +128,7 @@ FFmpeg process.</li>
 link-local/unspecified addresses (cloud metadata such as <code>169.254.169.254</code>), and
 loopback only on the app&#39;s own RTMP/SRT ports (pipeline-to-pipeline restreams).
 Hosts are resolved the way FFmpeg resolves them, so <code>2130706433</code> or <code>0x7f.1</code> are
-treated as loopback. Private LAN ranges and SRT <code>mode=listener</code> outputs are
+treated as loopback, and a URL with no host (<code>rtmp://:1985/...</code>) is refused. Private LAN ranges and SRT <code>mode=listener</code> outputs are
 deliberately allowed. Outputs saved before the check existed are re-checked at
 startup and stopped, with the reason shown in the dashboard. DNS that changes between the check and FFmpeg&#39;s own lookup
 cannot be ruled out.</li>
@@ -177,9 +177,10 @@ keys removed (see <a href="/projects/bunryu/docs/operations/configuration/#key-v
 <li><strong>Hooks:</strong> <code>/api/srs/*</code> is served only on <code>127.0.0.1:&lt;hook_port&gt;</code>; client IPs in
 hook bodies must be IP literals, so a request cannot forge log lines.</li>
 </ul>
-<p><strong>RTMP/SRT ingest ports (21935, 10080, 10081) are different</strong> — they have
-to stay open to the raw internet so OBS/hardware encoders can reach them, so
-they&#39;re hardened at the SRS/relay layer instead:</p>
+<p><strong>RTMP/SRT ingest ports (21935, 10080, 10081) are different</strong> — encoders
+have to reach them. The recommended setup opens them only to the encoders&#39; IPs in the
+cloud firewall (see <a href="/projects/bunryu/docs/getting-started/install/#firewall-ports">Firewall ports</a>),
+and they&#39;re also hardened at the SRS/relay layer:</p>
 <ul>
 <li>SRT (<code>10080</code>, <code>10081</code>) requires a passphrase, checked at the handshake
 before a connection is accepted at all. It can be replaced from Settings; see
@@ -192,8 +193,9 @@ ports are ingest-only — nothing can pull a stream back out through SRS
 directly.</li>
 <li>RTMP listens on a non-default port (<code>21935</code>, not <code>1935</code>) to cut down on
 generic scanner noise.</li>
-<li>Rejected publish/play attempts are logged with the attempted stream name
-(repeated rejections of the same key are throttled to one line a minute),
+<li>Rejected publish/play attempts are logged with the attempted stream name, cut
+to its first 128 characters (repeated rejections of the same key are throttled
+to one line a minute),
 but this app does not install fail2ban; see <a href="/projects/bunryu/docs/reference/design-decisions/#dont-ban-abusive-ingest-clients-with-fail2ban">Don&#39;t ban abusive ingest clients with fail2ban</a>.</li>
 <li>Rejected publishes also appear in the dashboard under the pipeline list
 (&quot;Rejected publish attempts&quot;, kept for 5 minutes): one row per <code>keyNN</code> label,

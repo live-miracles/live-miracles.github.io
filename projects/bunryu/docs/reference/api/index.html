@@ -112,7 +112,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>GET</td>
 <td><code>/api/health</code></td>
-<td>Live input/output status snapshot (refreshed every 5s). An output has <code>warningReason</code> and <code>warningSinceMs</code> (when that warning began), and <code>nextRetryAtMs</code>, when its pending retry after a failure is due (else <code>null</code>); each pipeline alert has <code>sinceMs</code>, the time its current episode started, which stays the same while the alert lasts. An alert is one episode until it has been absent for six polls (~30 s). <code>pipelines.&lt;id&gt;.input.keyframes</code> is the keyframe check of the current publisher, <code>{ windowSec, spanSec, keyframes, meanGapSec, maxGapSec, checkedAt }</code> (<code>null</code> until it has run, or if it failed; <code>meanGapSec</code> is <code>null</code> below two keyframes), and the <code>input-keyframe-interval</code> alert is raised from it. <code>hostAlerts</code> lists the open host resource alerts, at most one per resource: `{ kind: &#39;cpu&#39;</td>
+<td>Live input/output status snapshot (refreshed every 5s). An output has <code>warningReason</code> and <code>warningSinceMs</code> (when that warning began), and <code>nextRetryAtMs</code>, when its pending retry after a failure is due (else <code>null</code>); each pipeline alert has <code>sinceMs</code>, the time its current episode started, which stays the same while the alert lasts. An alert is one episode until it has been absent for six polls (~30 s). <code>pipelines.&lt;id&gt;.input.keyframes</code> is the keyframe check of the current publisher, <code>{ windowSec, spanSec, keyframes, meanGapSec, maxGapSec, checkedAt }</code> (<code>null</code> until it has run, or if it failed; <code>meanGapSec</code> is <code>null</code> below two keyframes), and the <code>input-keyframe-interval</code> alert is raised from it. The <code>stream-not-served</code> alert (<code>error</code>) means SRS receives the input but has sent nothing to the readers that played it; its publisher is reconnected (see <a href="/projects/bunryu/docs/operations/reliability/#streams-srs-receives-but-does-not-serve">Reliability</a>). <code>hostAlerts</code> lists the open host resource alerts, at most one per resource: `{ kind: &#39;cpu&#39;</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -277,7 +277,12 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/settings/pipeline-groups</code></td>
-<td>Replace the sidebar pipeline groups <code>{ groups: [{ id?, name }] }</code></td>
+<td>Replace the sidebar pipeline groups <code>{ groups: [{ id?, name }] }</code>. A group left out is deleted only if it has no pipelines (<code>409</code> otherwise, nothing saved); delete a group that has pipelines with the next route</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/settings/pipeline-groups/:id</code></td>
+<td>Delete the group and every pipeline in it, with their outputs, as <code>DELETE /api/pipelines/:id</code> does for each. <code>409</code> and nothing deleted while any of those pipelines has an output of yours that is not stopped; the error names them. <code>404</code> for an unknown group</td>
 </tr>
 <tr>
 <td>POST</td>

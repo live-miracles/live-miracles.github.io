@@ -249,7 +249,8 @@ as they join and leave.</li>
 between <code>ok</code>, <code>warn</code> and <code>error</code>, with the reason; the pipeline log gets a
 <code>leg_degraded</code>, <code>leg_failed</code> or <code>leg_recovered</code> line, at most 4 a minute per pipeline.</li>
 <li><strong>Publish hooks:</strong> <code>publish-allowed</code>, and <code>publish-rejected</code> for each rejection
-that is logged. Repeats are throttled to one journal line per minute per key.
+that is logged. Repeats are throttled: an allowed publish to one journal line per
+10 seconds per pipeline, a rejection to one per minute per key.
 The number not logged goes on the next line, or, if the attempts stopped, on a
 summary line once the minute is over (written on the next hook call or
 dashboard refresh).</li>

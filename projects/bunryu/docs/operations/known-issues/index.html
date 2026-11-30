@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-overview-is-one-long-page">The Overview is one long page</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#short-cpu-spikes-from-host-package-inventory-checks-every-10-min">Short CPU spikes from host package inventory checks every 10 min</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-input-outage-over-5-s-makes-shared-encodes-restart-when-the-input-returns">An input outage over 5 s makes shared encodes restart when the input returns</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-shared-encode-can-stay-up-while-its-outputs-cannot-read-it">A shared encode can stay up while its outputs cannot read it</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS srt_to_rtmp damages audio and video (avoided, not used)</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-logs-srts_broken-errors-for-every-srt-play-disconnect-including-clean-ones">SRS logs SRTS_BROKEN errors for every SRT play disconnect, including clean ones</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-overview-is-one-long-page">The Overview is one long page</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#short-cpu-spikes-from-host-package-inventory-checks-every-10-min">Short CPU spikes from host package inventory checks every 10 min</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-input-outage-over-5-s-makes-shared-encodes-restart-when-the-input-returns">An input outage over 5 s makes shared encodes restart when the input returns</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS srt_to_rtmp damages audio and video (avoided, not used)</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-logs-srts_broken-errors-for-every-srt-play-disconnect-including-clean-ones">SRS logs SRTS_BROKEN errors for every SRT play disconnect, including clean ones</a></li>
               </ol>
             </details><article class="readme min-w-0"><h2 id="the-overview-is-one-long-page">The Overview is one long page</h2>
 <p>The Overview lists every input and then every output in one scrolling page (about 32
@@ -118,16 +118,41 @@ read the input directly (plain copy, several tracks, or a recipe used by only on
 output) are not interrupted. See
 <a href="/projects/bunryu/docs/operations/reliability/#shared-encodes">Reliability</a>. Workaround: none needed; the
 history records are expected after an input outage.</p>
-<h2 id="a-shared-encode-can-stay-up-while-its-outputs-cannot-read-it">A shared encode can stay up while its outputs cannot read it</h2>
-<p>On 2026-10-25 a <a href="/projects/bunryu/docs/usage/outputs/#shared-encodes">shared encode</a> kept running
-and writing at its normal bitrate for 25 minutes while every output reading it
-(several YouTube keys) failed to get any data from it, restarted about every 50 s and
-was stopped after 5 failed attempts. Pipelines started at the same moment with the
-same settings were fine. Restarting the shared encode cleared it. The cause inside
-SRS or the encode is not established. The output&#39;s History now reads &quot;No input data&quot; and
-shows the shared encode&#39;s and SRS&#39;s state, which should show it the next time.
-Workaround: stop every output of the pipeline, wait about 20 s until its shared
-encode stops, then start them again. Details in
+<h2 id="a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</h2>
+<p>SRS can list a stream as publishing at its normal rate while sending <strong>no media to
+anything that plays it</strong>: a player gets the handshake and the play status, then
+nothing. The publisher itself is healthy. Seen twice:</p>
+<ul>
+<li>2026-10-25: a <a href="/projects/bunryu/docs/usage/outputs/#shared-encodes">shared encode</a> ran and wrote
+normally for 25 minutes while every output reading it (several YouTube keys) got no
+data, restarted about every 50 s and was stopped after 5 failed attempts. Pipelines
+started at the same moment with the same settings were fine.</li>
+<li>2026-11-30: after a full restart of the services, one of ten inputs fed by another
+pipeline&#39;s outputs stayed red (&quot;ffprobe did not detect a readable media stream&quot;).
+It repeated on every full restart, on a different input each time, and not when the
+publishers alone were restarted.</li>
+</ul>
+<p>Bunryu now <a href="/projects/bunryu/docs/operations/reliability/#streams-srs-receives-but-does-not-serve">finds it and reconnects the publisher</a>:
+the input shows a <code>stream-not-served</code> alert, and its publisher (an RTMP encoder, the relay&#39;s
+publish of an SRT input, an output feeding the input, a shared encode) is disconnected so
+that it publishes again.
+Disconnecting the stuck publisher cleared it within 5 s in a test, and readers waiting
+on the stream were then served without a restart. Workaround when that does not happen
+(an encoder that does not reconnect by itself, or 3 reconnects that did not help): restart the encoder, or the output that feeds the input; for a shared
+encode, stop every output of the pipeline, wait about 20 s until the encode stops, then
+start them again. The cause is a bug in SRS 6.0:
+a new stream&#39;s source can be removed from SRS&#39;s pool by its cleanup timer before
+its publisher has finished publishing, so the publisher and every later player end
+up on different sources. It is fixed upstream in 7.0.127 and 8.x (ossrs/srs#4449)
+and not in 6.0, including the 6.0.195 this server runs, so an SRS upgrade fixes it for
+good. Only a publish that finds no source in SRS is at risk (SRS keeps one about 2
+minutes after its publisher and players leave): every stream after an SRS restart, an
+encoder going live or coming back after a longer break, a shared encode starting. It is
+more likely when the <code>on_publish</code> hook is slow, as while the server starts. Details in
+<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-11-30-srs-accepts-publisher-but-serves-no-media.md">the 2026-11-30 report</a>
+and
+<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-10-25-shared-encode-unreadable-youtube-outputs-failing.md">the 2026-10-25 one</a>,
+and in
 <a href="/projects/bunryu/docs/reference/design-decisions/#an-output-that-never-connected-is-reported-as-waiting-for-input-and-restarts-record-the-input-source">the design decision</a>.</p>
 <h2 id="srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS <code>srt_to_rtmp</code> damages audio and video (avoided, not used)</h2>
 <p>SRS&#39;s native <code>srt_to_rtmp</code> remuxes an SRT publish into the RTMP layer so it can
