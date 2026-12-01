@@ -145,18 +145,20 @@ stops cleanly on <code>docker stop</code>. It is linux/amd64 only, like the rele
 release publishes it as <code>nandisha0/goryu</code> on Docker Hub and <code>ghcr.io/live-miracles/goryu</code>,
 tagged <code>X.Y.Z</code>, <code>X.Y</code> and <code>latest</code>; pin an exact version for anything long-lived.</p>
 <pre><code class="language-bash">docker run -d --name goryu --network host --restart unless-stopped \
-  -v &quot;$PWD/goryu.json:/etc/goryu/goryu.json:ro&quot; nandisha0/goryu:3.4.0
+  -v &quot;$PWD/goryu.json:/etc/goryu/goryu.json:ro&quot; nandisha0/goryu:3.6.0
 curl http://127.0.0.1:8081/status
 </code></pre>
 <p>To build it yourself instead (the image installs a published release):</p>
 <pre><code class="language-bash">docker build --no-cache -t goryu docker                                  # newest release
-docker build --build-arg GORYU_VERSION=v3.4.0 -t goryu:v3.4.0 docker     # a pinned one
+docker build --build-arg GORYU_VERSION=v3.6.0 -t goryu:v3.6.0 docker     # a pinned one
 </code></pre>
 <p><code>--no-cache</code> matters for <code>latest</code>: Docker cannot see that the newest release changed, so
 a cached build keeps the release it first downloaded.</p>
 <p>Use host networking: the status API listens on <code>127.0.0.1</code> inside the container, so a
-published port cannot reach it. The config must be readable by uid 10001 (<code>chmod 644</code>),
-and is read only at startup, so <code>docker restart goryu</code> after changing it. The log is
+published port cannot reach it. The config must be readable by uid 10001, the user Goryu
+runs as; it holds the passphrase, so let no one else read it
+(<code>sudo chown 10001 goryu.json &amp;&amp; sudo chmod 600 goryu.json</code>, and edit it with <code>sudo</code>).
+It is read only at startup, so <code>docker restart goryu</code> after changing it. The log is
 the container&#39;s stdout (<code>docker logs goryu</code>). Open the input port for UDP as in
 <a href="#firewall">Firewall</a>.</p>
 <p>To see the whole path with no hardware, the compose file runs MediaMTX and Goryu, and

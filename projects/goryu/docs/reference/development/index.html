@@ -114,10 +114,10 @@ reading is a struct), the status JSON with every null rule, the stream state
 table (its log and clocks stubbed), the two clocks (monotonic and wall), a session&#39;s place in the relay (the tracker: the
 duplicate wait, takeover and release against a fake clock and a recorded <code>srt_close</code>,
 built with a stand-in <code>srt/srt.h</code> from <code>tests/unit/fake/</code>), a session&#39;s connection to
-its publisher (the input: the streamid and its fallback, and how a receive failure is
-told) and to the downstream (the output: connect, the whole retry schedule and the healthy period
-over a scripted transport and the same fake clock), and the command line (every
-way it is refused). Each test is built with the release&#39;s <code>gcc -Wall -Wextra</code> plus <code>-Werror</code>,
+its publisher (the input: the streamid and its fallback, how a receive failure is
+told and when a silent publisher is closed) and to the downstream (the output: connect, the whole retry schedule and the healthy period
+over a scripted transport and the same fake clock), the command line (every
+way it is refused), and the log line (control characters replaced, a long line cut). Each test is built with the release&#39;s <code>gcc -Wall -Wextra</code> plus <code>-Werror</code>,
 under AddressSanitizer and UndefinedBehaviorSanitizer. A new check
 goes in the matching <code>tests/unit/test_*.c</code>.</li>
 <li><strong>End-to-end tests</strong> (<code>scripts/test-e2e.sh</code>) start the relay, a downstream and

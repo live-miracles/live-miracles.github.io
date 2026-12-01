@@ -464,7 +464,7 @@ counts as another version; an empty one is stamped.</p>
 <tr>
 <td><code>BUNRYU_DASHBOARD_PASSWORD</code></td>
 <td>the app, <code>server-install.sh</code>, <code>server-set-password.sh</code>, Docker entrypoint</td>
-<td>Initial dashboard password, required when the database is empty (first install, a wipe, or an empty <code>/data</code> volume); the installer asks for it when it is unset and it runs in a terminal. Only its hash is stored, in the database. There is no default: with an empty database and no password the server does not start (exit status 78). <code>npm run dev</code> uses <code>admin</code> when it is unset</td>
+<td>Initial dashboard password, needed when the database is empty (first install, a wipe, or an empty <code>/data</code> volume); the installer asks for it when it is unset and it runs in a terminal. Only its hash is stored, in the database. There is no default: with an empty database and no password the server does not start (exit status 78), except in the Docker image, whose entrypoint then generates one and prints it once. <code>npm run dev</code> uses <code>admin</code> when it is unset</td>
 </tr>
 <tr>
 <td><code>BUNRYU_CONFIG</code></td>

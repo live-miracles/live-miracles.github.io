@@ -95,10 +95,13 @@ does not cover it.</p>
 <h2 id="quick-start">Quick start</h2>
 <pre><code class="language-bash">git clone https://github.com/live-miracles/bunryu
 cd bunryu
-BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d
+docker compose up -d
+docker compose logs bunryu | grep -A3 &quot;generated the dashboard password&quot;
 </code></pre>
-<p>Open <code>http://localhost:8080</code>, log in with that password, create a
-pipeline and <a href="/projects/bunryu/docs/usage/publishing/">publish</a> to it.</p>
+<p>Open <code>http://localhost:8080</code>, log in with the password the log shows, create a
+pipeline and <a href="/projects/bunryu/docs/usage/publishing/">publish</a> to it. To choose the password
+yourself, start with <code>BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d</code>
+(see <a href="#details">Secrets</a>).</p>
 <p>No camera or local FFmpeg? Run the image&#39;s own FFmpeg as a test source
 (<code>&lt;stream-key&gt;</code> is from the pipeline panel; stop it with Ctrl+C):</p>
 <pre><code class="language-bash">docker exec bunryu ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 \
@@ -134,9 +137,10 @@ docker compose down                        # stop; data stays in the volume
 <pre><code class="language-bash">docker build -t bunryu .
 docker run -d --name bunryu --restart unless-stopped \
   -p 8080:8080 -p 21935:21935 -p 10080:10080/udp -p 10081:10081/udp \
-  -e BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; \
   -v bunryu-data:/data bunryu
+docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password&quot;
 </code></pre>
+<p>Add <code>-e BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39;</code> to choose the password.</p>
 <ul>
 <li><strong>Data</strong>: everything persistent is in the <code>/data</code> volume: <code>db.sqlite</code>,
 <code>bunryu.json</code>, the generated <code>srs.conf</code> / <code>goryu.json</code>, HLS
@@ -144,11 +148,14 @@ previews and diagnostics. On every start the SRS and relay configs are
 refreshed from the image and keep their SRT passphrase, like a reinstall;
 <code>bunryu.json</code> keeps any setting you added and gets only the port and paths
 set.</li>
-<li><strong>Secrets</strong>: the first start needs <code>BUNRYU_DASHBOARD_PASSWORD</code> of at least 12
-characters (only its hash is stored, in the database, so later starts don&#39;t)
-and otherwise stops with an
-error in the logs; it never generates or logs a password. To set a new one, see
-<a href="/projects/bunryu/docs/operations/security/#authentication">Authentication</a>. The container does generate a random SRT passphrase.</li>
+<li><strong>Secrets</strong>: on the first start (an empty <code>/data</code> volume) the dashboard password is
+<code>BUNRYU_DASHBOARD_PASSWORD</code> if you set it (at least 12 characters, otherwise the
+container stops with an error). If you don&#39;t, the container generates a random one and
+prints it once in its log; it is not written to a file, so a later start does not show
+it again. Only its hash is stored, in the database. Change it in <strong>Settings → Change
+Password</strong>, or if it is lost, see
+<a href="/projects/bunryu/docs/operations/security/#authentication">Authentication</a>. A password you
+set yourself is never logged. The container also generates a random SRT passphrase.</li>
 <li><strong>Public host</strong>: set <strong>Settings → Public Host</strong> to the address encoders use,
 so the dashboard&#39;s publish URLs are correct.</li>
 <li><strong>Limitations</strong>: the dashboard&#39;s SRS/relay/app log viewers read journald, so

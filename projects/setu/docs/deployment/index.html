@@ -221,7 +221,7 @@ allowlist mode. The migration creates the Supabase <code>Before User Created</co
 Hook function. For hosted projects, enable it once in <strong>Authentication →
 Hooks</strong> using the Postgres function
 <code>public.restrict_user_by_email_domain</code> (the checked-in <code>supabase/config.toml</code>
-contains the equivalent local configuration). A refreshed page is enough for
+contains the equivalent local configuration). The same hook refuses sign-ups through any provider but Google, so keep the other providers (email, phone, anonymous sign-ins) switched off in <strong>Authentication → Sign In / Providers</strong> as well. A refreshed page is enough for
 an existing session to pick up a changed allowlist.</p>
 <h2 id="database-backups">Database backups</h2>
 <p>The free Supabase plan has no managed backups; a paid Supabase plan includes

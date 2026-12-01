@@ -179,6 +179,10 @@ publish authorization hook that checks it as a stream key).</p>
 leaves validation to libsrt&#39;s normal encrypted handshake. Encoders must use the same
 passphrase. By default the output connection uses it too, so the downstream server
 needs the same one. To run unencrypted end to end, use <code>&quot;&quot;</code>.</p>
+<p>The passphrase is also the only thing that keeps strangers out: a caller without it
+is refused in the handshake and never gets a session. With <code>&quot;&quot;</code>, anyone who can reach
+the input port can publish and hold sessions until the table&#39;s 256 are full, so leave
+it empty only where a firewall or a private network limits who can reach the port.</p>
 <h3 id="destination-passphrase">Destination passphrase</h3>
 <p>The downstream server does not have to share the encoder&#39;s passphrase. Add
 <code>output_passphrase</code> to give the output connection its own:</p>
@@ -227,7 +231,11 @@ refuses to run otherwise, and every other SRT option it applies is checked the s
 way, so a refused option stops the relay instead of being ignored (the
 <a href="/projects/goryu/docs/operations/reliability/#refused-srt-options">reason</a>). The passphrase is
 not written to the log; see <a href="/projects/goryu/docs/reference/architecture/#logging">Architecture</a>.</p>
-<p>The two-URI command line follows the same rule for a <code>passphrase</code> in either URI.</p>
+<p>The two-URI command line follows the same rule for a <code>passphrase</code> in either URI.
+Every local user can read a process&#39;s command line (<code>ps</code>, <code>/proc/&lt;pid&gt;/cmdline</code>), so
+Goryu overwrites a passphrase there with <code>*</code> as soon as it has read it. It is still
+visible for that first moment and in your shell history, which is another reason to
+use the config file.</p>
 <p>A caller with a wrong passphrase is rejected by libsrt during the handshake,
 before Goryu is handed a connection, so Goryu never learns the caller&#39;s address
 for those attempts. See

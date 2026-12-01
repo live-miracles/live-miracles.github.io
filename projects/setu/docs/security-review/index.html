@@ -112,7 +112,7 @@
 </tr>
 </tbody></table>
 <h2 id="2-authentication-and-authorization">2 Authentication and Authorization</h2>
-<p>All business operations require a valid Supabase access token. The backend validates the token with Supabase Auth before processing the requested operation and checks whether the authenticated email domain is currently permitted.</p>
+<p>All business operations require a valid Supabase access token. The backend validates the token with Supabase Auth before processing the requested operation and checks whether the email domain is currently permitted. That email is the one Google verified for the person (read from their Google identity), never the account&#39;s own <code>email</code> field, which a signed-in user can ask Supabase to change; a caller with no verified Google sign-in is refused.</p>
 <p>Authorization is enforced on the backend and in PostgreSQL. Frontend visibility is not used as a security boundary.</p>
 <table>
 <thead>
@@ -151,6 +151,7 @@
 <li>Archiving a user (Users page, Admins only) bans their identity in Supabase Auth so they cannot sign in, and the edge function refuses every call from a profile with <code>archived_at</code> set, which also turns away a session that was open when they were archived. Users cannot set or clear <code>archived_at</code> on their own profile: the profile protection trigger rejects it, like role and email. An Admin cannot archive their own account.</li>
 <li>The trash bin (<code>public.trash</code>) has Row Level Security on and no policies or grants for <code>anon</code> or <code>authenticated</code>; only the edge function&#39;s service role reads and writes it, and its list and restore operations require an Admin. The trash and restore SQL functions are executable by the service role only.</li>
 <li>A repeated create of a request or comment carries the client&#39;s id as the row id. A replay returns the caller&#39;s own row; a request or comment id already used by someone else is refused, so one user cannot read or take over another user&#39;s row through a replay.</li>
+<li>Sign-in is Google only. The Before User Created hook that applies the domain allowlist (<code>restrict_user_by_email_domain</code>) also refuses to create an account through any other provider (email and password, phone, and so on), so a provider left switched on in Supabase cannot be used to register under an address the person does not own, and the profile&#39;s email, which request parties are matched on, always comes from Google. Members an Admin adds and users restored from the trash are created through the admin API, which does not run the hook. Still switch the other providers off in the dashboard (see docs/getting-started.md); the hook and the identity check are the second layer.</li>
 </ul>
 <h3 id="image-upload-controls">Image upload controls</h3>
 <ul>

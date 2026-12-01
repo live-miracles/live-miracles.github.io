@@ -12,7 +12,7 @@
     <meta property="og:title" content="Setting up Key Vault — Key Vault" />
     <meta property="og:description" content="For the people who deploy Key Vault for their team. Editors who only add destinations need the user guide instead." />
     <meta property="og:url" content="https://live-miracles.github.io/projects/key-vault/docs/setup/" />
-    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/key-vault/master/docs/images/dashboard.webp" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/key-vault/master/frontend/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/assets/logo.png" type="image/png" />
     <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
@@ -80,7 +80,6 @@
 <ol>
 <li>Create a project. Note the project ref (the <code>abcdefgh</code> in <code>https://abcdefgh.supabase.co</code>).</li>
 <li>When Supabase offers to connect the project to GitHub, <strong>skip it</strong>. The <strong>Deploy Supabase</strong> workflow already applies the migrations and deploys the functions; the integration would overlap with it and does not deploy functions with the flags <code>ingest</code> needs.</li>
-<li>Generate one random secret: <code>openssl rand -hex 32</code>. Keep it in a password manager; you paste it into Supabase in step 4. See <a href="/projects/key-vault/docs/bunryu-contract/#secrets">The bunryu link</a> for what is derived from it.</li>
 </ol>
 <p>The order below avoids a loop: the database and functions need no site URL, the site needs only the Supabase URL and key, and the secrets and sign-in settings need the site URL, so they come last.</p>
 <h2 id="2-deploy-the-database-and-functions">2. Deploy the database and functions</h2>
@@ -90,7 +89,7 @@
 <li>Run the <strong>Deploy Supabase</strong> workflow (Actions → Run workflow), or locally <code>npx supabase db push</code> and <code>npx supabase functions deploy api</code> / <code>deploy ingest --no-verify-jwt</code>.</li>
 </ol>
 <p>The schema is one migration. If you applied an earlier version of this project&#39;s migrations to a database that has no data worth keeping, reset it once with <code>npx supabase db reset --linked</code> (this deletes everything in it) before deploying.</p>
-<p>Check: the Supabase dashboard shows the tables <code>events</code>, <code>inputs</code>, <code>roles</code>, <code>keys</code>, <code>ingest_instances</code>, <code>stream_outputs</code>, <code>stream_inputs</code>, and both functions.</p>
+<p>Check: the Supabase dashboard shows the tables <code>events</code>, <code>inputs</code>, <code>roles</code>, <code>keys</code>, <code>ingest_instances</code>, <code>stream_outputs</code>, <code>stream_inputs</code>, <code>bunryu_secret</code>, and both functions.</p>
 <h2 id="3-deploy-the-site">3. Deploy the site</h2>
 <p>Import the repository in Vercel. Set these environment variables <strong>before the first build</strong> (a build without them fails with &quot;Set KEY_VAULT_SUPABASE_URL and KEY_VAULT_SUPABASE_PUBLISHABLE_KEY&quot;; after adding them, redeploy, since they only apply to new builds):</p>
 <ul>
@@ -117,7 +116,7 @@ npx supabase secrets list --project-ref &lt;project-ref&gt;
 <li><code>KEY_VAULT_APP_ORIGIN</code> is exactly the site&#39;s origin: no trailing slash, no path.</li>
 <li><code>KEY_VAULT_OWNER_EMAILS</code> is a comma-separated list of Google sign-in addresses. Owners can do everything in every event, and are the only ones who open the bunryu settings; for anyone who needs less, grant a role in the app. These owners are fixed: the app cannot remove them. Once signed in they can add other admins in the <strong>Admins</strong> dialog, who can be removed there and cannot open the bunryu settings. The first owner is how the first event and roles get created.</li>
 <li>The <code>list</code> should show both <code>KEY_VAULT_*</code> names.</li>
-<li>There is no secret to make for bunryu: Key Vault makes it the first time it is needed and keeps it in the database (step 5).</li>
+<li>There is no secret to make for bunryu: Key Vault makes it the first time it is needed and keeps it in the database (step 5). A deployment set up before this may still have a <code>KEY_VAULT_SECRET</code> function secret; nothing reads it any more, so remove it with <code>npx supabase secrets unset KEY_VAULT_SECRET --project-ref &lt;project-ref&gt;</code>.</li>
 </ul>
 </li>
 </ol>

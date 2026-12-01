@@ -235,7 +235,10 @@ read&quot;), its bitrate, CPU and memory (the bitrate only when it is unusual, a
 card), the failure count and <strong>History</strong>, followed by the last error. Like an output card, it
 shows a figure (bitrate, memory, speed) only when it is off, one badge each, but always its CPU, since an encode is
 what costs it. The Overview lists every
-encode in a <strong>Shared encodes</strong> table under Outputs, with all figures as columns. While an output&#39;s encode is not up, the
+encode in a <strong>Shared encodes</strong> table under Outputs, with all figures as columns. The Status view
+draws each encode as a square dot after the pipeline&#39;s output dots, behind a thin divider; it is
+not counted among the outputs or the problems, since the outputs reading a failed encode show
+the failure themselves. While an output&#39;s encode is not up, the
 output shows a warning (&quot;Waiting for Shared encode …&quot;, or &quot;Shared encode failed:
 …&quot;), not an error. The pipeline&#39;s &quot;N readers&quot; counts only what reads the input
 itself, not outputs that read a shared encode.</p>
