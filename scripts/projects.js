@@ -65,14 +65,6 @@ const projects = [
         website: `${pages}/delayed-yt/`,
     },
     {
-        id: 'bhasha',
-        name: 'Bhasha',
-        category: 'streaming',
-        summary:
-            'Bhasha (भाषा, "language"): browser-based live translation for large events. One translator publishes microphone audio; thousands of listeners open a link, pick a language and listen, on a self-hosted LiveKit server.',
-        icon: '/assets/bhasha-logo.svg',
-    },
-    {
         id: 'vmix-master',
         name: 'vMix Master',
         category: 'vmix',
