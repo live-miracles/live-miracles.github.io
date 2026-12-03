@@ -666,10 +666,15 @@ bitrate do not count (no header carries them; the <a href="#input-frame-rate">in
 alert covers the first), nor do track tags and PIDs, nor the scan type, which only the
 <a href="#interlaced-input">interlaced warning</a> reports (ffprobe reads it from SEI data that
 can be absent from one probe and present in the next, which would restart for nothing).</li>
-<li>At most one such restart per pipeline per minute, so an encoder that alternates
-formats cannot start a restart storm; a change inside that window is only reported.</li>
-<li>Each restart is an <code>input-format-changed</code> diagnostics event (outputs restarted,
-<code>suppressed</code>), a line in the pipeline log, and a &quot;Restarted: input format changed
+<li>Every new publisher is probed, however often the encoder reconnects. At most one such
+restart per pipeline per minute, so an encoder that alternates formats cannot start a
+restart storm. A change inside that minute is held back, not dropped: when the minute
+is over, the outputs that started before its publisher are restarted, so they never stay
+on a stale header. An input that disconnects meanwhile drops it, since going live again
+restarts every output.</li>
+<li>Each change is an <code>input-format-changed</code> diagnostics event (outputs restarted,
+<code>suppressed</code>), and a held-back restart an <code>input-format-deferred-restart</code> event when it
+runs; each is a line in the pipeline log, and a &quot;Restarted: input format changed
 from … to …&quot; record in each output&#39;s History (a deliberate stop, not a crash).</li>
 </ul>
 <p>Restarting outputs automatically whenever the input restarts is <strong>not implemented</strong>

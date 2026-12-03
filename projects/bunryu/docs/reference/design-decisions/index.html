@@ -2010,7 +2010,10 @@ repairs something already broken instead of dropping a working destination.</li>
 there is no new polling.</li>
 <li><strong>Failed probes and the first probe never trigger it</strong>, since neither shows a change.</li>
 <li><strong>The cooldown bounds it</strong>, so an encoder that alternates formats does not cause a
-restart storm; the skipped change is still reported.</li>
+restart storm. A change inside the cooldown restarts the outputs when it ends, rather
+than being skipped: an encoder that reconnected twice within a minute (to a new format
+and back) otherwise left the outputs restarted for the first change on its stale
+header until something else restarted them.</li>
 </ul>
 <p><strong>Not adopted:</strong> restarting on a frame-rate or bitrate change (copy outputs carry both);
 restarting every output on every new publisher (the rejected approach above); a
