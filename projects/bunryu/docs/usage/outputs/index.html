@@ -94,6 +94,9 @@ Outputs that need the same encode also share one more FFmpeg process, see
 <p>An output URL can be <code>rtmp://</code>, <code>rtmps://</code> or <code>srt://</code>. The output editor has
 presets for common platforms (for example YouTube RTMP), where you only paste
 the stream key.</p>
+<p>An SRT destination&#39;s card shows the same figures as an RTMP one (bitrate, speed), but no
+link statistics such as loss, retransmits or round-trip time: FFmpeg does not report them
+(<a href="/projects/bunryu/docs/reference/design-decisions/#output-srt-link-statistics-are-not-shown">why</a>).</p>
 <p>For safety, outputs never connect to link-local addresses such as cloud
 metadata endpoints, and connect to loopback only on the server&#39;s own RTMP/SRT
 ports. The latter allows pipeline-to-pipeline restreams, for example feeding a

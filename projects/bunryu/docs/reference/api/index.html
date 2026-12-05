@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#using-the-api-from-a-script">Using the API from a script</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#outputs-in-use">Outputs in use</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#using-the-api-from-a-script">Using the API from a script</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>All routes below sit behind the session-cookie auth middleware except
 <code>/api/ready</code> and <code>/api/auth/login</code>. HLS preview files under <code>/hls</code> use the same
@@ -162,12 +162,12 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Rename pipeline <code>{ name }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine), optionally reassign key <code>{ name, streamKeyId }</code> (<code>400</code> for an unknown <code>streamKeyId</code>) — a key change returns 409 while any of your outputs is running; a shared encode still running is stopped first, so the next one pulls the new key</td>
+<td>Rename pipeline <code>{ name }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine), optionally reassign key <code>{ name, streamKeyId }</code> (<code>400</code> for an unknown <code>streamKeyId</code>) — a key change returns 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Delete pipeline (stream key is freed, not deleted) — 409 while any of your outputs is running; its shared encodes are stopped and removed with it</td>
+<td>Delete pipeline (stream key is freed, not deleted) — 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>GET</td>
@@ -207,12 +207,12 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id/outputs</code></td>
-<td>Clear all outputs for the pipeline — returns 409 if any of your outputs is still running (shared encodes are stopped and removed with them)</td>
+<td>Clear all outputs for the pipeline, shared encodes included — 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/outputs/:outId</code></td>
-<td>Update output (same body as create; a field left out keeps its stored value). A running output accepts only <code>{ name, watchUrl }</code> — any other field gives 409, even with an unchanged value — and a shared encode always gives 409</td>
+<td>Update output (same body as create; a field left out keeps its stored value). An output <a href="#outputs-in-use">in use</a> accepts only <code>{ name, watchUrl }</code> — any other field gives 409, even with an unchanged value — and a shared encode always gives 409</td>
 </tr>
 <tr>
 <td>DELETE</td>
@@ -247,7 +247,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/reprobe</code></td>
-<td>Run ffprobe on the connected input again now; the dashboard keeps showing the last result until the new one lands. Returns <code>{ ok: true }</code>, 404 for an unknown pipeline, or 409 when the input is not connected or an ffprobe is already queued or running</td>
+<td>Run ffprobe on the connected input again now; the dashboard keeps showing the last result until the new one lands. Returns <code>{ ok: true }</code>, 400 for an id that is not a number, 404 for an unknown pipeline, or 409 when the input is not connected or an ffprobe is already queued or running</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -282,7 +282,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>DELETE</td>
 <td><code>/api/settings/pipeline-groups/:id</code></td>
-<td>Delete the group and every pipeline in it, with their outputs, as <code>DELETE /api/pipelines/:id</code> does for each. <code>409</code> and nothing deleted while any of those pipelines has an output of yours that is not stopped; the error names them. <code>404</code> for an unknown group</td>
+<td>Delete the group and every pipeline in it, with their outputs, as <code>DELETE /api/pipelines/:id</code> does for each. <code>409</code> and nothing deleted while any of those pipelines has an output <a href="#outputs-in-use">in use</a>; the error names the pipelines with outputs of yours to stop. <code>404</code> for an unknown group</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -320,6 +320,12 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <td>SRS publish hook (called by SRS on the loopback-only <code>hook_port</code>, not on the dashboard port). Pipeline keys are accepted in the <code>live</code> app; the reserved <code>internal</code> app is accepted only for a running shared encode, over RTMP from loopback</td>
 </tr>
 </tbody></table>
+<h2 id="outputs-in-use">Outputs in use</h2>
+<p>Changing a pipeline&#39;s key, deleting it or its group, clearing its outputs, changing an
+output&#39;s destination or encoding, and resetting the SRT passphrase are refused (<code>409</code>) while
+an output is in use: wanted running, still exiting after a stop, or waiting to retry. Shared
+encodes count too, and one stops 15 s after its last output, so these succeed about 15 s
+after Stop all; until then the error says a shared encode is still stopping.</p>
 <h2 id="using-the-api-from-a-script">Using the API from a script</h2>
 <p>There is no CLI or API token: a script logs in with the dashboard password and
 sends the session cookie (valid 7 days) on every call. Five wrong passwords in a
