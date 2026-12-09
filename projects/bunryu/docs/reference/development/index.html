@@ -118,9 +118,19 @@ it untouched and does not start. Without a terminal it only prints the error and
 <h2 id="tests">Tests</h2>
 <pre><code class="language-bash">npm test              # unit and integration tests
 npm run typecheck
-npm run lint          # ESLint: unhandled promises, dead code
-npm run format:check
+npm run lint          # oxlint: unhandled promises, dead code; ShellCheck for shell scripts
+npm run format:check  # Biome (format, imports, lint rules), shfmt for shell scripts
 </code></pre>
+<p><code>npm run format</code> fixes what the check reports that has a safe fix: formatting, import order,
+Tailwind class order and some lint rules. The rest needs a hand fix.
+Markdown is formatted too, but its paragraphs keep the line breaks they are written with.</p>
+<p>ShellCheck is not an npm package: install it (<code>apt install shellcheck</code>, or a
+<a href="https://github.com/koalaman/shellcheck/releases">release binary</a>) to lint shell scripts
+locally. Without it <code>npm run lint</code> skips them with a note, and CI lints them.</p>
+<p>A pre-commit hook, installed by <code>npm install</code>, formats the staged files with Biome and shfmt and
+lints staged scripts with oxlint and ShellCheck. It refuses a file that also has unstaged edits, since it
+would commit them too: stage each file in full (<code>git add &lt;file&gt;</code>), and don&#39;t set the rest
+aside with <code>git stash</code>, which every worktree shares.</p>
 <p>The tests are TypeScript. <code>npm run typecheck</code> checks them against the types in <code>src/</code>
 (<code>tsconfig.test.json</code>, <code>strict</code>), so a fake that no longer matches the real interface fails there
 instead of passing quietly. Build a partial fake in one typed factory with a single

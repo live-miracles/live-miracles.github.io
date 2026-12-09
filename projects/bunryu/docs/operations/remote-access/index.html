@@ -89,27 +89,34 @@ systemd service, outside the three services of the
 outputs never go through the tunnel, so restarting <code>cloudflared</code> only
 interrupts dashboard/API access.</p>
 <ol>
-<li><strong>Create the tunnel</strong> in Cloudflare Zero Trust → Networks → Tunnels →
+<li><p><strong>Create the tunnel</strong> in Cloudflare Zero Trust → Networks → Tunnels →
 <em>Create a tunnel</em> (type <em>Cloudflared</em>). Copy the tunnel token from the
-install command it shows (the long string after <code>--token</code>).</li>
-<li><strong>Add a public hostname</strong> to the tunnel, e.g. <code>restream.example.com</code>, with
-service <code>HTTP</code> → <code>localhost:8080</code>.</li>
-<li><strong>Protect it with Cloudflare Access</strong>: Zero Trust → Access → Applications →
+install command it shows (the long string after <code>--token</code>).</p>
+</li>
+<li><p><strong>Add a public hostname</strong> to the tunnel, e.g. <code>restream.example.com</code>, with
+service <code>HTTP</code> → <code>localhost:8080</code>.</p>
+</li>
+<li><p><strong>Protect it with Cloudflare Access</strong>: Zero Trust → Access → Applications →
 add a self-hosted application for that hostname with an allow policy for
 your team. Without this the hostname is open to the internet and only the
-dashboard password stands in the way.</li>
-<li><strong>Install <code>cloudflared</code></strong> from the
+dashboard password stands in the way.</p>
+</li>
+<li><p><strong>Install <code>cloudflared</code></strong> from the
 <a href="https://pkg.cloudflare.com/">Cloudflare package repository</a> (or the <code>.deb</code>
-from its GitHub releases).</li>
-<li><strong>Store the token in a root-only environment file</strong> rather than on the
+from its GitHub releases).</p>
+</li>
+<li><p><strong>Store the token in a root-only environment file</strong> rather than on the
 command line. Do <strong>not</strong> use <code>cloudflared service install &lt;token&gt;</code>: it puts
 the token in <code>ExecStart</code>, where every local user can read it via
-<code>ps</code>/<code>/proc/&lt;pid&gt;/cmdline</code> and the world-readable unit file.<pre><code class="language-bash">sudo install -d -m 0750 /etc/cloudflared
+<code>ps</code>/<code>/proc/&lt;pid&gt;/cmdline</code> and the world-readable unit file.</p>
+<pre><code class="language-bash">sudo install -d -m 0750 /etc/cloudflared
 sudo sh -c &#39;umask 077; printf &quot;TUNNEL_TOKEN=%s\n&quot; &quot;&lt;paste-token-here&gt;&quot; &gt; /etc/cloudflared/tunnel.env&#39;
 </code></pre>
-<code>cloudflared tunnel run</code> reads the <code>TUNNEL_TOKEN</code> environment variable
-itself, so no <code>--token</code> flag is needed.</li>
-<li><strong>Create the unit</strong> <code>/etc/systemd/system/cloudflared.service</code>:<pre><code class="language-ini">[Unit]
+<p><code>cloudflared tunnel run</code> reads the <code>TUNNEL_TOKEN</code> environment variable
+itself, so no <code>--token</code> flag is needed.</p>
+</li>
+<li><p><strong>Create the unit</strong> <code>/etc/systemd/system/cloudflared.service</code>:</p>
+<pre><code class="language-ini">[Unit]
 Description=Cloudflare Tunnel client
 After=network-online.target
 Wants=network-online.target
@@ -126,13 +133,15 @@ RestartSec=5s
 WantedBy=multi-user.target
 </code></pre>
 </li>
-<li><strong>Tell the app it is behind a proxy.</strong> In <code>/etc/bunryu/bunryu.json</code> add
+<li><p><strong>Tell the app it is behind a proxy.</strong> In <code>/etc/bunryu/bunryu.json</code> add
 <code>&quot;trust_proxy&quot;: 1</code> and run <code>sudo systemctl restart bunryu.service</code>. Without it
 every dashboard user appears to come from the tunnel&#39;s address: they share one
 login rate-limit bucket (5 failures a minute), so one person&#39;s typos can lock
 out the others, and the logs show only that address. The installer keeps this
-value when you update. See <a href="/projects/bunryu/docs/operations/configuration/">Configuration</a>.</li>
-<li><strong>Start it and check</strong>:<pre><code class="language-bash">sudo systemctl daemon-reload
+value when you update. See <a href="/projects/bunryu/docs/operations/configuration/">Configuration</a>.</p>
+</li>
+<li><p><strong>Start it and check</strong>:</p>
+<pre><code class="language-bash">sudo systemctl daemon-reload
 sudo systemctl enable --now cloudflared
 journalctl -u cloudflared -n 20 --no-pager   # look for &quot;Registered tunnel connection&quot;
 ps -eo args | grep &#39;[c]loudflared&#39;            # the token must not appear here

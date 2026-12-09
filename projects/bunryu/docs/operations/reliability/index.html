@@ -518,7 +518,7 @@ and harmless. A decode-only burst shorter than 10 s is treated as this routine
 join noise: it is not shown on the output card and not written to History (the
 diagnostics events still record it). Longer ones are shown and recorded.</p>
 <p>Warnings stay output warnings: there is deliberately no pipeline-level &quot;input is
-unstable&quot; alert, and nothing is written to the pipeline <strong>History</strong> (which is for
+unstable&quot; alert, and nothing is written to the pipeline <strong>Log</strong> (which is for
 input and pipeline issues only), because the cause (encoder, network, relay or the
 output itself) cannot be told from the warnings alone. Each finished burst (a
 timestamp burst, or a decode-only burst of 10 s or more; stopped after 30 s of
