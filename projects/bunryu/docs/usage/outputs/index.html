@@ -290,13 +290,13 @@ whose destination URL the pipeline already uses is skipped, and a message says h
 were added and how many skipped. An output that would publish back into the pipeline&#39;s own
 input (or into another pipeline that leads back to it) is added too, with a yellow line on
 its card.</p>
-<p>With many outputs, use the bar above the list: the filter box matches an output&#39;s name
-or destination as you type, and <strong>Issues</strong> keeps only outputs with a line on their card: an error,
-a warning or advice (see below). The badges count the pipeline&#39;s
-outputs: running and stopped are every output (so they add up to the total), while errors
-and warnings count the outputs with one, stopped or not. &quot;8 of 44&quot; shows how many the
-filter leaves. Drag a card anywhere to reorder the outputs. Its History, Edit and Delete buttons show when you hover the card (a touch screen shows them always). The filter is per browser, starts empty
-for each pipeline you select, and only changes what is listed: <strong>Start all</strong>, <strong>Stop all</strong>
+<p>With many outputs, use the tabs and the bar above the list. <strong>All</strong>, <strong>Active</strong> and
+<strong>Issues</strong> work as on the Overview: Active keeps the outputs set to run (even those waiting
+for the input), those with a warning or an error and those stopped after repeated failures,
+so the ones you stopped yourself are out of the way; Issues keeps the outputs with a line on
+their card: an error, a warning or advice (see below). Each tab shows how many it keeps. The
+filter box matches an output&#39;s name or destination as you type. Drag a card anywhere to reorder the outputs. Its History, Edit and Delete buttons show when you hover the card (a touch screen shows them always). The filter is per browser, starts on All
+with an empty box for each pipeline you select, and only changes what is listed: <strong>Start all</strong>, <strong>Stop all</strong>
 and Copy still act on every output of the pipeline. While it hides outputs the cards can&#39;t be
 dragged, because the saved order covers all of them.</p>
 <p>A card can also carry <strong>advice</strong> about how the output is set up, separate from what is
@@ -354,11 +354,12 @@ together with every stop and every start you make with <strong>Start</strong> (a
 Both this history and the pipeline&#39;s <strong>Log</strong> list the oldest entry first and open scrolled to the newest, like the logs.
 A crash that repeats the same way (a different pid or uptime does not count as
 different) is one record with a count (&quot;×19&quot;), its first and latest time and the
-detail of the first. The History button and the card are red while the latest record
-is a crash or watchdog restart. When the output has then run for a minute and is
-writing data, the crash is marked <strong>recovered</strong> (with the time), the card and the
-button return to the normal color and the retry count starts over; the record stays in
-the History. A record that holds a long FFmpeg log shows only its error line (the last
+detail of the first. While the latest record is a crash or watchdog restart the output
+is an error: its status dot, card and History button are red, it is listed under
+<strong>Issues</strong>, and Key Vault gets it as an error. When the output has then run for a minute
+and is writing data, the crash is marked <strong>recovered</strong> (with the time), the output turns
+back to its normal color and the retry count starts over; the record stays in the
+History. A record that holds a long FFmpeg log shows only its error line (the last
 line, as on the card) with <strong>Show full log</strong> to expand it, and its copy button puts the
 whole log on the clipboard. After a stop, or with only warnings, the button keeps the normal color. The exception is an
 output you stop after 5 failed attempts in a row: its card keeps a yellow &quot;Stopped
