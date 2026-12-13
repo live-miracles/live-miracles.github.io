@@ -143,11 +143,6 @@ which file and exits with status 78, which systemd does not restart (see
 <td>FFprobe binary for input media probing and validation</td>
 </tr>
 <tr>
-<td><code>stream_key_count</code></td>
-<td><code>100</code></td>
-<td>Stream keys generated for pipelines to publish with. One pipeline uses one key, so this is also the most inputs the server accepts. A whole number from 1 to 10000; anything else gives 100. Raising it adds keys at the next start; lowering it removes the unassigned keys above it (keys a pipeline uses stay). The inputs and outputs recommended in the <a href="/projects/bunryu/docs/getting-started/introduction/#capacity-and-limits">introduction</a> are not enforced</td>
-</tr>
-<tr>
 <td><code>output_watchdog.warmup_ms</code></td>
 <td><code>90000</code></td>
 <td>Warmup before stall checks, used by the output progress watchdog</td>

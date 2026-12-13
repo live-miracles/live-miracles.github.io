@@ -107,7 +107,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tbody><tr>
 <td>GET</td>
 <td><code>/api/config</code></td>
-<td>Pipelines, outputs, encodings, stream keys, server name, <code>keyVault</code> (the Key Vault link without its secret, or <code>null</code>). <code>srtPassphrasePending</code> is <code>true</code> while a reset passphrase is waiting for the restart</td>
+<td>Pipelines (each with its <code>streamKey</code> and publish URLs), outputs, encodings, server name, <code>keyVault</code> (the Key Vault link without its secret, or <code>null</code>). <code>srtPassphrasePending</code> is <code>true</code> while a reset passphrase is waiting for the restart</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -152,7 +152,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines</code></td>
-<td>Create pipeline. With no body it is named <code>Pipeline &lt;id&gt;</code> and gets the next free stream key (409 when every key is already assigned). An optional body <code>{ name?, streamKeyId?, groupId? }</code> sets them: <code>streamKeyId</code> may be a key another pipeline already has (a shared key, which the dashboard flags), so it works when every key is assigned. Pipeline names are unique ignoring case: 409 for a name another pipeline has; 400 for a bad name, key or group</td>
+<td>Create pipeline with a new stream key of its own, <code>keyNN_&lt;32 hex&gt;</code> (<code>NN</code> is the pipeline id). With no body it is named <code>Pipeline &lt;id&gt;</code>. An optional body <code>{ name?, groupId? }</code> sets them. Pipeline names are unique ignoring case: 409 for a name another pipeline has; 400 for a bad name or group</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -162,12 +162,17 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Rename pipeline <code>{ name }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine), optionally reassign key <code>{ name, streamKeyId }</code> (<code>400</code> for an unknown <code>streamKeyId</code>) — a key change returns 409 while an output is <a href="#outputs-in-use">in use</a></td>
+<td>Update pipeline <code>{ name, groupId? }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine; <code>400</code> for an unknown <code>groupId</code>). The stream key is never changed here: see the next route</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/pipelines/:id/regenerate-key</code></td>
+<td>Replace the random part of the pipeline&#39;s stream key (the <code>keyNN_</code> prefix stays) and answer the pipeline. <code>409</code> while an output is <a href="#outputs-in-use">in use</a>. The input may be live: whoever publishes on the old key, over RTMP or SRT, is disconnected, and its reconnect is refused as an unknown key</td>
 </tr>
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Delete pipeline (stream key is freed, not deleted) — 409 while an output is <a href="#outputs-in-use">in use</a></td>
+<td>Delete pipeline and its stream key, and disconnect whoever publishes on it — 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>GET</td>
@@ -286,11 +291,6 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/api/settings/regenerate-stream-keys</code></td>
-<td>Regenerate all stream keys</td>
-</tr>
-<tr>
-<td>POST</td>
 <td><code>/api/settings/reset-srt-passphrase</code></td>
 <td>Write a new random SRT passphrase to <code>srs.conf</code> and <code>goryu.json</code> and answer <code>{ ok: true }</code> (the value is not returned). <code>409</code> while an input is live or an output is not stopped; <code>500</code> if a file can&#39;t be edited (nothing is left changed). SRS and Goryu enforce it after they restart, and the app shows it after its own restart</td>
 </tr>
@@ -362,9 +362,7 @@ update refuse a destination that resolves to this host with a path under
 <code>/internal/</code> (<code>400</code>, &quot;the internal app is reserved for shared encodes&quot;).</li>
 <li><strong>A restream loop is saved.</strong> Create, bulk create and update accept a destination that
 publishes into this server&#39;s own <code>live/&lt;key&gt;</code> when that key is the pipeline&#39;s own input
-or the chain of restreams leads back to it (the dashboard marks the card). Moving a
-pipeline to another stream key (<code>POST /api/pipelines/:id</code> with <code>streamKeyId</code>) is still
-refused with <code>409</code> when one of its outputs would then loop back.</li>
+or the chain of restreams leads back to it (the dashboard marks the card).</li>
 <li><strong>Output stats carry extra fields</strong> (<code>GET /api/health</code>, per output): <code>role</code>
 (<code>&quot;rendition&quot;</code> for a shared encode, else <code>&quot;output&quot;</code>), <code>renditionId</code> (the shared
 encode a running shared output is pulling, else <code>null</code>), and, for a shared

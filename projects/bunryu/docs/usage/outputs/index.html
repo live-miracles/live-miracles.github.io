@@ -105,8 +105,7 @@ second pipeline from an output of the first. See
 <p>An output cannot send a pipeline back into itself. A destination on this server&#39;s
 own ingest (<code>live/&lt;stream key&gt;</code>) is refused when that key is the pipeline&#39;s own
 input, and when the pipeline it feeds leads back to it through other restreams
-(A to B and B to A). Pipelines that share a key read the same stream, so the same
-holds for them. The same rule applies when you move a pipeline to another stream key.</p>
+(A to B and B to A).</p>
 <h2 id="watch-link">Watch link</h2>
 <p>An output can carry an optional <strong>watch link</strong>: the page where viewers watch what it
 sends, such as a YouTube watch page. The destination URL holds a stream key and cannot

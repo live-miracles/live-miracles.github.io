@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Publishing to a pipeline — Bunryu</title>
-    <meta name="description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name, stream key (the next free one is selected) and group, and saving it creates the pipeline. The pipeline panel&#39;s " />
+    <meta name="description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name and group, and saving it creates the pipeline with a stream key of its own. The pipeline panel&#39;s Publish to this" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/usage/publishing/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Publishing to a pipeline — Bunryu" />
-    <meta property="og:description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name, stream key (the next free one is selected) and group, and saving it creates the pipeline. The pipeline panel&#39;s " />
+    <meta property="og:description" content="A pipeline is one live input. The + at the top of the sidebar opens a form for its name and group, and saving it creates the pipeline with a stream key of its own. The pipeline panel&#39;s Publish to this" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/usage/publishing/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -84,10 +84,10 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-stream-key">The stream key</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. The <strong>+</strong> at the top of the sidebar opens a form for its
-name, stream key (the next free one is selected) and group, and saving it creates the pipeline.
+name and group, and saving it creates the pipeline with a stream key of its own.
 The pipeline panel&#39;s <strong>Publish to this input</strong> card shows one input mode at a
 time (<strong>RTMP</strong> or <strong>SRT</strong>), chosen with the buttons at its top. It
 follows the encoder: when a publisher connects the card switches to the mode it is
@@ -98,9 +98,20 @@ copy button (two overlapping squares): server URL, key, stream ID or passphrase 
 that ask for them in separate fields, and the full publish URL (SRT has two: <strong>Single-link URL</strong> for an ordinary encoder, and <strong>Bonded URL</strong> for one that sends over several links). The stream key and
 stream ID are masked after their <code>keyNN_</code> prefix (<code>key01_••••••••</code>) and the passphrase
 entirely; the eye button beside each shows the real value for 15 s, for typing it
-into an encoder by hand. Copy always copies the real value. When another pipeline uses the
-same stream key (a primary and its backup, say), a yellow line under the rows names it:
-only one of them can publish at a time.</p>
+into an encoder by hand. Copy always copies the real value.</p>
+<h2 id="the-stream-key">The stream key</h2>
+<p>Each pipeline has its own stream key, made when the pipeline is created, such as
+<code>key07_&lt;32 random hex characters&gt;</code>: the number is the pipeline&#39;s, and the rest is the secret
+that lets an encoder publish to it. Two pipelines never share a key, and a key goes away with
+its pipeline (a pipeline created later never gets it back).</p>
+<p>To retire a key (an encoder was misconfigured, or the key leaked), open the pipeline&#39;s <strong>Edit</strong>
+dialog and press <strong>Regenerate key</strong>. The pipeline keeps its number and gets a new random part,
+and whoever is still publishing with the old key is disconnected at once. Its reconnects are
+refused (the <strong>Rejected publishers</strong> list shows them as an unknown key) until the encoder is
+given the new key, so have the new URL ready. The input may be live, but regenerating is
+refused while any output of the pipeline is running, shared encodes included, because every
+output pulls the input by its key: stop them first, then start them again. Deleting a pipeline
+disconnects its publisher the same way.</p>
 <table>
 <thead>
 <tr>
@@ -191,7 +202,7 @@ at most 4 such lines a minute are kept per pipeline; the number hidden is added 
 next line, and every change is in the diagnostics.</p>
 <h2 id="pipeline-buttons">Pipeline buttons</h2>
 <p>Hover a pipeline in the sidebar to show its <strong>Log</strong> (clock icon: input online and offline,
-probe results, legs joining or leaving), <strong>Edit</strong> (name, stream key, group)
+probe results, legs joining or leaving), <strong>Edit</strong> (name, group, Regenerate key)
 and <strong>Delete</strong> buttons. Delete is greyed out while any of its outputs is running. A touch
 screen does not show them.</p>
 <h2 id="pipeline-groups">Pipeline groups</h2>
@@ -216,16 +227,14 @@ the sidebar&#39;s order, under a heading per group once groups are in use.</p>
 this server and add them to another one, to set up a second Bunryu without retyping:</p>
 <ul>
 <li><strong>Copy configuration</strong> puts the groups, each pipeline with its group, and its outputs on
-the clipboard. Stream keys are not copied: every server has its own.</li>
+the clipboard. Stream keys are not copied: every pipeline gets its own where it is created.</li>
 <li><strong>Paste configuration</strong> adds what the clipboard has and this server lacks. Groups and
 pipelines are matched by name, ignoring case. A pipeline that exists gets the pasted
 outputs it does not have yet (an output whose destination it already uses is skipped, as
 when pasting outputs) and, only if it is in no group, the pasted group; one that is in a
 group stays there. A pipeline that does not exist is created, in its group (which is created
-too if missing), with the next free stream key. When the keys run out, the remaining new
-pipelines take the last key, and the message says so: they then share a key, which the
-dashboard flags, so give each its own. The pasted outputs start stopped, and nothing
-running is touched.</li>
+too if missing), with a new stream key of its own. The pasted outputs start stopped, and
+nothing running is touched.</li>
 </ul>
 <p>Point each encoder at the new server&#39;s pipeline key and URL after pasting.</p>
 <p>Pipeline names are unique, ignoring case: creating or renaming a pipeline to a name another
@@ -321,8 +330,8 @@ short.</li>
 own about 20 s after nobody is watching (see
 <a href="/projects/bunryu/docs/operations/security/">Security</a>).</li>
 </ul>
-<p>Publishes with an unknown stream key, or to any app other than <code>live</code>, are
-rejected by SRS before any output starts. Recent rejected attempts are listed under the pipeline list (&quot;Rejected
+<p>Publishes with an unknown stream key (a typo, or the old key of a regenerated or deleted
+pipeline), or to any app other than <code>live</code>, are rejected by SRS before any output starts. Recent rejected attempts are listed under the pipeline list (&quot;Rejected
 publish attempts&quot;), which helps when an encoder is configured with a stale key. The <strong>Status</strong> page,
 which hides that list, shows one red &quot;Rejected publishers&quot; card with their number; click it to open the Overview.
 An entry is forgotten five minutes after its last attempt;
