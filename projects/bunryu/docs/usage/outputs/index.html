@@ -106,6 +106,12 @@ second pipeline from an output of the first. See
 own ingest (<code>live/&lt;stream key&gt;</code>) is refused when that key is the pipeline&#39;s own
 input, and when the pipeline it feeds leads back to it through other restreams
 (A to B and B to A).</p>
+<p>In the <strong>Restream RTMP</strong> and <strong>Restream SRT</strong> presets the Pipeline list offers every other
+pipeline. One with a <a href="/projects/bunryu/docs/usage/publishing/#switching-inputs">backup input</a> is listed twice, as
+&quot;Pipeline · Main&quot; and &quot;Pipeline · Backup&quot;, and feeds that input; its own key is the
+Switcher&#39;s, which republishes the on-air input onto it. A destination that already points at
+that key (saved before backup was turned on, or pasted) is kept and shown as &quot;Pipeline ·
+plain key&quot; in the list, with advice on its card (below).</p>
 <h2 id="watch-link">Watch link</h2>
 <p>An output can carry an optional <strong>watch link</strong>: the page where viewers watch what it
 sends, such as a YouTube watch page. The destination URL holds a stream key and cannot
@@ -219,10 +225,10 @@ the pipeline are configured with it</strong>, whether they are running or not.</
 own, as it always did, because an encode with one reader would only add a process
 (about 28 MB), a few seconds to its start, and an extra hop. Usually all outputs are
 configured before the event, so the rule is decided by the saved configuration.</p>
-<p><strong>You don&#39;t manage them.</strong> The server creates a shared encode when a second
-output with the same recipe is configured, removes it when fewer than two are
-left, starts it with the first running output, and stops it 15 seconds after the
-last one stops (so stopping and restarting an output, or editing one, does not
+<p><strong>You don&#39;t manage them.</strong> A shared encode is not an output and is not stored: the
+server works it out from the saved outputs. It runs while a pipeline has two or more
+outputs with the same recipe and one of them is running (it starts within about a
+second of that), and stops 15 seconds after the last one stops (so stopping and restarting an output, or editing one, does not
 restart the encode that its other outputs use). You cannot create, edit, delete, start or stop one,
 and you cannot point an output at the server&#39;s internal <code>internal</code> RTMP app. They
 are not counted among your outputs.</p>
@@ -237,7 +243,7 @@ read&quot;), its bitrate, CPU and memory (the bitrate only when it is unusual, a
 card), the failure count and <strong>History</strong>, followed by the last error. Like an output card, it
 shows a figure (bitrate, memory, speed) only when it is off, one badge each, but always its CPU, since an encode is
 what costs it. The Overview lists every
-encode in a <strong>Shared encodes</strong> table under Outputs, with all figures as columns. The Status view
+encode in a <strong>Pipeline processes</strong> table under Outputs, with all figures as columns. The Status view
 draws each encode as a square dot before the pipeline&#39;s output dots, with a thin divider between; it is
 not counted among the outputs or the problems, since the outputs reading a failed encode show
 the failure themselves. While an output&#39;s encode is not up, the
@@ -249,13 +255,17 @@ for the encode to come back; each of them gets one History record &quot;Shared
 encode … failed: …&quot; naming the cause, so its card explains the reconnect. Other
 recipes, other pipelines and outputs that read the input directly are not
 affected. See <a href="/projects/bunryu/docs/operations/reliability/#shared-encodes">Reliability</a>.</p>
-<p><strong>Changing the configuration while outputs are running.</strong> An output decides how it
-runs when it <em>starts</em> and never switches while running. For that reason the
-editor of a running output disables the destination and encodings and lets you
-change only its name and watch link; stop the output to change the rest.</p>
+<p><strong>Editing a running output.</strong> Every field of the editor stays editable while the
+output runs. Changing the destination or an encoding makes the button read <strong>Save &amp;
+restart</strong>: the server stops the output&#39;s FFmpeg, waits for it to exit and starts it
+again once with the new settings (its History says &quot;Restarted: settings edited&quot;,
+not a failure), so the destination sees a short break. A new name or watch link reads
+<strong>Save</strong> and never restarts anything. An output that is stopped is only saved; one waiting
+for its input or for a retry starts with the new settings when it next starts. There is
+no Restart button on an output, only Start and Stop.</p>
 <ul>
 <li>If an output was already running alone and you add a second output with the same
-recipe, the shared encode starts at once, but the first output keeps encoding on
+recipe, the shared encode starts within a second, but the first output keeps encoding on
 its own until it is next started or restarted; the new output reads the shared
 encode. Until then you run two encodes (the shared card shows &quot;0 readers&quot; if the
 second output is not started yet).</li>
@@ -300,7 +310,7 @@ and Copy still act on every output of the pipeline. While it hides outputs the c
 dragged, because the saved order covers all of them.</p>
 <p>A card can also carry <strong>advice</strong> about how the output is set up, separate from what is
 happening to the stream: the same destination as another output, a destination that
-publishes back into this pipeline&#39;s own input (a loop; it cannot work), a track selection the
+publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on the plain key of a pipeline with a backup input (it clashes with that pipeline&#39;s Switcher, SRS refuses the second publisher and the retries run out; use its Main or Backup input), a track selection the
 input cannot supply (an RTMP input has one audio track; an SRT input may have fewer than you
 chose), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
 jitter), and an output that was stopped after repeated failed attempts (the one line such an output shows: after how many attempts, to check the link and stream key, update the output and start it again, then its last error; it has no red error line and no time, which are in its History). Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
@@ -322,11 +332,14 @@ advice, plus an offline input whose outputs are affected, with the reason. The s
 you type. An input matches on its name, stream key or publish URL; an output on its own
 name, its pipeline&#39;s name or its destination URL, so a full URL or a stream key finds it. The heading badge
 shows how many rows are left (&quot;20 of 500&quot;).</p>
-<p>Under Outputs, a <strong>Shared encodes</strong> table (shown only while the server has any) has one row
-per <a href="#shared-encodes">shared encode</a>: its pipeline and encoding (&quot;720p · T2&quot;), status, issues,
-uptime, bitrate, CPU, RAM, how many outputs use it and how many are reading it, and the
-stream specification. The tabs and the Outputs search box filter it too (the search matches the
-pipeline name or the encoding). Its CPU and RAM are part of the Outs column of the usage table
+<p>Under Outputs, a <strong>Pipeline processes</strong> table (shown only while the server has any) has one row
+per process the server runs for a pipeline besides its outputs: one per
+<a href="#shared-encodes">shared encode</a>, labelled &quot;Satsang_Hall · Shared encode 720p&quot;, and one per
+<a href="/projects/bunryu/docs/usage/publishing/#backup-input">Switcher</a> of a pipeline with backup on, &quot;Satsang_Hall · Switcher
+(Backup)&quot; (named for the input on air): status, issues,
+uptime, bitrate, CPU, RAM, a History button and a Restart button (after a confirmation; the
+outputs reading a shared encode reconnect, while a Switcher restart restarts no output), the same as an output row. The tabs and the Outputs search box
+filter it too (the search matches the pipeline name or the process label). Its CPU and RAM are part of the Outs column of the usage table
 at the top.</p>
 <p>The output card shows status and uptime, and a small badge for each figure that is off (and the CPU of a video encode), each
 with its own tooltip; a healthy output has none (every figure, per output, is in the

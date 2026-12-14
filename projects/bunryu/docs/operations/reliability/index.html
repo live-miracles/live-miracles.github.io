@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-switcher-of-a-pipeline-with-backup-on">The Switcher of a pipeline with backup on</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Bunryu is designed to keep running through long live events: failures are
 isolated to one output, recovered automatically where it is safe, and recorded
@@ -126,14 +126,14 @@ the failure modes they handle.</p>
 <td>Reads <code>/proc/&lt;pid&gt;/status</code>; unconditional — a leaking process can still show advancing <code>total_size</code>/healthy sockets, so this doesn&#39;t wait on the other two. Once RSS crosses 70% of the limit the output surfaces a yellow &quot;High memory usage&quot; warning in the dashboard, before the watchdog actually restarts it at 100%. The limit is doubled for outputs on a 4K (≥3840px on either dimension) input — the 2x multiplier was checked against measured 4K baselines (RSS: copy with AAC audio 56 MB and 129 MB at start, <code>vertical_rotate</code> 472 MB, <code>720p</code> 608 MB, <code>1080p</code> 940 MB), so the doubled limits sit about 3x above copy and 1.9–2.1x above the encodes</td>
 </tr>
 <tr>
-<td>Shared encode reconciler</td>
-<td>One row per recipe (video encoding + single audio selection) that at least two outputs of a pipeline are configured with</td>
-<td>Every second: creates missing rows, removes rows no output uses, starts a shared encode with its first running output, stops it 15 s after the last one</td>
-<td>See <a href="#shared-encodes">Shared encodes</a> below. Start is only requested on the stopped-to-running edge, so it never resets the output&#39;s retry back-off; a failing start is retried at most every 30 s</td>
+<td>Shared encode owner</td>
+<td>One encode per recipe (video encoding + single audio selection) that at least two outputs of a pipeline are configured with, while one of them is running</td>
+<td>Every second (the Job runner&#39;s reconcile): starts a wanted encode, stops it 15 s after the last demand</td>
+<td>See <a href="#shared-encodes">Shared encodes</a> below. It is a Job like an output, so it has the same retry back-off and watchdogs; a failing start is retried at most every 30 s</td>
 </tr>
 </tbody></table>
 <p>All output watchdogs above use the same restart path: they write a detailed
-<code>last_error</code>, kill the stuck FFmpeg process, and let the normal retry loop start a
+History entry, kill the stuck FFmpeg process, and let the normal retry loop start a
 fresh process while the output&#39;s desired state remains <code>running</code>. The socket
 watchdog is advisory: if <code>ss</code> fails or times out, it does not restart anything,
 and a socket warning does not prevent the other watchdogs from acting.</p>
@@ -177,18 +177,18 @@ run that lasted at least 60 s starts the sequence over, so a drop late in a long
 event is retried after about a second. Each wait is shortened by up to a quarter
 at random, so outputs that fail together (a platform ingest blip) do not respawn
 in lockstep.</p>
-<p>Every 30 s a backstop also looks for outputs that should be running on a live
-input but have no process, no pending retry and no start in progress, and starts
-them (staggered, with an <code>output-restarted-by-backstop</code> diagnostics event). An
-output has to look that way on two checks in a row, so it does not race the
-normal staggered start when an input comes online. Normally nothing matches; it
-exists for unexpected errors, such as a start that threw. Such a start leaves
+<p>Every second the Job runner&#39;s reconcile pass starts (staggered) any output that
+should be running but has no process, no pending retry and no start in progress,
+except one whose start threw. Every 30 s a backstop also looks for outputs in
+that state on a live input and starts them (with an
+<code>job-restarted-by-backstop</code> diagnostics event); an output has to look that
+way on two checks in a row. It is what retries a start that threw. Such a start leaves
 &quot;Start failed: <error>&quot; in the output&#39;s History (shown in red), and a backstop
-start leaves &quot;Watchdog: nothing was starting this output; starting it&quot;, each once
+start leaves &quot;Watchdog: it should have been running but nothing was starting it; starting it&quot;, each once
 until the output spawns again, so a start that keeps failing does not fill the
 history. However a start is triggered (API, retry, health poll or backstop), the
 spawn itself refuses to run a second FFmpeg for an output that already has one
-(<code>output-start-skipped</code> event), so overlapping triggers cannot leave an orphaned
+(<code>job-start-skipped</code> event), so overlapping triggers cannot leave an orphaned
 process.</p>
 <p><strong>Outputs that never stay up.</strong> If an output is stopped after 5 failed attempts in a
 row, none of which stayed up for 60 s, the stop is recorded with the count and the
@@ -196,8 +196,20 @@ last failure (&quot;Stopped after 5 failed attempts. Last error: Connection refu
 the output&#39;s card shows it as one yellow line with the next step (not a Problem: no tint, and no
 mark on the pipeline), and its History button stays yellow,
 until the output is started again. A plain stop, or a run that lasted at least 60 s,
-leaves no such mark. The stop also writes an <code>output-stopped-after-failures</code>
+leaves no such mark. The stop also writes a <code>job-stopped-after-failures</code>
 diagnostics event.</p>
+<p><strong>Declared, not commanded.</strong> Every output FFmpeg is a Job of the Job module
+(<code>src/services/jobs.ts</code>,
+<a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0010-one-job-module-runs-every-long-running-ffmpeg.md">ADR 0010</a>), which runs the
+start, retry, watchdogs and stop above once for every kind of process. Each second the
+outputs owner declares one Job per output from its desired state, and the module compares
+that with what runs: a Job no longer wanted is stopped; a running Job whose spec changed (URL
+or encodings) is stopped and, after its process has exited, started again (&quot;Restarted:
+settings edited&quot;); a renamed output is not restarted. A deliberate stop is not a
+failure: it does not count towards the retry sequence and writes &quot;stopped&quot;, not an error. A
+start waits while another output&#39;s process that is exiting still publishes to the same
+destination (<code>job-start-deferred</code> event), so the destination never sees two
+publishers.</p>
 <p>Input media validation is separate from the output watchdogs. The health service
 stays on the regular 5s poll, but ffprobe backs off once a publisher&#39;s probe
 succeeds:</p>
@@ -389,7 +401,7 @@ stopped or restarted for them. Why these thresholds:
 second: a slow encode or destination, or an input delivering slowly. The output
 service measures the output&#39;s media clock (<code>out_time</code> from FFmpeg&#39;s progress) against
 wall time over windows of 30 s, and when two windows in a row run below 0.9x the card
-shows &quot;Output is running at 0.62x realtime and falling behind live&quot;. One good window
+shows &quot;Running at 0.62x realtime and falling behind live&quot;. One good window
 clears it. It is a warning only: nothing is restarted, and it is recorded like the
 other card warnings (an <code>ffmpeg-warning-started</code> / <code>ffmpeg-warning-ended</code> pair of
 diagnostics events with <code>kind: falling-behind</code>, and a History record when it
@@ -409,20 +421,22 @@ pipeline&#39;s <code>input-low-framerate</code> alert says which side it is.</li
 </ul>
 <h2 id="shared-encodes">Shared encodes</h2>
 <p>Outputs on one pipeline that need the same encode share one FFmpeg, a <em>shared
-encode</em> (see <a href="/projects/bunryu/docs/usage/outputs/#shared-encodes">Outputs</a>). It is an ordinary
-output row, so it is supervised exactly like one: the same retry back-off
-(see <a href="#watchdogs">Retries</a>), output progress, memory and socket
-watchdogs (with the memory limit of its video encoding), History and
-diagnostics. The outputs that read it are ordinary outputs that copy from it.</p>
+encode</em> (see <a href="/projects/bunryu/docs/usage/outputs/#shared-encodes">Outputs</a>). It is a Job of the
+Job module like an output (<code>encode:&lt;pipelineId&gt;:&lt;recipe&gt;</code>), so it is supervised the
+same way: the same retry back-off (see <a href="#watchdogs">Retries</a>), output progress,
+memory and socket watchdogs (with the memory limit of its video encoding), History
+and diagnostics. It has no database row: <code>src/services/renditions.ts</code> derives it
+from the saved outputs. The outputs that read it are ordinary outputs that copy
+from it, and their Job waits for the encode&#39;s Job to be ready.</p>
 <ul>
-<li><strong>When an encode exists.</strong> Only when at least two outputs of a pipeline are
-configured with the same recipe (running or not). An output decides at start
-whether it reads the encode and never switches while running, so configuration
-changes settle the next time an output starts: a running output that was alone
-keeps its own encode (the new encode starts at once and may run with no reader
+<li><strong>When an encode exists.</strong> It is wanted while at least two outputs of a pipeline
+are configured with the same recipe and one of them is running or starting, while
+an output is still reading it, and for 15 s after the last of those. An output
+decides at start whether it reads the encode and never switches while running, so
+configuration changes settle the next time an output starts: a running output that
+was alone keeps its own encode (the new encode starts and may run with no reader
 until the second output is started), and an encode that outputs are still reading
-is kept when the count drops below two (diagnostics event
-<code>rendition-removal-deferred</code>, once) and removed when they stop, so editing or
+is kept when the count drops below two and stops when they stop, so editing or
 deleting one output never interrupts another. A lone output pulls the input
 directly and is not affected by anything below.</li>
 <li><strong>Blast radius: one recipe on one pipeline.</strong> A failing shared encode restarts the
@@ -439,7 +453,8 @@ output that reads it that is running is stopped and rescheduled through the norm
 retry path and waits for the encode; each such output, running or already
 waiting, gets one History record &quot;Shared encode … failed: …&quot; with the exit
 status or the watchdog reason and the stderr tail, and no second crash record for
-its own stop. The diagnostics event <code>rendition-dependents-restarted</code> lists them.
+its own stop. The diagnostics event <code>rendition-dependents-restarted</code> (<code>encodeId</code>,
+<code>outputIds</code>, <code>killedIds</code>, <code>reason</code>) lists them.
 A deliberate stop does not do this: an idle stop happens only when no reader is
 running, and a restart by the user restarts the readers on purpose (below).</li>
 <li><strong>While the input is down</strong> the encode and its outputs are left running, as for
@@ -456,28 +471,26 @@ Direct outputs are not affected, since they only read.</li>
 <li><strong>Idle stop with a 15 s grace.</strong> The encode runs while at least one output that
 uses it is desired running and stops 15 s after the last one stops. The timer is
 in memory: after an app restart an encode with no running output stops 15 s later.</li>
-<li><strong>Restart from the dashboard</strong> (or <code>POST …/outputs/:outId/restart</code>) stops the
+<li><strong>Restart from the dashboard</strong> (the Restart button of its row in the Overview&#39;s
+Pipeline processes table, or <code>POST …/shared-encodes/:encodeKey/restart</code>) stops the
 outputs that read the encode first, then the encode, all recorded as deliberate
 stops (&quot;Shared encode restarted by user&quot; / &quot;Restarted by user&quot;, not failures), and
-starts them again in the same order. The same action refuses a second restart of
-one output within 5 s.</li>
-<li><strong>Observability.</strong> Diagnostics events: <code>rendition-created</code>, <code>rendition-deleted</code>,
-<code>rendition-idle-stop</code>, <code>rendition-removal-deferred</code>, <code>rendition-start-error</code>,
-<code>rendition-reconcile-error</code>
-(repeats throttled to one per 30 s per message) and
-<code>rendition-dependents-restarted</code>. <code>ffmpeg-started</code>, <code>ffmpeg-exited</code> and
-<code>ffmpeg-restart</code> carry <code>role</code> (<code>rendition</code> or <code>output</code>) and, for an output that
-reads one, <code>renditionId</code>; the once-a-minute <code>health-snapshot</code> has <code>role</code>,
-<code>renditionId</code> and <code>ready</code> per output. A process that transcodes audio (a shared
-encode, or an output with a track selection) runs FFmpeg at <code>info</code> level instead
-of <code>warning</code> and writes one <code>ffmpeg-input-info</code> event per start with the input
-streams as FFmpeg read them (container, codec, sample rate, channel layout) and
-its stream mapping, the pull URL masked. A wrong reading at start is otherwise
-invisible, and it stays until the process restarts.</li>
-<li><strong>Recovery after a restart.</strong> The rows live in the database, so a shared encode and
-its History survive an app restart for as long as two outputs use its recipe. An
-encode left behind by a crashed app is killed at startup with the other orphaned
-FFmpeg processes.</li>
+starts them again in the same order. The same action refuses a second restart
+within 5 s. The encode&#39;s History is kept under its own Job id.</li>
+<li><strong>Observability.</strong> The Job module&#39;s events (<code>ffmpeg-started</code>, <code>ffmpeg-exited</code>,
+<code>ffmpeg-restart</code>, ...) name the encode with <code>encodeId</code> and <code>encodeName</code>; an output
+that reads one carries <code>renditionId</code>. <code>rendition-dependents-restarted</code> is the
+shared-encode event. The once-a-minute <code>health-snapshot</code> has a <code>sharedEncodes</code> map
+per pipeline (status, <code>wanted</code>, <code>ready</code>, <code>readers</code>, the process figures). A process
+that transcodes audio (a shared encode, or an output with a track selection) runs
+FFmpeg at <code>info</code> level instead of <code>warning</code> and writes one <code>ffmpeg-input-info</code>
+event per start with the input streams as FFmpeg read them (container, codec,
+sample rate, channel layout) and its stream mapping, the pull URL masked. A wrong
+reading at start is otherwise invisible, and it stays until the process restarts.</li>
+<li><strong>Recovery after a restart.</strong> Nothing about the encode is stored except its
+History: after an app restart the first reconcile starts it again as soon as an
+output that wants it is running. An encode left behind by a crashed app is killed
+at startup with the other orphaned FFmpeg processes.</li>
 </ul>
 <h2 id="input-timestamp-fault-detection">Input timestamp fault detection</h2>
 <p>The server detects when an input&#39;s audio/video timestamps become inconsistent
@@ -533,7 +546,7 @@ A crash that repeats with the same first and last line (numbers blanked) is not 
 record but a count on the last one, so one failure that repeats for an hour takes one
 of the 10 slots, not all of them. When an output with a current crash has run for 60 s
 (the same limit that ends a failed-attempt streak) and is writing data, the watchdog
-tick marks that crash recovered and logs an <code>output-recovered</code> event; the crash stops
+tick marks that crash recovered and logs a <code>job-recovered</code> event; the crash stops
 being the current error, and a later crash of the same kind is a new record.</p>
 <p>The warnings that otherwise only show on the output card are recorded the same way,
 once per episode: high memory usage (70 % or more of the output&#39;s limit), an
@@ -623,7 +636,7 @@ many times. It is reporting only, like the other alerts, and it clears once fewe
 than 3 disconnects remain inside the window. Each disconnect is still its own line in
 the pipeline log; the alert is what makes a pattern visible without reading it.</p>
 <p>Input alerts (<code>input-flapping</code>, <code>input-low-framerate</code>, <code>input-high-framerate</code>,
-<code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>stream-not-served</code>) belong
+<code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>stream-not-served</code>, <code>input-auto-switched</code>) belong
 to the input itself, so they show on every input, RTMP included: the pipeline&#39;s
 status icon and the Inputs table&#39;s status and Issues column turn to warning (error for
 <code>stream-not-served</code>), with the time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
@@ -675,7 +688,8 @@ restarts every output.</li>
 <li>Each change is an <code>input-format-changed</code> diagnostics event (outputs restarted,
 <code>suppressed</code>), and a held-back restart an <code>input-format-deferred-restart</code> event when it
 runs; each is a line in the pipeline log, and a &quot;Restarted: input format changed
-from … to …&quot; record in each output&#39;s History (a deliberate stop, not a crash).</li>
+from … to …&quot; record in each output&#39;s History (a deliberate stop, not a crash); an output
+that reads a shared encode records &quot;Shared encode restarted: input format changed …&quot;.</li>
 </ul>
 <p>Restarting outputs automatically whenever the input restarts is <strong>not implemented</strong>
 because the server cannot reliably tell an encoder restart from a network
@@ -706,6 +720,81 @@ while the group stays up points to a network problem on that leg rather than a
 restart. These are not reliable enough to trigger an output restart on. A more
 dependable basis for any future automatic restart would be the media timeline itself
 (did timestamps jump or reset on reconnect?) rather than guessing the cause.</p>
+<h2 id="the-switcher-of-a-pipeline-with-backup-on">The Switcher of a pipeline with backup on</h2>
+<p>A pipeline with <a href="/projects/bunryu/docs/usage/publishing/#backup-input">backup on</a> has one supervised
+copy FFmpeg, the Switcher, that reads the on-air input (<code>main_&lt;key&gt;</code> or <code>back_&lt;key&gt;</code>) on
+loopback and publishes it onto the plain key. Everything downstream (outputs, shared
+encodes, preview, probes) reads the plain key as before, so a switch looks to them like an
+encoder reconnecting and <strong>outputs are not restarted</strong>, with two exceptions.</p>
+<ul>
+<li><strong>Hold.</strong> While a swap Bunryu makes is under way (a switch, a restart, or a crash of the
+process while its input still publishes) the input lifecycle keeps the pipeline
+&quot;connected&quot; for at most 10 s, so the gap (0.8 to 1.2 s measured on RTMP, well under the 5 s after which SRS closes a shared
+encode&#39;s publish) is not an input outage and the
+return does not trigger the restart of non-running outputs. After 10 s the input is
+offline as for any outage. The on-air input really dropping is no swap and is never held.
+<code>input-hold-started</code> and <code>input-hold-ended</code> (<code>returned</code> or
+<code>expired</code>) diagnostics events record it.</li>
+<li><strong>A different format or protocol restarts the outputs once.</strong> A switch between inputs
+that differ in probed format restarts the running outputs by the
+<a href="#encoder-restarts-do-not-restart-outputs">changed-format rule</a> (200 ms apart, at most
+once a minute). One that differs in protocol (RTMP and SRT) restarts them by a rule of its
+own, with no rate limit, because an output reads the plain key over the protocol it was
+started with; the Switcher&#39;s own protocol is the one that counts, since SRS keeps the
+first publisher&#39;s protocol for a stream while it has readers. The API refuses such a
+switch until the request confirms it, and the health field <code>inputMismatch</code> warns
+beforehand; it is advice, never a problem or a verdict.</li>
+</ul>
+<p>Recovery. The Switcher is a <a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0010-one-job-module-runs-every-long-running-ffmpeg.md">Job</a>
+like an output or a shared encode, owned by its pipeline (<code>switcher:&lt;pipelineId&gt;</code>), so it has the
+same supervision: it is restarted when its process crashes, after 1, 2, 4, 8, then 16 s (with
+jitter); a run of 60 s with progress clears the streak; and the stall watchdog restarts a
+process whose <code>-progress</code> output stops moving. An exit while the on-air input is not
+publishing is that input going away (FFmpeg reads its end and exits): the Switcher is idle,
+and starts when the input publishes again. The next health poll after such an exit tells the two
+apart (up to 5 s); in between the exit is recorded as a crash and retried, and once the poll
+sees the input gone the Job is no longer wanted, so it is stopped, its status shows no error and
+the entry stays in History for a few seconds only. A failure streak is one <code>switcher_failed</code>
+line in the pipeline log (error) and a <code>switcher_recovered</code> line ends it; every exit is a
+<code>switcher-exited</code> diagnostics event with the stderr tail. A stop is SIGTERM, then SIGKILL
+after 5 s, and a new process starts only after the old one has exited: a switch is a stop, a
+wait for exit and a start of the one Job, so two publishers never share the plain key. An
+input that does not deliver for 10 s ends the process (<code>-rw_timeout</code>), so a dead input does
+not leave it hanging. A start that fails (the process cannot be spawned) is not retried at
+once; the Job&#39;s backstop starts it within about a minute. When SRS receives the plain key but
+does not serve it, the cure is to restart the Switcher (the stream&#39;s publisher), not to kick a
+publisher. Its CPU, RAM and bitrate are measured like an output&#39;s, a stall or a high CPU is
+the Switcher&#39;s warning (<code>warningReason</code>), and its History is stored like an output&#39;s
+(<code>GET /api/pipelines/:id/switcher/history</code>), so it survives a restart of the server and is
+deleted with the pipeline. The Overview lists it in the Pipeline processes table. Starting and
+stopping the server starts and stops the Switchers, and a Switcher FFmpeg left behind by a
+crashed server is killed at startup. Timestamps: the Switcher shifts the input&#39;s timeline with
+<code>-output_ts_offset</code> by the seconds since the pipeline&#39;s first Switcher start, so the plain key&#39;s
+timeline continues across a switch (the epoch restarts after 60 s without a process).</p>
+<p>A switch from an SRT input is cut anywhere in the GOP (SRS keeps no GOP cache for SRT), so
+the first seconds can show decoder errors until the next keyframe. See
+<a href="/projects/bunryu/docs/operations/known-issues/#a-switch-from-an-srt-input-is-cut-mid-gop">known issues</a>.</p>
+<h3 id="automatic-switch">Automatic switch</h3>
+<p>What it switches on and the bounds a pipeline sees are in
+<a href="/projects/bunryu/docs/usage/publishing/#automatic-switch">Publishing</a>, the reasons and the thresholds in the
+<a href="/projects/bunryu/docs/reference/design-decisions/#automatic-switch-from-the-health-poll-on-a-missing-publisher-only">design decision</a>.
+A pipeline with <code>autoSwitch</code> on (backup on too) is looked at once per health poll
+(<code>services/autoSwitch.ts</code>); with either off it costs one comparison. Its state is in memory: a
+restart of the server forgets the minute&#39;s bound and how long an input has been down. SRS
+being unreachable restarts the 4 s wait.</p>
+<ul>
+<li><strong>Evidence, bounded.</strong> A switch raises the <code>input-auto-switched</code> warning alert for 5 minutes
+(an alert episode, ended after 6 quiet polls like the others), a <code>switched_auto</code> pipeline
+log line, the Switcher History entry and the <code>switcher-switched</code> and <code>auto-switch</code>
+diagnostics events. A reason for not switching (<code>mismatch</code>, <code>rate-limited</code>, <code>refused</code>) is one
+<code>auto_switch_held</code> log line and one <code>auto-switch-held</code> diagnostics event per reason per pipeline
+per 5 minutes, however long it lasts. An error in the decision is an <code>auto-switch-failed</code>
+event (then <code>auto-switch-recovered</code>), and the poll carries on. Turning the setting off, or
+backup off, takes the warning with it.</li>
+</ul>
+<p>The switch starts the <a href="#the-switcher-of-a-pipeline-with-backup-on">hold</a> like any other,
+and the poll decides before it looks at the plain key, so the outputs see the swap as an
+encoder reconnecting.</p>
 <h2 id="srt-input-output-stalls">SRT-input output stalls</h2>
 <p>The input is pulled back over its own protocol, so an output on an <strong>SRT input</strong>
 always pulls over SRT. When the destination rejects such a stream (e.g. a wrong
@@ -726,7 +815,7 @@ takes a single local TCP socket snapshot (<code>ss -H -tanp</code>) every watchd
 and maps RTMP/RTMPS destination sockets back to each ffmpeg pid. After a warmup
 period, an output is marked yellow if its destination socket is missing or in a
 closing state such as <code>CLOSE-WAIT</code>; if that persists past the socket grace
-window, the watchdog records <code>last_error</code>, kills that ffmpeg process, and lets
+window, the watchdog records a History entry, kills that ffmpeg process, and lets
 the normal retry loop start a fresh output. The same retry path is used when the
 input is live but ffmpeg output bytes/time stop advancing for a sustained window.
 The dashboard shows the warning/restart reason and timestamp; the error details

@@ -107,12 +107,12 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tbody><tr>
 <td>GET</td>
 <td><code>/api/config</code></td>
-<td>Pipelines (each with its <code>streamKey</code> and publish URLs), outputs, encodings, server name, <code>keyVault</code> (the Key Vault link without its secret, or <code>null</code>). <code>srtPassphrasePending</code> is <code>true</code> while a reset passphrase is waiting for the restart</td>
+<td>Pipelines (each with its <code>streamKey</code>, publish URLs, backup input settings <code>backup</code>, <code>autoSwitch</code> and <code>onAir</code>, and <code>inputs</code>: the publish URLs of its <code>main</code> and <code>backup</code> inputs, each also over localhost as <code>rtmpPublishUrlLocal</code> and <code>srtPublishUrlLocal</code>, the destinations of a restream into that input), outputs, encodings, server name, <code>keyVault</code> (the Key Vault link without its secret, or <code>null</code>). <code>srtPassphrasePending</code> is <code>true</code> while a reset passphrase is waiting for the restart</td>
 </tr>
 <tr>
 <td>GET</td>
 <td><code>/api/health</code></td>
-<td>Live input/output status snapshot (refreshed every 5s). An output has <code>warningReason</code> and <code>warningSinceMs</code> (when that warning began), and <code>nextRetryAtMs</code>, when its pending retry after a failure is due (else <code>null</code>); each pipeline alert has <code>sinceMs</code>, the time its current episode started, which stays the same while the alert lasts. An alert is one episode until it has been absent for six polls (~30 s). <code>pipelines.&lt;id&gt;.input.keyframes</code> is the keyframe check of the current publisher, <code>{ windowSec, spanSec, keyframes, meanGapSec, maxGapSec, checkedAt }</code> (<code>null</code> until it has run, or if it failed; <code>meanGapSec</code> is <code>null</code> below two keyframes), and the <code>input-keyframe-interval</code> alert is raised from it. The <code>stream-not-served</code> alert (<code>error</code>) means SRS receives the input but has sent nothing to the readers that played it; its publisher is reconnected (see <a href="/projects/bunryu/docs/operations/reliability/#streams-srs-receives-but-does-not-serve">Reliability</a>). <code>hostAlerts</code> lists the open host resource alerts, at most one per resource: `{ kind: &#39;cpu&#39;</td>
+<td>Live input/output status snapshot (refreshed every 5s). An output has <code>warningReason</code> and <code>warningSinceMs</code> (when that warning began), and <code>nextRetryAtMs</code>, when its pending retry after a failure is due (else <code>null</code>); each pipeline alert has <code>sinceMs</code>, the time its current episode started, which stays the same while the alert lasts. An alert is one episode until it has been absent for six polls (~30 s). <code>pipelines.&lt;id&gt;.input.keyframes</code> is the keyframe check of the current publisher, <code>{ windowSec, spanSec, keyframes, meanGapSec, maxGapSec, checkedAt }</code> (<code>null</code> until it has run, or if it failed; <code>meanGapSec</code> is <code>null</code> below two keyframes), and the <code>input-keyframe-interval</code> alert is raised from it. The <code>stream-not-served</code> alert (<code>error</code>) means SRS receives the input but has sent nothing to the readers that played it; its publisher is reconnected (see <a href="/projects/bunryu/docs/operations/reliability/#streams-srs-receives-but-does-not-serve">Reliability</a>). The <code>input-auto-switched</code> alert (<code>warning</code>) stays for 5 minutes after an <a href="/projects/bunryu/docs/operations/reliability/#automatic-switch">automatic switch</a>. <code>hostAlerts</code> lists the open host resource alerts, at most one per resource: <code>{ kind: &#39;cpu&#39; | &#39;memory&#39; | &#39;disk&#39;, severity: &#39;warning&#39; | &#39;error&#39;, message, sinceMs }</code>, a warning from 70% used and an error from 90% (see <a href="/projects/bunryu/docs/operations/reliability/#host-resource-alerts">Reliability</a>). The SRT interval alerts (<code>srt-packets-dropped</code>, <code>srt-packet-loss</code>, <code>srt-retransmissions</code>, <code>srt-belated-packets</code>, <code>srt-high-latency</code>, <code>input-bitrate-collapse</code>, <code>relay-forwarding-stalled</code>) stay in a pipeline&#39;s <code>alerts</code>for 30 s after they were last raised, with<code>severity</code> <code>error</code>for 5% or 1000 dropped packets, 10% loss or a bitrate down to a fifth.<code>pipelines.&lt;id&gt;.input.mediaFailingSince</code> is when the probe started failing (<code>null</code>while it succeeds).<code>srtBonding.input</code>, each of its <code>legs</code>and<code>srtBonding.output</code>have<code>recent</code>: <code>{ spanMs, packets, loss, retrans, drop }</code>, how much those cumulative counters grew over the last 10 minutes (<code>spanMs</code>is shorter just after connecting; a counter the relay does not report is<code>null</code>), or <code>null</code>until two polls exist.<code>verdicts</code> is the server&#39;s verdict on every saved input (<code>inputs</code>, by pipeline id) and output (<code>outputs</code>, by output id; a shared encode is there too, by its encode id): <code>{ status: &#39;good&#39; | &#39;warn&#39; | &#39;error&#39; | &#39;off&#39;, issues: [{ severity, message, code?, sinceMs? }] }</code>, with <code>code</code>and<code>sinceMs</code>on an input alert&#39;s issue. It is worked out when the request is made, from the saved pipelines and outputs as they are then and the last poll, so a change just made is in it before the next poll; a shared encode&#39;s verdict also has <code>withoutInput</code>, the same without &quot;the input is not live&quot;. One that cannot be worked out is <code>warn</code>with &quot;The status could not be worked out.&quot;; if the database cannot be read<code>verdicts</code> is empty A pipeline with backup on also has, in <code>pipelines.&lt;id&gt;</code>: <code>switcher</code>, <code>{ state: &#39;running&#39; | &#39;switching&#39; | &#39;retrying&#39; | &#39;idle&#39;, onAir, input, pid, startedAtMs, starts, failures, nextRetryAtMs, lastError, bitrateKbps, cpuPercent, memoryUsageBytes, memoryLimitBytes, warningReason, warningSinceMs, hasHistory, verdict }</code>, where the figures and the warning are an output&#39;s (<code>lastError</code> only while the Switcher is wanted) and <code>verdict</code> is the server&#39;s verdict on the process (<code>good</code> running, <code>warn</code> swapping or a watchdog warning, <code>error</code> failed with its last error, <code>off</code> idle) (<code>null</code> with backup off); <code>inputs</code>, <code>{ main, backup }</code>, each <code>{ input, srtBonding }</code> in the shape of the pipeline&#39;s own <code>input</code> and <code>srtBonding</code> but for that input&#39;s own stream (<code>main_&lt;key&gt;</code> or <code>back_&lt;key&gt;</code>): the Main and Backup tabs, which draw them (<code>null</code> with backup off; <code>input.keyframes</code> only for the on-air input; the relay block has no leg health or alerts); <code>inputMismatch</code>, a sentence while the other input publishes and differs in protocol or probed format from the on-air one (as it last looked, while it was down; else <code>null</code>), advice that switching restarts the outputs, never an alert; and <code>switchHint</code>, &quot;Backup is live: switch in the Backup tab&quot; (or Main) while the on-air input is down and the other one publishes, else <code>null</code>. The pipeline&#39;s own <code>input</code>, <code>srtBonding</code> (relay status, link health and relay alerts), <code>alerts</code> and <code>verdicts.inputs</code> follow the on-air input: its SRS stream, which the Switcher republishes onto the plain key, and its relay stream; <code>verdicts.backupInputs</code>, by pipeline id, has <code>{ main, backup }</code> verdicts of the two inputs for the tabs, and the standby one being off or failing is in no Problem.</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -152,22 +152,37 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines</code></td>
-<td>Create pipeline with a new stream key of its own, <code>keyNN_&lt;32 hex&gt;</code> (<code>NN</code> is the pipeline id). With no body it is named <code>Pipeline &lt;id&gt;</code>. An optional body <code>{ name?, groupId? }</code> sets them. Pipeline names are unique ignoring case: 409 for a name another pipeline has; 400 for a bad name or group</td>
+<td>Create pipeline with a new stream key of its own, 32 random hex characters. With no body it is named <code>Pipeline &lt;id&gt;</code>. An optional body <code>{ name?, groupId?, backup?, autoSwitch? }</code> sets them (<code>backup</code> and <code>autoSwitch</code> are booleans, off by default; <code>autoSwitch</code> needs <code>backup</code>). Pipeline names are unique ignoring case: 409 for a name another pipeline has; 400 for a bad name or group</td>
 </tr>
 <tr>
 <td>GET</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Pipeline details including relay health and bonded-input activity</td>
+<td>Pipeline details including relay health and bonded-input activity (of the on-air input&#39;s stream with backup on)</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Update pipeline <code>{ name, groupId? }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine; <code>400</code> for an unknown <code>groupId</code>). The stream key is never changed here: see the next route</td>
+<td>Update pipeline <code>{ name, groupId?, backup?, autoSwitch? }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine; <code>400</code> for an unknown <code>groupId</code>). <code>backup</code> and <code>autoSwitch</code> are booleans and a left-out one stays; <code>autoSwitch</code> is off whenever <code>backup</code> is, and asking for it with backup off is a <code>400</code>. Turning backup off puts the main input on air, and turning it on or off disconnects whoever publishes to a name the pipeline stops taking. Changing either is <code>409</code> while an output is <a href="#outputs-in-use">in use</a>; saving them as they are, or a name or group alone, always works. The stream key is never changed here: see the next route</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/regenerate-key</code></td>
-<td>Replace the random part of the pipeline&#39;s stream key (the <code>keyNN_</code> prefix stays) and answer the pipeline. <code>409</code> while an output is <a href="#outputs-in-use">in use</a>. The input may be live: whoever publishes on the old key, over RTMP or SRT, is disconnected, and its reconnect is refused as an unknown key</td>
+<td>Replace the pipeline&#39;s stream key with a new random one and answer the pipeline. <code>409</code> while an output is <a href="#outputs-in-use">in use</a>. The input may be live: whoever publishes on the old key or its <code>main_</code> and <code>back_</code> inputs, over RTMP or SRT, is disconnected, and its reconnect is refused as an unknown key</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/pipelines/:id/switch</code></td>
+<td>Put an input on air <code>{ to: &#39;main&#39; | &#39;backup&#39;, confirmRestart? }</code>: the pipeline&#39;s Switcher republishes it onto the plain key. <code>200</code> <code>{ ok: true, switched, from, to, outputsRestart }</code> (<code>switched</code> is <code>false</code> when <code>to</code> was already on air). <code>404</code> for an unknown pipeline, <code>400</code> for a bad body. <code>409</code> <code>{ error, reason, outputsRestart }</code> with <code>reason</code> <code>backup-off</code>, <code>not-publishing</code> (the input has no publisher) or <code>needs-confirmation</code>: the inputs differ in protocol or format, so the switch restarts the running outputs once, and it is made only when the request repeats with <code>confirmRestart: true</code>. See <a href="/projects/bunryu/docs/usage/publishing/#switching-inputs">Switching inputs</a></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/pipelines/:id/switcher/restart</code></td>
+<td>Restart the pipeline&#39;s Switcher (its republishing FFmpeg) by hand: <code>{ ok: true }</code>. It restarts no output. <code>404</code> for an unknown pipeline, <code>409</code> while backup is off</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/pipelines/:id/switcher/history</code></td>
+<td>The Switcher&#39;s History, stored like an output&#39;s (<code>GET .../outputs/:outId/errors</code>): <code>{ history: [{ ts, message, count, lastTs, recoveredTs, ... }] }</code>, oldest first, kept across a server restart and deleted with the pipeline. <code>404</code> for an unknown pipeline</td>
 </tr>
 <tr>
 <td>DELETE</td>
@@ -187,7 +202,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/preview/start</code></td>
-<td>Start an HLS preview <code>{ audioTrackCount? }</code> (1–50, default 1); returns <code>{ hlsUrl }</code>. Video is copied, audio is AAC, one rendition per track; <code>404</code> for an unknown pipeline</td>
+<td>Start an HLS preview <code>{ audioTrackCount?, input? }</code> (1–50, default 1); returns <code>{ hlsUrl }</code>. Video is copied, audio is AAC, one rendition per track. <code>input</code> (<code>&#39;main&#39;</code> or <code>&#39;backup&#39;</code>) shows that input of a pipeline with backup on; left out, the pipeline&#39;s own stream. A pipeline has one preview: another <code>input</code> replaces the running one. <code>400</code> for any other <code>input</code>, <code>404</code> for an unknown pipeline, <code>409</code> for an <code>input</code> while backup is off</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -212,17 +227,17 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id/outputs</code></td>
-<td>Clear all outputs for the pipeline, shared encodes included — 409 while an output is <a href="#outputs-in-use">in use</a></td>
+<td>Clear all outputs for the pipeline — 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/outputs/:outId</code></td>
-<td>Update output (same body as create; a field left out keeps its stored value). An output <a href="#outputs-in-use">in use</a> accepts only <code>{ name, watchUrl }</code> — any other field gives 409, even with an unchanged value — and a shared encode always gives 409</td>
+<td>Update output (same body as create; a field left out keeps its stored value). The answer is the output with <code>restarted</code>: <code>true</code> when the output is wanted running, its FFmpeg is running (not being stopped) and the edit changed <code>url</code>, <code>videoEncoding</code> or <code>audioEncoding</code>, so the server stops that FFmpeg, waits for it to exit and starts it again (History: &quot;Restarted: settings edited&quot;), else <code>false</code> (a new name or watch link never restarts, nor does an edit of a stopped output; an output waiting for its input or a retry starts with the new settings when it next starts).</td>
 </tr>
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id/outputs/:outId</code></td>
-<td>Delete output (stops it first if running) — 409 for a shared encode</td>
+<td>Delete output (stops it first if running)</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -247,7 +262,7 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id/outputs/:outId/restart</code></td>
-<td>Stop a running output and start it again; works for any output including a shared encode, whose outputs reconnect with it. Returns <code>{ ok: true }</code>, or 409 when the output is not running or was restarted less than 5 s ago. Recorded in its History as &quot;Restarted by user&quot; (not a failure)</td>
+<td>Stop a running output and start it again; works for any output. Returns <code>{ ok: true }</code>, or 409 when the output is not running or was restarted less than 5 s ago. Recorded in its History as &quot;Restarted by user&quot; (not a failure)</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -256,8 +271,18 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 </tr>
 <tr>
 <td>GET</td>
+<td><code>/api/pipelines/:id/shared-encodes/:encodeKey/errors</code></td>
+<td>Shared encode History, oldest first, in the shape of an output&#39;s</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/pipelines/:id/shared-encodes/:encodeKey/restart</code></td>
+<td>Restart a running <a href="#shared-encodes">shared encode</a> and the outputs reading it; <code>{ ok: true }</code>, 404 unknown encode, 409 when it is not running or was restarted less than 5 s ago</td>
+</tr>
+<tr>
+<td>GET</td>
 <td><code>/api/pipelines/:id/outputs/:outId/errors</code></td>
-<td>Output History, oldest first (also for a shared encode). A repeated crash is one record with <code>count</code> and <code>lastTs</code>; <code>recoveredTs</code> is set once the output ran steadily again</td>
+<td>Output History, oldest first. A repeated crash is one record with <code>count</code> and <code>lastTs</code>; <code>recoveredTs</code> is set once the output ran steadily again</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -317,11 +342,11 @@ JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure
 <tr>
 <td>POST</td>
 <td><code>/api/srs/on_publish</code></td>
-<td>SRS publish hook (called by SRS on the loopback-only <code>hook_port</code>, not on the dashboard port). Pipeline keys are accepted in the <code>live</code> app; the reserved <code>internal</code> app is accepted only for a running shared encode, over RTMP from loopback</td>
+<td>SRS publish hook (called by SRS on the loopback-only <code>hook_port</code>, not on the dashboard port). Pipeline keys are accepted in the <code>live</code> app; the reserved <code>internal</code> app is accepted only for a running shared encode, over RTMP from loopback. With backup off only the plain key is accepted and <code>main_&lt;key&gt;</code> and <code>back_&lt;key&gt;</code> are refused; with backup on <code>main_&lt;key&gt;</code> and <code>back_&lt;key&gt;</code> are accepted and the plain key only from loopback. A refusal is listed in <code>/api/rejected-publishes</code> with its reason (<code>backup-off</code>, <code>backup-on</code>, <code>unknown</code>, <code>assigned</code>)</td>
 </tr>
 </tbody></table>
 <h2 id="outputs-in-use">Outputs in use</h2>
-<p>Changing a pipeline&#39;s key, deleting it or its group, clearing its outputs, changing an
+<p>Changing a pipeline&#39;s key or its backup input settings, deleting it or its group, clearing its outputs, changing an
 output&#39;s destination or encoding, and resetting the SRT passphrase are refused (<code>409</code>) while
 an output is in use: wanted running, still exiting after a stop, or waiting to retry. Shared
 encodes count too, and one stops 15 s after its last output, so these succeed about 15 s
@@ -341,34 +366,38 @@ desired state is <code>running</code>) until a publisher connects.</p>
 <h2 id="shared-encodes">Shared encodes</h2>
 <p>Outputs of one pipeline that need the same encode (the same <code>videoEncoding</code> plus
 the same single audio track, and not plain copy or multi-track)
-share one upstream FFmpeg, a <em>shared encode</em> (internally a rendition). It is an
-ordinary output row owned by the server, so the API exposes it as one:</p>
+share one upstream FFmpeg, a <em>shared encode</em>. It is not an output: it has no row
+in the database and no entry in <code>outputs</code>. The server derives it from the outputs
+that want it:</p>
 <ul>
-<li><strong>It appears in <code>outputs</code></strong> of <code>/api/config</code> and in <code>/api/health</code> like any other
-output. It is recognised by its <code>url</code>,
-<code>rtmp://127.0.0.1:&lt;rtmpPort&gt;/internal/r&lt;pipelineId&gt;_&lt;videoEncoding&gt;_a&lt;audioEncoding&gt;</code>,
-and its <code>name</code> lists what is encoded: <code>Shared encode &lt;video&gt; · T&lt;n&gt;</code>, leaving out a copied video or source audio (<code>Shared encode 720p · T1</code>, <code>Shared encode T2</code>; T1 is audio track 0). Its <code>videoEncoding</code> and
-<code>audioEncoding</code> are the recipe.</li>
-<li><strong>The server creates and deletes it</strong> while a pipeline has at least two outputs
-with the same recipe (a single output encodes on its own and gets no row), and
-starts and stops it with the outputs that use it (it stops 15 s after the last
-one). The row is created within about a second of the second output being added,
-and removed once fewer than two are left and no output is still reading it.</li>
-<li><strong>You cannot change it.</strong> Update, delete, start and stop of a shared encode
-return <code>409 { &quot;error&quot;: &quot;Shared encodes are managed automatically&quot; }</code>. Its History
-can be read, and it can be restarted (<code>/restart</code>).</li>
+<li><strong>It appears in <code>/api/health</code></strong> under <code>pipelines[&lt;id&gt;].sharedEncodes</code>, keyed by
+encode id (<code>&lt;pipelineId&gt;:&lt;recipe key&gt;</code>, e.g. <code>1:720p_a1</code>). Each entry has <code>name</code>
+(<code>Shared encode &lt;video&gt; · T&lt;n&gt;</code>, leaving out a copied video or source audio:
+<code>Shared encode 720p · T1</code>, <code>Shared encode T2</code>; T1 is audio track 0),
+<code>videoEncoding</code>, <code>audioEncoding</code>, <code>wanted</code>, <code>ready</code> (running and already writing
+data) and <code>readers</code> (outputs currently pulling it), plus the usual process
+stats (status, uptime, bitrate, CPU, RAM).</li>
+<li><strong>The server starts and stops it</strong> while a pipeline has at least two outputs
+with the same recipe and one of them is running (a single output encodes on its
+own). It starts within about a second of the second output starting and stops
+15 s after the last reader or wanting output went away.</li>
+<li><strong>You cannot create, edit, delete, start or stop it.</strong> Its History is read, and
+it is restarted, through its recipe key (the encode id after the colon):
+<code>GET /api/pipelines/:id/shared-encodes/:encodeKey/errors</code> and
+<code>POST /api/pipelines/:id/shared-encodes/:encodeKey/restart</code> (404 for an encode
+that does not exist, 409 when it is not running or was restarted less than 5 s
+ago). A restart also restarts the outputs that read it; History records
+&quot;Restarted by user&quot; for the encode and &quot;Shared encode restarted by user&quot; for
+each reader.</li>
 <li><strong>You cannot create outputs in the <code>internal</code> app.</strong> Create, bulk create and
 update refuse a destination that resolves to this host with a path under
 <code>/internal/</code> (<code>400</code>, &quot;the internal app is reserved for shared encodes&quot;).</li>
 <li><strong>A restream loop is saved.</strong> Create, bulk create and update accept a destination that
 publishes into this server&#39;s own <code>live/&lt;key&gt;</code> when that key is the pipeline&#39;s own input
 or the chain of restreams leads back to it (the dashboard marks the card).</li>
-<li><strong>Output stats carry extra fields</strong> (<code>GET /api/health</code>, per output): <code>role</code>
-(<code>&quot;rendition&quot;</code> for a shared encode, else <code>&quot;output&quot;</code>), <code>renditionId</code> (the shared
-encode a running shared output is pulling, else <code>null</code>), and, for a shared
-encode, <code>ready</code> (running and already writing data) and <code>readers</code> (outputs
-currently pulling it; <code>null</code> on other outputs). The internal streams never
-affect a pipeline&#39;s own <code>input</code> (liveness, readers).</li>
+<li><strong>Output stats carry <code>renditionId</code></strong> (<code>GET /api/health</code>, per output): the id of
+the shared encode a running output is pulling, else <code>null</code>. The internal streams
+never affect a pipeline&#39;s own <code>input</code> (liveness, readers).</li>
 </ul>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/4-reference/1-api.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/operations/security-review/"><div class="text-muted caption">Previous</div><div class="font-semibold">Security review</div></a>

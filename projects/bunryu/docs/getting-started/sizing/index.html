@@ -168,6 +168,10 @@ FFmpeg read too slowly. Decoding the 4K50 feed alone takes 1.83 vCPU.</li>
 12–25 MB.</li>
 <li>Ingest costs about <strong>0.01 vCPU per Mbps</strong>: a 4K (19.9 Mbps) and a 1080p (9.1 Mbps)
 SRT feed cost SRS 0.10 and the relay 0.20.</li>
+<li>A pipeline with <a href="/projects/bunryu/docs/usage/publishing/#backup-input">backup on</a> adds one copy FFmpeg, the
+Switcher: about 30 MB of RAM and a few percent of a vCPU for an 8 Mbps input (an
+estimate from the spike runs, not a benchmark), plus about 200 ms of latency on SRT inputs.
+Count it with the outputs.</li>
 <li>A live event (one RTMP and one SRT input, 17 Mbps in; 21 outputs on average, copy
 and audio re-encode) used <strong>1.07 vCPU on average and 2.40 at the peak</strong>, and 1.15 GB
 of RAM (1.28 GB at the peak). The peak was more than twice the average.</li>
