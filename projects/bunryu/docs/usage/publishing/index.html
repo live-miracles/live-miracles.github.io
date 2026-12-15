@@ -122,10 +122,10 @@ The <strong>Switcher</strong> (one copy FFmpeg per pipeline with backup on) read
 republishes it onto the pipeline&#39;s plain key, so outputs, previews and probes see one stream
 whichever input feeds it.</p>
 <p>In the dashboard a pipeline with backup on has a <strong>Main</strong> and a <strong>Backup</strong> tab above its input
-panel, each with a dot for that input (green live, yellow warning, red error, grey not publishing) and an <strong>On air</strong> mark on the one
-feeding the outputs. A tab shows that input&#39;s own probe, bitrate and publish URLs; the Publish card names <code>main_&lt;key&gt;</code> or <code>back_&lt;key&gt;</code>.
+panel, each with a dot for that input (green live, yellow warning, red error, grey not publishing) and a blue <strong>On air</strong> mark on the one
+feeding the outputs (shown whether or not that input is publishing). A tab shows that input&#39;s own probe, bitrate and publish URLs; the Publish card names <code>main_&lt;key&gt;</code> or <code>back_&lt;key&gt;</code>.
 The <strong>Switch to Main</strong> / <strong>Switch to Backup</strong> button sits beside the tabs, on the tab that is
-not on air; it is disabled, and the panel says &quot;Backup is not publishing&quot; (or Main), while that input is not publishing.
+not on air, next to an <strong>Auto-switch</strong> or <strong>Manual switch</strong> badge that says whether the pipeline switches by itself; it is disabled, and the panel says &quot;Backup is not publishing&quot; (or Main), while that input is not publishing.
 While the on-air input is not publishing and the other one is, the panel says &quot;Backup is live:
 switch in the Backup tab&quot; (or Main). The <strong>Preview</strong> button shows the input of the tab you are on.
 The <strong>Switcher</strong> card has a status dot (left half the Switcher&#39;s FFmpeg, right half the on-air

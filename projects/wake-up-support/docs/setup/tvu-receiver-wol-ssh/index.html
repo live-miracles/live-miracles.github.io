@@ -96,11 +96,13 @@
 </code></pre>
 <p>To make it persistent across reboots:</p>
 <ul>
-<li><strong>NetworkManager (<code>nmcli</code>):</strong><pre><code class="language-sh">nmcli connection show
+<li><p><strong>NetworkManager (<code>nmcli</code>):</strong></p>
+<pre><code class="language-sh">nmcli connection show
 nmcli connection modify &quot;&lt;connection-name&gt;&quot; 802-3-ethernet.wake-on-lan magic
 </code></pre>
 </li>
-<li><strong>Netplan</strong> (<code>/etc/netplan/*.yaml</code>): add <code>wakeonlan: true</code> under the Ethernet interface, then run <code>sudo netplan apply</code>.</li>
+<li><p><strong>Netplan</strong> (<code>/etc/netplan/*.yaml</code>): add <code>wakeonlan: true</code> under the Ethernet interface, then run <code>sudo netplan apply</code>.</p>
+</li>
 </ul>
 <h2 id="3-configure-ssh-keys-for-the-off-button">3. Configure SSH keys (for the Off button)</h2>
 <p>The <strong>Off</strong> button runs <code>ssh -o ConnectTimeout=5 -o BatchMode=yes &lt;user&gt;@&lt;ip&gt; &quot;shutdown -h now&quot;</code> from Windows, which requires trusted host keys and passwordless key-based login.</p>
@@ -129,13 +131,16 @@ chmod 600 ~/.ssh/authorized_keys
 <p><em>(If <code>ssh-keygen -lf</code> says <code>is not a public key file</code>, check for line breaks or <code>I</code> vs <code>l</code> typos in the pasted key.)</em></p>
 <h3 id="permissions-required-for-remote-shutdown">Permissions required for remote shutdown</h3>
 <ul>
-<li><strong>Using <code>root</code>:</strong> Ensure <code>/etc/ssh/sshd_config</code> allows key-based root login:<pre><code class="language-text">PubkeyAuthentication yes
+<li><p><strong>Using <code>root</code>:</strong> Ensure <code>/etc/ssh/sshd_config</code> allows key-based root login:</p>
+<pre><code class="language-text">PubkeyAuthentication yes
 PermitRootLogin prohibit-password
 </code></pre>
-Then reload SSH:<pre><code class="language-sh">sudo systemctl reload sshd || sudo systemctl reload ssh
+<p>Then reload SSH:</p>
+<pre><code class="language-sh">sudo systemctl reload sshd || sudo systemctl reload ssh
 </code></pre>
 </li>
-<li><strong>Using a non-root user (e.g. <code>tvu_op</code>):</strong> Linux polkit blocks non-root users from running <code>shutdown -h now</code> over SSH (<code>Interactive authentication required</code>). An admin (<code>root</code>) must add a polkit rule such as <code>/etc/polkit-1/rules.d/10-tvu-op-poweroff.rules</code>:<pre><code class="language-javascript">polkit.addRule(function (action, subject) {
+<li><p><strong>Using a non-root user (e.g. <code>tvu_op</code>):</strong> Linux polkit blocks non-root users from running <code>shutdown -h now</code> over SSH (<code>Interactive authentication required</code>). An admin (<code>root</code>) must add a polkit rule such as <code>/etc/polkit-1/rules.d/10-tvu-op-poweroff.rules</code>:</p>
+<pre><code class="language-javascript">polkit.addRule(function (action, subject) {
   if (
     (action.id === &quot;org.freedesktop.login1.power-off&quot; ||
       action.id === &quot;org.freedesktop.login1.power-off-multiple-sessions&quot;) &amp;&amp;
@@ -145,7 +150,8 @@ Then reload SSH:<pre><code class="language-sh">sudo systemctl reload sshd || sud
   }
 });
 </code></pre>
-If you don&#39;t have <code>root</code>/admin access on the TVU appliance, you can still use Wake Up Support&#39;s <strong>On</strong> button and shut down the receiver from its web interface.</li>
+<p>If you don&#39;t have <code>root</code>/admin access on the TVU appliance, you can still use Wake Up Support&#39;s <strong>On</strong> button and shut down the receiver from its web interface.</p>
+</li>
 </ul>
 <h3 id="test-from-windows">Test from Windows</h3>
 <pre><code class="language-powershell">ssh -o BatchMode=yes &lt;user&gt;@&lt;server-ip&gt; &quot;echo ok&quot;

@@ -146,6 +146,18 @@ untouched. In a terminal it asks whether to wipe the database (Enter wipes; a ba
 copy is kept and pipelines have to be re-created) and stops if you decline; without a
 terminal it stops, and you re-run it with <code>WIPE_DB=y</code>. A database that still fits is kept without asking. See
 <a href="/projects/bunryu/docs/operations/configuration/#database-schema-version">Configuration</a>.</p>
+<p><strong>Install a specific version, or re-run without updating:</strong></p>
+<p>Check out the version, then run the installer with <code>SKIP_PULL=y</code>. It installs what is
+checked out in <code>/opt/bunryu</code>, with the SRS, Goryu and FFmpeg versions that version pins:</p>
+<pre><code class="language-bash">sudo git -C /opt/bunryu fetch origin --tags
+sudo git -C /opt/bunryu checkout &lt;tag or commit&gt;
+sudo SKIP_PULL=y bash /opt/bunryu/scripts/server-install.sh
+</code></pre>
+<p>On a fixed version, a run without <code>SKIP_PULL=y</code> stops instead of updating. To return to
+the latest code, run <code>sudo git -C /opt/bunryu checkout master</code> and the normal update.
+Going to a version with another database schema, older or newer, means wiping the
+database, as above. Versions up to v3.3.0 do not know <code>SKIP_PULL</code>: from a checked-out tag
+their installer stops with <code>HEAD does not point to a branch</code>.</p>
 <p><strong>Stop services:</strong></p>
 <pre><code class="language-bash">sudo bash /opt/bunryu/scripts/server-down.sh
 </code></pre>

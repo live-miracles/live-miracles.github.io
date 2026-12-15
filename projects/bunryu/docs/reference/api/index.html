@@ -96,6 +96,11 @@ pulled back over whatever protocol it was published with (SRT input → SRT pull
 RTMP input → RTMP pull), so there is no pull-method setting. An error is always
 JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure is a 500 with a generic message
 (the detail is in the log).</p>
+<p>Pipeline and output ids are JSON numbers, unique on the server and never reused: a request
+for a deleted pipeline&#39;s or output&#39;s id is a <code>404</code> even after new ones were created. An
+output is addressed as <code>/api/pipelines/:id/outputs/:outId</code> and is <code>404</code> when it belongs to
+another pipeline. In the console log an output reads <code>&lt;pipelineId&gt;-&lt;outputId&gt;</code>; diagnostics
+keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <table>
 <thead>
 <tr>

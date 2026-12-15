@@ -236,7 +236,11 @@ joining or leaving is logged by the stats sampler (see the
 <a href="/projects/goryu/docs/reference/status-api/">status API</a>), at most 12 lines per stream per 30 s; a leg that
 flaps faster than that is summarised once the window ends
 (<code>Bonded leg events suppressed streamid=... count=N in the last 30 s</code>), so a bad link
-cannot flood the journal the way the libsrt messages once did. The
+cannot flood the journal the way the libsrt messages once did. A caller libsrt
+rejects in the handshake is logged by <code>handshake_log.c</code>: a listen callback
+records the caller&#39;s address and streamid, and the libsrt log handler turns
+libsrt&#39;s rejection error into one line, with a 10 lines per second window of
+its own (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0018-log-libsrts-rejected-handshakes-with-their-peer.md">ADR 0018</a>). The
 passphrase is never logged: the startup line shows the output URI with
 <code>passphrase=&lt;redacted&gt;</code>, and a bad config reports the offending key and the
 passphrase&#39;s length, not its value.</p>

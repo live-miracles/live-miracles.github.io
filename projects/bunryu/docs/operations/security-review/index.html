@@ -403,7 +403,8 @@ every FFmpeg path. The service user can also read the system journal, which is h
 dashboard shows the three services&#39; logs.</p>
 <h3 id="the-installer-runs-as-root-and-trusts-what-it-fetches">The installer runs as root and trusts what it fetches</h3>
 <p>The installer is run by an administrator. It installs Node.js from the NodeSource
-repository, updates the application from the repository&#39;s default branch and installs the
+repository, updates the application from the repository&#39;s default branch (unless run with
+<code>SKIP_PULL=y</code>, which installs the checked-out version) and installs the
 npm dependencies. In the configuration and data directories, which the service user owns,
 root only creates the two directories; every file inside is read, written and given its mode
 as the service user. A link that user plants there therefore reaches nothing it could not

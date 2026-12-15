@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#downstream-retry">Downstream retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#duplicate-publishers">Duplicate publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#silent-publishers">Silent publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#clock-steps">Clock steps</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-volume">Log volume</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#refused-srt-options">Refused SRT options</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#status-endpoint">Status endpoint</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-is-not-logged">What is not logged</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#downstream-retry">Downstream retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#duplicate-publishers">Duplicate publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#silent-publishers">Silent publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#clock-steps">Clock steps</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-volume">Log volume</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#refused-srt-options">Refused SRT options</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#status-endpoint">Status endpoint</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#rejected-handshakes">Rejected handshakes</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Goryu sits in front of a live ingest path, so it is built to keep running
 through bad networks, a downstream that is down, and misbehaving encoders. Every
@@ -156,13 +156,16 @@ leaving in the status API.</p>
 diagnostics (for example receive-queue pressure warnings under sustained loss)
 are never formatted. As a backstop, a custom handler caps libsrt&#39;s log output
 at 20 lines per second for the whole process, regardless of level, and prints
-one <code>N more log line(s) suppressed</code> summary when it trims.</p>
+one <code>N more log line(s) suppressed</code> summary when it trims. The one exception is
+the error that says libsrt rejected a handshake: the handler turns it into a
+<a href="#rejected-handshakes">rejected handshake</a> line before the cap, with its own limit.</p>
 <p>This exists because a receive-queue backlog once produced about 35 log lines
 per second for 16 minutes, which loaded a small host enough to starve
 <code>systemd-journald</code> and take down its SSH and networking. The cap makes that
 failure impossible for libsrt&#39;s lines, whatever triggers the next burst. Goryu&#39;s
-own lines are not capped: they come once per connection or per downstream retry,
-and a caller without the passphrase causes none.</p>
+own lines are not capped: they come once per connection or per downstream retry.
+Callers that fail the handshake are the exception, and have their own limit
+(see below).</p>
 <h2 id="refused-srt-options">Refused SRT options</h2>
 <p>Every SRT option Goryu applies is checked, and a refusal stops the relay at
 startup. An earlier version ignored libsrt&#39;s refusal of a too-short passphrase, so
@@ -189,13 +192,46 @@ with <code>Status client sent no request within 2 s, dropped</code> (at most 3 s
 minute, then a count). Before that limit a single idle local connection stopped the
 endpoint, and <code>SIGTERM</code> did not stop the relay within 13 s, because shutdown joins
 the status thread.</p>
-<h2 id="what-is-not-logged">What is not logged</h2>
-<p>Bad-passphrase callers are rejected inside libsrt&#39;s handshake, so Goryu emits no
-log line for them and has no peer address to log. Depending on libsrt&#39;s runtime
-logging, the journal may still show internal SRT errors for failed handshakes.
-Treat those as diagnostic noise, not a stable security log format, and do not
-build a fail2ban rule on them. For events where password guessing is a real
-concern, restrict who can reach the input UDP port at the edge or firewall.</p>
+<h2 id="rejected-handshakes">Rejected handshakes</h2>
+<p>A caller with a wrong or missing passphrase is turned away inside libsrt&#39;s
+handshake, before Goryu is handed a connection. Goryu still writes one line for it,
+so you can block the address:</p>
+<pre><code>Rejected handshake peer=10.0.1.20:51234 reason=passphrase streamid=camera1/main
+</code></pre>
+<ul>
+<li><code>peer</code> is the caller&#39;s address and port, <code>streamid</code> what it asked for (empty if
+none, and cleaned of control characters like every log line).</li>
+<li><code>reason=passphrase</code>: the key exchange failed (a wrong passphrase).
+<code>reason=encryption</code>: one side encrypts and the other does not (a caller with no
+passphrase; also a caller that sends one to a Goryu whose <code>passphrase</code> is empty).
+<code>reason=other</code>: libsrt rejected it for another reason, best effort: only
+rejections whose libsrt message says &quot;rejecting&quot; are logged, so some (for example
+an oversized streamid) leave only libsrt&#39;s own <code>srt[...]</code> error line. libsrt reports a wrong
+and an unexpected-missing key the same way, so they cannot be told apart.</li>
+<li>One connection attempt can log more than one line: libsrt handles each repeated
+handshake packet that arrives before the caller sees the rejection, so set
+fail2ban&#39;s <code>maxretry</code> with that in mind.</li>
+<li>Ban on <code>reason=passphrase</code> and <code>reason=encryption</code>, not <code>other</code>. The format is
+the interface; it will not change without a release note.</li>
+<li>At most 10 such lines per second for the whole process, then
+<code>Rejected handshake: N more suppressed in the last 1 s (rate limit)</code> when the
+window ends. A flood from many addresses can therefore leave some addresses
+unlogged; the lines that are written still name distinct callers one at a time,
+and a rule that bans on the first line is not affected. Restrict who can reach
+the UDP port at the edge when guessing is a real concern.</li>
+<li>If libsrt cannot install the hook at startup, Goryu logs
+<code>srt_listen_callback: ...</code> and runs without these lines.</li>
+</ul>
+<p>A fail2ban filter (<code>/etc/fail2ban/filter.d/goryu.conf</code>):</p>
+<pre><code>[Definition]
+failregex = ^\W*Rejected handshake peer=&lt;HOST&gt;:\d+ reason=(passphrase|encryption) streamid=
+</code></pre>
+<p>Keep the <code>^</code>. The streamid is written by whoever connects and can contain text that
+looks like a whole line; a caller libsrt rejects for another reason (<code>reason=other</code>)
+needs no passphrase and could otherwise get any address banned. Only the start of the
+line is Goryu&#39;s own.</p>
+<p>Why the lines are matched in libsrt&#39;s error log and not logged from a callback:
+<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0018-log-libsrts-rejected-handshakes-with-their-peer.md">ADR 0018</a>.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/goryu/blob/master/docs/3-operations/1-reliability.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/goryu/docs/usage/downstream-servers/"><div class="text-muted caption">Previous</div><div class="font-semibold">Downstream servers</div></a>
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/goryu/docs/reference/status-api/"><div class="text-muted caption">Next</div><div class="font-semibold">Status API</div></a>
