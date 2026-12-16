@@ -222,11 +222,21 @@ the UDP port at the edge when guessing is a real concern.</li>
 <li>If libsrt cannot install the hook at startup, Goryu logs
 <code>srt_listen_callback: ...</code> and runs without these lines.</li>
 </ul>
-<p>A fail2ban filter (<code>/etc/fail2ban/filter.d/goryu.conf</code>):</p>
+<p>A fail2ban filter for a systemd journal (<code>/etc/fail2ban/filter.d/goryu.conf</code>):</p>
+<pre><code>[Definition]
+failregex = ^\s*\S+ goryu\[\d+\]: \[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\] Rejected handshake peer=&lt;HOST&gt;:\d+ reason=(?:passphrase|encryption) streamid=
+journalmatch = _SYSTEMD_UNIT=goryu.service
+</code></pre>
+<p>Use <code>backend = systemd</code> in the jail. This assumes the service is named
+<code>goryu.service</code> and its journal entries have the syslog identifier <code>goryu</code>;
+adjust those names if your service uses different ones. For a plain log file
+containing Goryu&#39;s timestamped output, use a file backend and this filter instead:</p>
 <pre><code>[Definition]
 failregex = ^\W*Rejected handshake peer=&lt;HOST&gt;:\d+ reason=(passphrase|encryption) streamid=
 </code></pre>
-<p>Keep the <code>^</code>. The streamid is written by whoever connects and can contain text that
+<p>Fail2ban&#39;s journal backend supplies the host and identifier before Goryu&#39;s own
+timestamp; the file backend removes the timestamp before applying the expression.
+Keep the <code>^</code> in either filter. The streamid is written by whoever connects and can contain text that
 looks like a whole line; a caller libsrt rejects for another reason (<code>reason=other</code>)
 needs no passphrase and could otherwise get any address banned. Only the start of the
 line is Goryu&#39;s own.</p>

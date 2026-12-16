@@ -93,20 +93,19 @@ rebuilds <code>./objs/goryu</code>.</p>
 <p>To use a local SRS binary:</p>
 <pre><code class="language-bash">SRS_LOCAL_BIN=./build/srs npm run dev-install
 </code></pre>
-<p><strong>2. Start SRS</strong> (terminal 1):</p>
-<pre><code class="language-bash">npm run srs           # runs ./objs/srs -c srs.conf in the foreground
+<p><strong>2. Start the development stack:</strong></p>
+<pre><code class="language-bash">npm run dev           # control plane, SRS, Goryu, and frontend watchers
 </code></pre>
-<p><strong>3. Start Goryu</strong> (terminal 2):</p>
-<pre><code class="language-bash">npm run goryu          # runs the ./objs/goryu binary built by dev-install
-npm run goryu:update   # pulls the latest ../goryu source and rebuilds ./objs/goryu
-</code></pre>
-<p>The relay also exposes a local HTTP status endpoint on the default
-<code>status_port</code> (<code>127.0.0.1:8081</code>) in development. The dashboard backend polls
-that endpoint to show the top-level relay health and the per-pipeline
+<p>SRS and Goryu start after the control plane&#39;s readiness endpoint answers, so its
+publish hooks are ready first. Press Ctrl+C to stop the stack. If a managed command
+exits, the others stop too; fix the reported error and run <code>npm run dev</code> again.
+Stop any separately running development instance first, and run <code>npm run dev-install</code>
+if the media binaries are missing. The control plane uses <code>bunryu.json</code>&#39;s <code>port</code>.</p>
+<p>For separate terminals, <code>npm run srs</code> and <code>npm run goryu</code> still start the media
+servers individually. <code>npm run goryu:update</code> pulls the latest <code>../goryu</code> source
+and rebuilds <code>./objs/goryu</code>. The relay exposes a local status endpoint on the default
+<code>status_port</code> (<code>127.0.0.1:8081</code>), which the dashboard polls for relay health and
 bonded-input status.</p>
-<p><strong>4. Start the app</strong> (terminal 3):</p>
-<pre><code class="language-bash">npm run dev           # node --watch + tsc watch + tailwind watch
-</code></pre>
 <p><code>npm run dev</code> seeds a fresh database with the password <code>admin</code>, or
 <code>BUNRYU_DASHBOARD_PASSWORD</code> when it is set. The app itself has no default: started
 another way on a fresh database without that variable, it refuses to start. Later
