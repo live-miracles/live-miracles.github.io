@@ -226,7 +226,7 @@
 <li><strong>Escape all dynamic text</strong> with <code>escapeHtml</code> and open links only through <code>safeUrl</code>. Add no inline script, inline style, <code>eval</code> or third-party script: the Content-Security-Policy forbids them. A new external host needs a deliberate change to <code>vercel.json</code>.</li>
 <li><strong>Validate every field on the server</strong> with a length limit, and take roles, platforms and kinds from fixed lists. Keep the destination rules in the shared module, so the form and the server cannot disagree.</li>
 <li><strong>Record every write</strong> in the change history, and keep it out of the browser&#39;s reach.</li>
-<li><strong>Run the checks</strong> (<code>npm test</code>, <code>npm run typecheck</code>, <code>npm run format:check</code>, and <code>npm run test:db</code> for database changes) before you push. Without Docker on your machine, GitHub Actions runs <code>npm run test:db</code> on every push and pull request.</li>
+<li><strong>Run the checks</strong> (<code>npm test</code>, <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run format:check</code>, and <code>npm run test:db</code> for database changes) before you push. Without Docker on your machine, GitHub Actions runs <code>npm run test:db</code> on every push and pull request.</li>
 </ul>
 <h2 id="reporting-a-problem">Reporting a problem</h2>
 <p>Do not open a public issue for a vulnerability. Tell the maintainers of the deployment, or the repository owners, privately.</p>

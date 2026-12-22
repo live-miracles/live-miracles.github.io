@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>The bunryu link — Key Vault</title>
-    <meta name="description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. CONTEXT.md says w" />
+    <meta name="description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. GLOSSARY.md says " />
     <link rel="canonical" href="https://live-miracles.github.io/projects/key-vault/docs/bunryu-contract/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="The bunryu link — Key Vault" />
-    <meta property="og:description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. CONTEXT.md says w" />
+    <meta property="og:description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. GLOSSARY.md says " />
     <meta property="og:url" content="https://live-miracles.github.io/projects/key-vault/docs/bunryu-contract/" />
     <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/key-vault/master/frontend/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -74,7 +74,7 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#heartbeat">Heartbeat</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#matching">Matching</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-a-destination-shows">What a destination shows</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#secrets">Secrets</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#bunryus-side">bunryu&#39;s side</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. <code>CONTEXT.md</code> says why it exists.</p>
+            </details><article class="readme min-w-0"><p>How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. <code>GLOSSARY.md</code> says why it exists.</p>
 <pre><code class="language-text">bunryu ──POST /functions/v1/ingest (every 60 s, bearer token)──► Edge Function `ingest`
                                                                   └─► tables ingest_instances, stream_outputs, stream_inputs
 Browser → Vercel static app → Supabase Auth
@@ -85,29 +85,29 @@ Browser → Vercel static app → Supabase Auth
 <h2 id="heartbeat">Heartbeat</h2>
 <p>Sent by bunryu every 60 s, and immediately on a status change (rate-limited to once per 10 s). Parsed and validated by <code>parseHeartbeat</code> in <code>supabase/functions/_shared/status.ts</code>.</p>
 <pre><code class="language-json">{
-    &quot;version&quot;: 1,
-    &quot;instance&quot;: &quot;prod&quot;,
-    &quot;sentAt&quot;: &quot;2026-11-01T10:00:00Z&quot;,
-    &quot;outputs&quot;: [
-        {
-            &quot;hash&quot;: &quot;9f2c…&quot;,
-            &quot;pipeline&quot;: &quot;Hindi&quot;,
-            &quot;output&quot;: &quot;YouTube main&quot;,
-            &quot;status&quot;: &quot;running&quot;,
-            &quot;message&quot;: &quot;&quot;,
-            &quot;failures&quot;: 0,
-            &quot;stoppedAfterFailures&quot;: false,
-            &quot;sinceMs&quot;: 1730455200000
-        }
-    ],
-    &quot;inputs&quot;: [
-        {
-            &quot;pipeline&quot;: &quot;Hindi&quot;,
-            &quot;status&quot;: &quot;running&quot;,
-            &quot;message&quot;: &quot;&quot;,
-            &quot;sinceMs&quot;: 1730451600000
-        }
-    ]
+  &quot;version&quot;: 1,
+  &quot;instance&quot;: &quot;prod&quot;,
+  &quot;sentAt&quot;: &quot;2026-11-01T10:00:00Z&quot;,
+  &quot;outputs&quot;: [
+    {
+      &quot;hash&quot;: &quot;9f2c…&quot;,
+      &quot;pipeline&quot;: &quot;Hindi&quot;,
+      &quot;output&quot;: &quot;YouTube main&quot;,
+      &quot;status&quot;: &quot;running&quot;,
+      &quot;message&quot;: &quot;&quot;,
+      &quot;failures&quot;: 0,
+      &quot;stoppedAfterFailures&quot;: false,
+      &quot;sinceMs&quot;: 1730455200000
+    }
+  ],
+  &quot;inputs&quot;: [
+    {
+      &quot;pipeline&quot;: &quot;Hindi&quot;,
+      &quot;status&quot;: &quot;running&quot;,
+      &quot;message&quot;: &quot;&quot;,
+      &quot;sinceMs&quot;: 1730451600000
+    }
+  ]
 }
 </code></pre>
 <ul>
@@ -122,7 +122,7 @@ Browser → Vercel static app → Supabase Auth
 </ul>
 <h2 id="matching">Matching</h2>
 <ul>
-<li><strong>Destinations are matched by hash, never by address.</strong> The hash is HMAC-SHA256 of the normalised address with a secret shared by bunryu and Key Vault, hex, first 32 characters. The address is trimmed, with lowercase scheme and host and no trailing <code>/</code>. Key Vault builds the same address from a destination&#39;s platform and stream key (<code>mainUrl</code> and <code>backupUrl</code> in <code>_shared/platforms.ts</code>, including the Instagram <code>${s_prp}</code> substitution and YouTube&#39;s <code>?backup=1/</code> backup address), then hashes it (<code>_shared/link-hash.ts</code>). A shared file of test vectors (<code>test/fixtures/key-vault-hash-vectors.json</code>) lives in both repositories so the two implementations cannot drift.</li>
+<li><strong>Destinations are matched by hash, never by address.</strong> The hash is HMAC-SHA256 of the normalised address with a secret shared by bunryu and Key Vault, hex, first 32 characters. The address is trimmed, with lowercase scheme and host and no trailing <code>/</code>. Key Vault builds the same address from a destination&#39;s platform and stream key (<code>mainUrl</code> and <code>backupUrl</code> in <code>_shared/platforms.ts</code>, including the Instagram <code>${s_prp}</code> substitution and YouTube&#39;s <code>?backup=1/</code> backup address), then hashes it (<code>_shared/link-hash.ts</code>). A shared file of test vectors (<code>supabase/functions/_shared/key-vault-hash-vectors.json</code>) lives in both repositories so the two implementations cannot drift.</li>
 <li>Main and backup are looked up independently. When one address appears in several outputs, the worst status wins, and a destination&#39;s status is the worse of its main and backup (<code>side</code> says which). The report also keeps each stream&#39;s own state in <code>sides</code> (<code>main</code> and <code>backup</code>: a status, <code>not_configured</code> when bunryu has no output with that address, or <code>null</code> when the destination has no link on that side), so a card can show a dot for each. <code>sideInstances</code> names the bunryu (its Server Name) each stream&#39;s status came from, which is the one with the worst status when several run the address, so the dot&#39;s hover text can say where it comes from. bunryu sends nothing extra: it only needs to run the backup as an output of its own.</li>
 <li><strong>A pipeline is matched to an Input by name</strong>, ignoring case and extra spaces (<code>normalizeInputName</code>). So the name of an input in Key Vault must be the pipeline&#39;s name in bunryu. That gives the input&#39;s status, and a check that each output runs in the pipeline its destination is for (<code>inputMismatch</code>). With no pipeline of that name reported, the input has no status and nothing is claimed. An input bunryu reports as <code>error</code> for 10 minutes or more (<code>INPUT_OFF_AFTER_MS</code>, from its <code>sinceMs</code>) is shown as off (Idle), not failing: its destinations that are not live say &quot;Not started yet&quot; in neutral colors and no banner is raised. A shorter silence is still an alarm.</li>
 </ul>

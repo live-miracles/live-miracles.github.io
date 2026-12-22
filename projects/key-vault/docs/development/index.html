@@ -82,11 +82,14 @@ npm run dev
 <p>This serves the demo at <code>http://localhost:2837</code> with live reload (set <code>PORT</code> to use another port). The demo runs the server&#39;s own operations in the browser against an in-memory store with sample events, destinations and statuses, so no account or network is needed.</p>
 <h2 id="checks">Checks</h2>
 <pre><code class="language-bash">npm test              # unit tests, no database needed
-npm run typecheck     # frontend and server
-npm run format:check
+npm run typecheck     # frontend and server, tests included
+npm run lint          # oxlint, type-aware
+npm run format:check  # Biome
 npm run test:db       # applies the migrations to a throwaway Postgres in Docker (CI runs it too)
 </code></pre>
-<p>CI (<code>.github/workflows/deploy.yml</code>) runs the first three, builds both the demo and the real site, and fails on any of them. Run <code>npm run format</code> before you commit.</p>
+<p>CI (<code>.github/workflows/deploy.yml</code>) runs all of them, builds both the demo and the real site, and fails on any of them. <code>npm run format</code> fixes formatting.</p>
+<p><code>npm install</code> sets up a <a href="https://typicode.github.io/husky/">Husky</a> pre-commit hook. It formats staged files with Biome, lints staged TypeScript with oxlint, and refuses a file that has both staged and unstaged edits (stage it in full). Tests sit beside the code they cover, as <code>*.test.ts</code>. The rules a change is reviewed against are in <code>CODING_STANDARDS.md</code>.</p>
+<p>The browser code targets ES2023, so it needs a recent browser: Chrome or Edge 110, Safari 16 or Firefox 115 or newer. The target is set in <code>build-tools/build.mjs</code> and the two <code>tsconfig.json</code> files.</p>
 <p>Use Node 26, the version in <code>.nvmrc</code> (CI reads the same file). With <a href="https://github.com/Schniz/fnm">fnm</a>, run <code>fnm use</code> in the repository, or <code>fnm install</code> the first time. Tests need a Node that can load <code>.ts</code> files; some Linux distributions ship a Node without TypeScript support, and the tests fail on the first import. The Node badge at the top of the README is typed by hand, so change it when <code>.nvmrc</code> and <code>engines</code> move to a new version.</p>
 <h2 id="build-the-real-site">Build the real site</h2>
 <p>Set the project URL and the <strong>publishable</strong> key (never a secret key; the build refuses one) and run <code>npm run build</code>. The result is in <code>dist/</code>. <code>npm run build:demo</code> builds the demo instead.</p>
@@ -96,7 +99,8 @@ npm run test:db       # applies the migrations to a throwaway Postgres in Docker
 <pre><code class="language-text">├── frontend/
 │   ├── src/             # Browser code: ES modules, one entry (main.ts)
 │   │   ├── demo/        # The demo&#39;s seed data and its in-browser backend
-│   │   └── *.ts         # Pure modules (status wording, search, cards, model) and the screens
+│   │   └── *.ts         # Pure modules (status wording, search, cards, model) and the screens,
+│   │                    #   each with its *.test.ts beside it
 │   ├── icons/           # App icons for the install (PWA) and the iOS home screen
 │   ├── index.html       # HTML shell
 │   ├── input.css        # Tailwind CSS source and the theme
@@ -110,9 +114,11 @@ npm run test:db       # applies the migrations to a throwaway Postgres in Docker
 │       └── _shared/     # The rules, shared with the browser where it makes sense:
 │                        #   platforms.ts (where a destination can go), access.ts (who may do what),
 │                        #   operations.ts (the operations, over a Store), status.ts, types.ts
-├── build-tools/         # build.mjs (esbuild, demo and real modes) and dev.mjs (dev server)
-├── docs/                # These pages, plus adr/ (decisions) and images/
-└── test/                # Unit tests; migrations-db-check.mjs needs Docker
+├── build-tools/         # build.mjs (esbuild, demo and real modes), dev.mjs (dev server),
+│                        #   migrations-db-check.mjs (needs Docker)
+├── scripts/             # Git hook helpers
+├── skills/              # Agent skills (also reached as .claude/skills and .agents/skills)
+└── docs/                # These pages, plus adr/ (decisions) and images/
 </code></pre>
 <h2 id="where-the-rules-live">Where the rules live</h2>
 <p>The rules are written once and used by both the form and the server, so a wrong link cannot be stored by anything that skips the form. The reasons are recorded as decisions in the repository (<code>docs/adr/</code>):</p>
@@ -121,8 +127,9 @@ npm run test:db       # applies the migrations to a throwaway Postgres in Docker
 <li>A status is never set by hand: it is derived from bunryu&#39;s report (<code>0002</code>).</li>
 <li>The server decides who may do what, and sends the answer with the data (<code>0003</code>).</li>
 <li>The demo runs the real operations, not a copy of them (<code>0004</code>).</li>
+<li>History is a change log, and a restore goes back to a whole version (<code>0005</code>).</li>
 </ol>
-<p><code>CONTEXT.md</code> explains why the app exists and defines its terms (input, destination, status). <code>DESIGN.md</code> covers the look and the wording rules for each audience.</p>
+<p><code>GLOSSARY.md</code> explains why the app exists and defines its terms (input, destination, status). <code>DESIGN.md</code> covers the look and the wording rules for each audience.</p>
 <h2 id="contributing">Contributing</h2>
 <p>Issues and ideas are tracked in <a href="https://github.com/live-miracles/key-vault/issues">GitHub Issues</a>. The screens are for a non-technical team, so a change to wording or a message should read in plain words and say what to do next.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/key-vault/blob/master/docs/4-development.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">

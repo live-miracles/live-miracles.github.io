@@ -170,7 +170,7 @@ The rows themselves stay in their tables.</li>
 <li>Input order: record <code>reorderInputs</code> as one <code>kind: &#39;input&#39;</code> change for each input whose
 <code>position</code> changed. The order is then part of a version and comes back with it.</li>
 </ul>
-<p>Extend <code>test/migrations-db-check.mjs</code> for the new table.</p>
+<p>Extend <code>build-tools/migrations-db-check.mjs</code> for the new table.</p>
 <h2 id="server">Server</h2>
 <h3 id="typests"><code>types.ts</code></h3>
 <ul>
@@ -274,14 +274,14 @@ the migration, granted to <code>service_role</code> only.</li>
 <h3 id="recording-ordinary-changes-in-operationsts">Recording ordinary changes, in <code>operations.ts</code></h3>
 <p>Every write operation calls this helper after its store write succeeds:</p>
 <pre><code class="language-ts">async function record(store, ctx, changes) {
-    try {
-        await store.recordChanges(
-            changes.map((c) =&gt; ({ ...c, by: ctx.email })),
-            new Date(ctx.nowMs).toISOString(),
-        );
-    } catch (error) {
-        console.error(&#39;Could not record the change:&#39;, error); // the change itself stands
-    }
+  try {
+    await store.recordChanges(
+      changes.map((c) =&gt; ({ ...c, by: ctx.email })),
+      new Date(ctx.nowMs).toISOString(),
+    );
+  } catch (error) {
+    console.error(&quot;Could not record the change:&quot;, error); // the change itself stands
+  }
 }
 </code></pre>
 <ul>
@@ -359,7 +359,7 @@ timeline.</li>
 </ul>
 <h2 id="docs-to-update">Docs to update</h2>
 <ul>
-<li><code>CONTEXT.md</code>: add <strong>History</strong> and <strong>Version</strong> to the glossary. Change <strong>Trash</strong> to say that
+<li><code>GLOSSARY.md</code>: add <strong>History</strong> and <strong>Version</strong> to the glossary. Change <strong>Trash</strong> to say that
 deleted events are brought back from History.</li>
 <li><code>docs/1-user-guide.md</code> and <code>README.md</code>: replace the &quot;Deleted events (bin)&quot; text with History.</li>
 <li>New ADR <code>docs/adr/0005-history-is-a-change-log.md</code>, recording:<ul>
@@ -380,7 +380,7 @@ and <code>atChange: 0</code>;</li>
 <li><code>restoreSteps</code> swapping two input names.</li>
 </ul>
 </li>
-<li><code>test/operations.test.mjs</code>:<ul>
+<li><code>supabase/functions/_shared/operations.test.ts</code>:<ul>
 <li>each write records the right before and after, and reorder records positions;</li>
 <li>non-admins are denied <code>getHistory</code>, <code>compareEvent</code> and <code>restoreEventVersion</code>;</li>
 <li>a restore makes the event equal to <code>then</code>, including a destination deleted since and one
@@ -394,9 +394,9 @@ change older than 30 days;</li>
 <li>a recording failure does not fail the operation.</li>
 </ul>
 </li>
-<li><code>test/actions.test.mjs</code> and <code>test/demo.test.mjs</code>: the trash tests move to History. Seed some
+<li><code>frontend/src/actions.test.ts</code> and <code>frontend/src/demo/demo.test.ts</code>: the trash tests move to History. Seed some
 history in <code>frontend/src/demo/demo-data.ts</code> so the demo shows a timeline.</li>
-<li><code>test/migrations-db-check.mjs</code>:<ul>
+<li><code>build-tools/migrations-db-check.mjs</code>:<ul>
 <li>the table exists and RLS blocks anon;</li>
 <li><code>apply_event_version</code> rolls back fully when one step fails;</li>
 <li>two inputs can swap names.</li>
