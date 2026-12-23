@@ -180,8 +180,9 @@ ignore it. The tracker alone decides who holds a streamid, and begins and ends t
 stream in the stream state (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0015-the-tracker-decides-who-holds-a-streamid.md">ADR 0015</a>);
 <code>tracker_release</code> ends the stream before it frees the slot, so a session cannot end
 without doing both. The two tables are guarded by their own mutex. The tracker takes the
-stream state&#39;s while holding its own and never the other way round; the stats sampler
-holds the tracker&#39;s while it calls libsrt but takes no stream-state lock under it.</p>
+stream state&#39;s while holding its own and never the other way round. The stats sampler
+holds a per-slot sampling gate while it calls libsrt, after checking the sockets under
+the tracker lock; socket takers acquire the gate before the tracker lock.</p>
 <h2 id="listener">Listener</h2>
 <p>A single SRT socket is bound with <code>SRTO_GROUPCONNECT=1</code> (<code>mode=listener</code>,
 <code>transtype=live</code>, <code>latency=240</code> ms). That lets an encoder connect several
@@ -220,7 +221,7 @@ session threads
 shared session state
 </code></pre>
 <p>A per-session sampler (<code>update_stream_srt_counters</code>, rate-limited to once per
-second per session) reads libsrt&#39;s counters under a lock into a plain sample.
+second per session) reads libsrt&#39;s counters under its slot&#39;s sampling gate into a plain sample.
 <code>telemetry_apply</code> then turns the sample into the stream&#39;s state under the stream
 state&#39;s lock, and the status thread copies that state and writes the JSON from the
 copy. The sampler runs on the session thread itself, so the status thread

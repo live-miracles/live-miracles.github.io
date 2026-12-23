@@ -108,10 +108,10 @@ input, and when the pipeline it feeds leads back to it through other restreams
 (A to B and B to A).</p>
 <p>In the <strong>Restream RTMP</strong> and <strong>Restream SRT</strong> presets the Pipeline list offers every other
 pipeline. One with a <a href="/projects/bunryu/docs/usage/publishing/#switching-inputs">backup input</a> is listed twice, as
-&quot;Pipeline · Main&quot; and &quot;Pipeline · Backup&quot;, and feeds that input; its own key is the
-Switcher&#39;s, which republishes the on-air input onto it. A destination that already points at
-that key (saved before backup was turned on, or pasted) is kept and shown as &quot;Pipeline ·
-plain key&quot; in the list, with advice on its card (below).</p>
+&quot;Pipeline · Main&quot; and &quot;Pipeline · Backup&quot;, and feeds that input. A pasted URL that publishes to
+another pipeline&#39;s <code>swch_</code> <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Switcher stream</a> is allowed, as it may be
+deliberate: the output and that Switcher compete for the name, whichever connects first wins and the
+other retries with its back-off. The output&#39;s card says so.</p>
 <h2 id="watch-link">Watch link</h2>
 <p>An output can carry an optional <strong>watch link</strong>: the page where viewers watch what it
 sends, such as a YouTube watch page. The destination URL holds a stream key and cannot
@@ -308,7 +308,7 @@ and Copy still act on every output of the pipeline. While it hides outputs the c
 dragged, because the saved order covers all of them.</p>
 <p>A card can also carry <strong>advice</strong> about how the output is set up, separate from what is
 happening to the stream: the same destination as another output, a destination that
-publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on the plain key of a pipeline with a backup input (it clashes with that pipeline&#39;s Switcher, SRS refuses the second publisher and the retries run out; use its Main or Backup input), a track selection the
+publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on another pipeline&#39;s Switcher stream (it competes with that pipeline&#39;s Switcher for the name; use its Main or Backup input unless that is deliberate), a track selection the
 input cannot supply (an RTMP input has one audio track; an SRT input may have fewer than you
 chose), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
 jitter), and an output that was stopped after repeated failed attempts (the one line such an output shows: after how many attempts, to check the link and stream key, update the output and start it again, then its last error; it has no red error line and no time, which are in its History). Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
@@ -423,6 +423,12 @@ line; <strong>Show full log</strong> opens the rest. The filter narrows the tabl
 the server, and a pipeline&#39;s name opens that pipeline. It shows the latest 50 events the
 server still has (an output keeps its last 10 History records and a pipeline its last 100
 lines), loads when you open the page or press Refresh, and does not update itself.</p>
+<p>Below the events are the log tails of the dashboard, SRS and the relay, and <strong>Refused RTMP
+connections</strong>: what the
+<a href="/projects/bunryu/docs/reference/design-decisions/#limit-rtmp-connections-per-source-address-with-nftables">per-source connection limit</a>
+turned away since the server booted, with the time and the source address (<code>SRC=</code>). At most
+a few lines a minute are written, so it shows who was refused, not how often. It should be
+empty.</p>
 <h3 id="alert-sound">Alert sound</h3>
 <p>The dashboard beeps for 5 s when something goes wrong that needs attention: an output
 crashes or is restarted by a watchdog, an input goes offline while its outputs are

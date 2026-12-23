@@ -82,21 +82,21 @@
 <li><strong>Inputs</strong> (on the left) are the feeds of that event, such as English or Hindi. Click one to see only its destinations, or click <strong>All</strong>. A dot beside each says whether its signal is arriving.</li>
 <li><strong>Destinations</strong> are the cards: every place an input goes live, such as a YouTube channel, a Facebook page or a TV channel. On each card, a dot before <strong>Main</strong> and before <strong>Backup</strong> says whether that stream is on: green is live, yellow is unstable, red is a problem, and grey is off or not started yet. Hover a dot for the words. A destination with no backup has no backup dot, and while bunryu is not reporting there are no dots.</li>
 <li><strong>Search</strong> at the top finds a destination by name, input, platform or note. Paste a stream key into it to find who is using that key.</li>
-<li><strong>Copy all</strong> beside the search box copies every destination in the list so the streaming team can paste them into bunryu in one go, the way bunryu copies all the outputs of a pipeline. Choose <strong>Main</strong> or <strong>Backup</strong>. It copies what you see: the chosen input, every input under <strong>All</strong>, or the search results. A destination with no backup is left out of the Backup copy. In bunryu, open the pipeline and click <strong>Paste</strong> above its outputs. To copy one destination, use the three dots on its card.</li>
+<li><strong>Copy all</strong> beside the search box is a menu, not a button that copies: point at it (or tap it) and choose <strong>Main</strong> or <strong>Backup</strong>. It copies every destination in the list so the streaming team can paste them into bunryu in one go, the way bunryu copies all the outputs of a pipeline. It copies what you see: the chosen input, every input under <strong>All</strong>, or the search results. A destination with no backup is left out of the Backup copy. In bunryu, open the pipeline and click <strong>Paste</strong> above its outputs. To copy one destination, use the three dots on its card: they copy its name or either link, as it is or ready for bunryu, and they also edit or delete it.</li>
 <li><strong>Dark or light.</strong> Key Vault opens dark. The sun or moon button in the bar at the top switches to light (handy in a bright room) and back. It remembers your choice on that device.</li>
 </ul>
 <h2 id="add-a-destination">Add a destination</h2>
 <p>Click <strong>Add destination</strong>. A short form walks you through four steps.</p>
 <p><img src="https://raw.githubusercontent.com/live-miracles/key-vault/master/docs/images/add-destination.webp" alt="The Add a destination form: pick a platform, then follow the steps for finding its stream key." loading="lazy" /></p>
 <ol>
+<li><strong>Name this stream.</strong> Choose the input it belongs to and give it a name you will recognise, such as &quot;YouTube Hindi&quot;. At the very end of the form, add the watch link and any notes (both optional), such as &quot;new link sent by the channel today&quot;.</li>
 <li><strong>Where are you streaming to?</strong> Pick YouTube, Facebook, Instagram or VdoCipher. Use <strong>Something else</strong> for a channel that gave you an <code>rtmp://</code> address, and <strong>SRT link</strong> for a link that starts with <code>srt://</code>.</li>
-<li><strong>Get your stream key.</strong> Open the short guide for that platform, copy the key from the platform and click <strong>Paste</strong>. If you paste a whole address by mistake, Key Vault cuts it down to the key for you. If the key looks wrong, the form says what to fix before you can save.</li>
-<li><strong>Name this stream.</strong> Choose the input it belongs to and give it a name you will recognise, such as &quot;YouTube Hindi&quot;. Add the watch link and any notes, such as &quot;new link sent by the channel today&quot;.</li>
+<li><strong>Get your stream key.</strong> Click <strong>Where do I find this?</strong> for a short guide to that platform, copy the key from the platform and click <strong>Paste</strong>. If you paste a whole address by mistake, Key Vault cuts it down to the key for you. If the key looks wrong, the form says what to fix before you can save.</li>
 <li><strong>Backup</strong> (optional). Facebook asks for a second key. YouTube sets its backup up by itself and Instagram has none, so those boxes stay out of your way.</li>
 </ol>
 <p>Saving stores the destination for the streaming team, who set it up on their server. Until they do, the card says <strong>Not set up yet</strong>. Once they have, it shows whether the stream is live.</p>
 <h2 id="change-or-replace-a-link">Change or replace a link</h2>
-<p>During an event a channel often sends a new link. Open the card, click the pencil, paste the new key and save. Then watch the card:</p>
+<p>During an event a channel often sends a new link. Open the three dots on the card, choose <strong>Edit</strong>, paste the new key and save. Then watch the card:</p>
 <ul>
 <li><strong>Not set up yet</strong>, or the old status, means the streaming server does not have the new link yet. Tell the streaming team that the link has changed.</li>
 <li>Once the streaming team has put the new link on the server, the card shows its real state within a minute or two. That is how you know the update arrived.</li>
@@ -160,7 +160,6 @@
 <li><strong>Could not reach the platform.</strong> Check the address and key you entered, and that the stream is started on the platform.</li>
 <li><strong>The SRT link was rejected.</strong> Check the link, with its passphrase and stream id, with whoever gave it to you.</li>
 </ul>
-<p>Beside a red card there is a small copy button. It copies the technical details so you can paste them to the streaming team, who read them. You never need to read them yourself.</p>
 <h2 id="who-can-do-what">Who can do what</h2>
 <table>
 <thead>
@@ -194,7 +193,7 @@
 <li><strong>Admins</strong> (shield) lists everyone who has every event. The owners named in the server&#39;s settings are listed first and marked <strong>Fixed</strong>: they cannot be removed here. Any admin can add other admins by email and remove the ones added here, but not themselves. <strong>Share</strong> also lists them, read only.</li>
 <li><strong>History</strong> (clock) lists every change of the last 30 days, newest first, grouped by day: who did it, when, and what. Choose <strong>All events</strong>, one event, <strong>Deleted events</strong> or <strong>Admins</strong> at the top. Several changes by one person in one event within ten minutes are folded into one line; open it to see each. Stream keys are never written out in the list.<ul>
 <li><strong>Deleted events</strong> lists events deleted in the last 30 days, who deleted each, and how long is left. <strong>Bring back event</strong> returns it with its destinations, inputs and the people who had access. After 30 days it is removed for good, stream keys included.</li>
-<li>Click a change in an event that still exists to open that event&#39;s version history. The <strong>History</strong> button on an event&#39;s card opens the same view.</li>
+<li>Click a change in an event that still exists to open that event&#39;s version history. <strong>History of this event</strong> in the <code>⋯</code> menu on an event&#39;s card opens the same view.</li>
 </ul>
 </li>
 </ul>

@@ -93,7 +93,7 @@
 <li>It opens in its own window, with the Key Vault icon and a title bar that matches the page (dark by default).</li>
 <li>It opens quickly, because the page&#39;s code is kept on your device between visits.</li>
 <li>It is <strong>not an offline tool.</strong> Destinations and their status are fetched live every time, and are never stored on your device. Without a connection the window opens but cannot load events, and shows an error. This is on purpose: a stale &quot;Live&quot; is worse than no answer.</li>
-<li>Updates need almost nothing from you. The newest version is fetched in the background. If you have the app open when one arrives, a banner says &quot;A new version of Key Vault is ready&quot;; choose <strong>Reload</strong> to switch to it, or <strong>Later</strong> to carry on (it asks again after an hour). It never reloads by itself, so a destination you are typing is not lost.</li>
+<li>Updates need almost nothing from you. The newest version is fetched in the background. If you have the app open when one arrives, a banner says &quot;A new version of Key Vault is ready&quot;; choose <strong>Reload</strong> to switch to it, or <strong>Later</strong> to carry on (it asks again after an hour). It never reloads by itself, so a destination you are typing is not lost. The <strong>Refresh</strong> button in the top bar does the same job: it checks for a newer version and, if there is one, reloads the whole page; otherwise it only refreshes the data.</li>
 </ul>
 <h2 id="if-the-install-button-does-not-appear">If the install button does not appear</h2>
 <ul>
@@ -121,7 +121,7 @@
 </tr>
 <tr>
 <td><code>src/pwa.ts</code></td>
-<td>Registers the service worker and shows the &quot;new version&quot; banner. The build turns it off for <code>npm run dev</code>.</td>
+<td>Registers the service worker, shows the &quot;new version&quot; banner and tells Refresh when to reload. The build turns it off for <code>npm run dev</code>.</td>
 </tr>
 <tr>
 <td><code>icons/</code></td>
@@ -130,7 +130,7 @@
 </tbody></table>
 <p>What the service worker will not touch is the part that matters for a site that handles stream keys. It ignores everything that is not a same-origin <code>GET</code>. The calls to Supabase go to another origin, and the save and sign-in calls are not <code>GET</code>s, so tokens, keys, status and anything typed are never cached. <code>build-tools/pwa.test.mjs</code> runs the real worker and checks this.</p>
 <p><code>build-tools/build.mjs</code> writes the build id (the Vercel commit, or the time) into <code>sw.js</code>, so every deploy has its own cache and the old one is deleted when the new worker takes over. <code>vercel.json</code> serves <code>sw.js</code> and the manifest with <code>Cache-Control: no-cache</code>, so a deploy reaches browsers promptly.</p>
-<p>The new worker activates at once (<code>skipWaiting</code> and <code>clients.claim</code>), but a page that is already open keeps its old scripts. <code>pwa.ts</code> sees the hand-over (<code>controllerchange</code> on a page that already had a worker; the first install is ignored) and shows <code>#update-banner</code> from <code>index.html</code>. <strong>Later</strong> hides it for an hour (<code>UPDATE_REMINDER_INTERVAL_MS</code>). An installed phone app is often only suspended, so coming back to the foreground also asks the browser to check for a new <code>sw.js</code>, at most every 15 minutes.</p>
+<p>The new worker activates at once (<code>skipWaiting</code> and <code>clients.claim</code>), but a page that is already open keeps its old scripts. <code>pwa.ts</code> sees the hand-over (<code>controllerchange</code> on a page that already had a worker; the first install is ignored) and shows <code>#update-banner</code> from <code>index.html</code>. <strong>Later</strong> hides it for an hour (<code>UPDATE_REMINDER_INTERVAL_MS</code>). The top bar’s Refresh button asks the browser for a new <code>sw.js</code> itself, waits up to 5 seconds for a newer worker to take over, and reloads the page when one has (<code>newVersionReady</code>); it does nothing extra when there is none, offline, or in <code>npm run dev</code>. An installed phone app is often only suspended, so coming back to the foreground also asks the browser to check for a new <code>sw.js</code>, at most every 15 minutes.</p>
 <p>To check it, run <code>npm run build:demo</code>, serve <code>dist/</code> over <code>http://localhost</code>, and open <strong>Application</strong> in Chrome&#39;s developer tools: <strong>Manifest</strong> should show no errors and <strong>Service workers</strong> should show the worker as activated.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/key-vault/blob/master/docs/2-install-as-app.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/key-vault/docs/user-guide/"><div class="text-muted caption">Previous</div><div class="font-semibold">User guide</div></a>
