@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#command-line">Command line</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#goryujson">goryu.json</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streamid-routing">Streamid routing</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#passphrase">Passphrase</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#destination-passphrase">Destination passphrase</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#command-line">Command line</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#goryujson">goryu.json</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#serving-readers">Serving readers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streamid-routing">Streamid routing</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-hook">Publish hook</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#passphrase">Passphrase</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#destination-passphrase">Destination passphrase</a></li>
               </ol>
             </details><article class="readme min-w-0"><h2 id="command-line">Command line</h2>
 <pre><code class="language-text">goryu &lt;config.json&gt;
@@ -99,6 +99,50 @@ the only way to do so in this form, and it overrides <code>status_port</code> of
 too. A value that is not a port number (1 to 65535) is ignored, and the log says so
 (<code>SRT_BONDING_STATUS_PORT is not a port number ... ignored</code>). The variable keeps its
 name from before the rename to Goryu.</p>
+<p>A mistake in a URI&#39;s options stops Goryu at startup with a <code>Bad input URI</code> or
+<code>Bad output URI</code> line, which names the option but never shows its value:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Accepted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>latency</code>, <code>rcvlatency</code></td>
+<td>milliseconds, digits only (<code>240</code>, not <code>240ms</code>), 0 to 65535</td>
+</tr>
+<tr>
+<td><code>groupconnect</code></td>
+<td><code>0</code> or <code>1</code></td>
+</tr>
+<tr>
+<td><code>pbkeylen</code></td>
+<td><code>0</code>, <code>16</code>, <code>24</code> or <code>32</code></td>
+</tr>
+<tr>
+<td><code>transtype</code></td>
+<td><code>live</code> or <code>file</code></td>
+</tr>
+<tr>
+<td><code>passphrase</code></td>
+<td>10 to 79 characters, or empty for none</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>caller</code> or <code>listener</code>; it has no effect</td>
+</tr>
+<tr>
+<td><code>streamid</code></td>
+<td>not checked at startup</td>
+</tr>
+</tbody></table>
+<p>Any other name is refused too, such as a misspelled <code>latencey</code>, and so are an option given
+twice, options longer than 1023 bytes in all, any value with <code>%00</code> in it, and a host that is
+not a name or an IPv4 address. Write a <code>&amp;</code> inside a value as <code>%26</code>: what follows a bare one
+is taken for the next option.
+These are the options of Goryu&#39;s own command line. An encoder&#39;s settings are not
+affected.</p>
 <h2 id="goryujson">goryu.json</h2>
 <pre><code class="language-json">{
   &quot;input_host&quot;: &quot;0.0.0.0&quot;,
@@ -144,10 +188,20 @@ name from before the rename to Goryu.</p>
 <td><code>output_passphrase</code></td>
 <td>Optional. The passphrase for the downstream connection only: <code>&quot;&quot;</code> for a downstream without encryption, or a different passphrase. Left out, the output uses <code>passphrase</code></td>
 </tr>
+<tr>
+<td><code>publish_hook</code></td>
+<td>Optional. An <code>http://</code> URL that Goryu asks about every new publisher, and again before a downstream reconnect; see <a href="#publish-hook">Publish hook</a>. <code>&quot;&quot;</code> or left out: no check</td>
+</tr>
+<tr>
+<td><code>reader_port</code></td>
+<td>Optional. Serve the streams to SRT readers on this UDP port of <code>127.0.0.1</code> instead of forwarding them; see <a href="#serving-readers">Serving readers</a></td>
+</tr>
 </tbody></table>
-<p>The first six fields are required (<code>output_passphrase</code> is optional), the three ports
-must be whole numbers from 1 to 65535 and each passphrase must be empty or 10 to 79
-characters. Anything else makes
+<p>The first six fields are required, except that <code>reader_port</code> replaces <code>output_host</code> and
+<code>output_port</code>. The ports
+must be whole numbers from 1 to 65535, each passphrase must be empty or 10 to 79
+characters and <code>publish_hook</code> must be empty or an <code>http://</code> URL whose host resolves.
+Anything else makes
 Goryu exit at startup with <code>Bad config file &lt;path&gt;: &lt;reason&gt;</code> and a non-zero
 status, where the reason names the key or the byte where the file stopped making
 sense (never a value). The file is a flat JSON object read by a small scanner
@@ -166,14 +220,115 @@ does without a word.</li>
 group connections enabled, and the downstream connection is a caller with
 <code>transtype=live</code> and <code>latency=200</code> ms. The negotiated values are reported in the
 status API.</p>
+<h2 id="serving-readers">Serving readers</h2>
+<p>One Goryu process either forwards every stream to a downstream or serves it to local
+readers. To serve, set <code>reader_port</code> and leave the output keys out:</p>
+<pre><code class="language-json">{
+  &quot;input_host&quot;: &quot;0.0.0.0&quot;,
+  &quot;input_port&quot;: 10081,
+  &quot;reader_port&quot;: 10008,
+  &quot;status_port&quot;: 8081,
+  &quot;passphrase&quot;: &quot;secret-value&quot;
+}
+</code></pre>
+<p>A reader is an SRT caller on this host whose streamid is that of the publisher it wants:</p>
+<pre><code class="language-bash">ffmpeg -i &quot;srt://127.0.0.1:10008?mode=caller&amp;transtype=live&amp;streamid=camera1/main&quot; ...
+</code></pre>
+<ul>
+<li>It gets the stream from the moment it connects, and can connect before the publisher does.
+How long it may wait, and what happens to a slow one, is in
+<a href="/projects/goryu/docs/operations/reliability/#readers">Reliability</a>.</li>
+<li>The port is always bound to <code>127.0.0.1</code>, which is the only access control: readers use no
+passphrase (one that sends a passphrase is refused), and the publish hook is not asked about
+them. The publisher port takes no readers and the reader port no publishers.</li>
+<li>A streamid is required on both sides. A reader without one is refused, and so is a publisher
+(<code>Publisher refused ... reason=no_streamid</code>): there is no downstream URI to take one from,
+and no reader could ask for its stream.</li>
+<li><code>reader_port</code> together with <code>output_host</code>, <code>output_port</code> or <code>output_passphrase</code>, neither of
+the two modes, or a <code>reader_port</code> equal to <code>input_port</code> stops Goryu at startup with an error
+that names the keys. The two-URI command line only forwards.</li>
+<li><a href="/projects/goryu/docs/operations/reliability/#how-many-readers">100 readers on one stream</a> is what is
+tested.</li>
+<li>The latency is libsrt&#39;s 120 ms, or more if the reader asks for more.</li>
+<li>The status API <a href="/projects/goryu/docs/reference/status-api/#serve-mode">lists the readers</a>.</li>
+</ul>
+<p><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0021-serve-readers-as-an-alternative-to-forwarding.md">ADR 0021</a> has the reasons.</p>
 <h2 id="streamid-routing">Streamid routing</h2>
-<p>Goryu does not interpret the <code>streamid</code>. It accepts any streamid an encoder
-sends, keys that stream&#39;s state on it, and copies it verbatim onto the
-downstream connection. One listener can therefore serve many logical streams,
-each landing on whatever the downstream does with that streamid (for example, a
-publish authorization hook that checks it as a stream key).</p>
+<p>Goryu does not interpret the <code>streamid</code>. It keys that stream&#39;s state on it and copies
+it verbatim onto the downstream connection, or matches it with that of the readers. One listener can therefore serve many
+logical streams, each landing on whatever the downstream does with that streamid (for
+example, the downstream&#39;s publish hook checking it as a stream key) or going to its readers.</p>
+<p>Without a <a href="#publish-hook">publish hook</a> Goryu accepts any streamid from a caller that
+passes the passphrase. If the downstream then refuses it, the encoder still looks
+connected while Goryu retries the output.</p>
 <p>Only one publisher per streamid is active at a time; see
 <a href="/projects/goryu/docs/operations/reliability/#duplicate-publishers">duplicate publishers</a>.</p>
+<h2 id="publish-hook">Publish hook</h2>
+<p>To refuse a publisher by its streamid, with keys that can change while Goryu runs, give
+Goryu an HTTP endpoint of yours to ask:</p>
+<pre><code class="language-json">&quot;publish_hook&quot;: &quot;http://127.0.0.1:9000/goryu/publish&quot;
+</code></pre>
+<p>Before a new publisher gets its stream, Goryu sends one request and waits for the answer:</p>
+<pre><code class="language-http">POST /goryu/publish HTTP/1.1
+Content-Type: application/json
+
+{&quot;streamid&quot;:&quot;camera1/main&quot;,&quot;ip&quot;:&quot;10.0.1.20&quot;}
+</code></pre>
+<ul>
+<li><code>streamid</code> is what the publisher sent, in whatever form your encoders use
+(<code>#!::r=...</code>, <code>publish:...</code>, <code>app/stream</code>, a bare key). Goryu does not parse it. A
+streamid that is not valid UTF-8 is sent with its bytes unchanged, so a strict JSON parser
+may reject the request. It is <code>&quot;&quot;</code> when the publisher set none.</li>
+<li><code>ip</code> is the publisher&#39;s address; for a bonded publisher, that of the leg that
+connected first.</li>
+</ul>
+<p>Goryu asks again, with the same request, before each time it <strong>reconnects</strong> a running stream
+to the downstream:</p>
+<table>
+<thead>
+<tr>
+<th>Reply</th>
+<th>New publisher</th>
+<th>Running stream, before a reconnect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>200</code></td>
+<td>allowed</td>
+<td>reconnects</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>refused: disconnected, with a <a href="/projects/goryu/docs/operations/reliability/#publish-hook">log line</a></td>
+<td>ends: the publisher is disconnected</td>
+</tr>
+<tr>
+<td>any other status, a reply that is not HTTP, no connection, or no reply in time (2 s for a new publisher, 1 s before a reconnect)</td>
+<td>refused in the same way</td>
+<td>reconnects, with a <a href="/projects/goryu/docs/operations/reliability/#before-a-reconnect">log line</a></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Only the status counts.</strong> The body is ignored, so a hook in the style of SRS that
+replies <code>200</code> with <code>{&quot;code&quot;: 403}</code> <strong>allows</strong> the publisher. Reply <code>403</code> to refuse.</li>
+<li><strong>Revoking a key does not end a healthy stream.</strong> Nothing is asked while the downstream is
+connected. Once the downstream drops the stream, a <code>403</code> ends it instead of Goryu retrying.</li>
+<li>Use <code>403</code> for a refusal and nothing else: any other status refuses a new publisher too, but
+lets a running stream go on.</li>
+<li>The hook must be running for anyone to start publishing. See
+<a href="/projects/goryu/docs/operations/reliability/#publish-hook">Reliability</a> for what happens when it is not.</li>
+<li>The URL is <code>http://host[:port][/path][?query]</code>; the port defaults to 80. There is no
+TLS, no redirect is followed, and <code>user:password@</code> is refused. The host may be a name or
+an IPv4 address and is looked up once, at startup, so restart Goryu if its address
+changes. A path or query may carry a token: Goryu logs only the host and port.</li>
+<li>Streamids travel to the hook unencrypted, so keep it on the same host or a private
+network.</li>
+<li>The two-URI command line has no publish hook.</li>
+</ul>
+<p>A streamid is not a second password: SRT sends it unencrypted in the handshake. The hook
+limits what a caller who has the <a href="#passphrase">passphrase</a> can publish.
+<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0020-ask-a-publish-hook-before-a-new-publisher-claims-its-stream.md">ADR 0020</a>
+has the reasons.</p>
 <h2 id="passphrase">Passphrase</h2>
 <p>When <code>passphrase</code> is set, Goryu sets <code>SRTO_PASSPHRASE</code> on the input listener and
 leaves validation to libsrt&#39;s normal encrypted handshake. Encoders must use the same

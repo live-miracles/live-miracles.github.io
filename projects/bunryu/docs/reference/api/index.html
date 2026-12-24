@@ -84,14 +84,17 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#outputs-in-use">Outputs in use</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#using-the-api-from-a-script">Using the API from a script</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#outputs-in-use">Outputs in use</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#using-the-api-from-a-script">Using the API from a script</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#support-bundle">Support bundle</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>All routes below sit behind the session-cookie auth middleware except
 <code>/api/ready</code> and <code>/api/auth/login</code>. HLS preview files under <code>/hls</code> use the same
 session cookie. SRS&#39;s <code>on_publish</code>/<code>on_play</code> hooks are not on this port at all —
 they are served on the loopback-only hook port. An output pushes to a
 single destination: <code>url</code> and <code>audioEncoding</code>, plus <code>videoEncoding</code>, and an optional
-<code>watchUrl</code> (an <code>http(s)</code> link shown on the card, <code>&quot;&quot;</code> for none; any other scheme is a <code>400</code>). The input is
+<code>watchUrl</code> (an <code>http(s)</code> link shown on the card, <code>&quot;&quot;</code> for none; any other scheme is a <code>400</code>).
+<code>audioEncoding</code> is <code>copy</code>, a track (<code>0</code>), one audio channel of a track sent on both sides (<code>0c1</code> is
+track 0, channel 1), or a track list for an SRT destination (<code>0,1</code>); tracks and channels count from 0
+to 49, and a list takes no channel. The input is
 pulled back over whatever protocol it was published with (SRT input → SRT pull,
 RTMP input → RTMP pull), so there is no pull-method setting. An error is always
 JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure is a 500 with a generic message
@@ -132,7 +135,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <tr>
 <td>GET</td>
 <td><code>/api/metrics/history</code></td>
-<td>System metric samples every 5 s for the last 2 hours; <code>?after=&lt;ms&gt;</code> returns only newer samples</td>
+<td>System metric samples every 5 s for the last 24 hours; <code>?after=&lt;ms&gt;</code> returns only newer samples</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -143,6 +146,11 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <td>GET</td>
 <td><code>/api/srs-logs</code></td>
 <td>Recent Server events (SRS and Goryu becoming unreachable or recovering, host CPU, memory and disk alerts: <code>{ ts, source: srs|relay|host, type: problem|recovered, message }</code>) and log tails for SRS, the dashboard, and the relay, plus <code>refused</code>: the connections the RTMP per-source limit turned away since boot (<code>{ lines, source, error? }</code>, <code>error</code> when the kernel journal could not be read)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/support-bundle</code></td>
+<td>Download the <a href="#support-bundle">support bundle</a>, one <code>.tar.gz</code> that holds secrets. <code>409</code> while another one is being prepared or downloaded</td>
 </tr>
 <tr>
 <td>GET</td>
@@ -202,7 +210,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <tr>
 <td>GET</td>
 <td><code>/api/health/pipelines/:id/legs/history</code></td>
-<td>Per-leg SRT history of a bonded input (state, health, rate, RTT, loss), 5 s samples for up to 30 min; <code>?from=</code>, <code>?to=</code>, <code>?after=</code> in ms</td>
+<td>Loss and drop totals (<code>lossTotal</code>, <code>dropTotal</code>) of each SRT link of an input, by source IP, every 5 s for the last 24 hours; <code>?after=&lt;ms&gt;</code> returns only newer samples</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -295,6 +303,11 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <td>Update the server name and public host <code>{ name, publicHost? }</code></td>
 </tr>
 <tr>
+<td>POST</td>
+<td><code>/api/settings/backup-input-option</code></td>
+<td>Show or hide Backup input in the pipeline form <code>{ enabled }</code> (<code>backupInputOption</code> in <code>/api/config</code>, <code>true</code> by default)</td>
+</tr>
+<tr>
 <td>GET</td>
 <td><code>/api/settings/key-vault/status</code></td>
 <td>Whether the reports reach Key Vault: <code>{ status, nowMs }</code>. <code>status</code> is <code>null</code> while the reports are off, else <code>{ state, lastReportAtMs, problem, failingSinceMs, skipped }</code>: <code>state</code> is <code>waiting</code> (no report answered since the settings were applied), <code>ok</code> or <code>failing</code>; <code>lastReportAtMs</code> is when Key Vault last accepted a report; <code>problem</code> is the reason in plain words and <code>failingSinceMs</code> when it began (both <code>null</code> unless failing); <code>skipped</code> is how many entries Key Vault left out of the last accepted report, <code>null</code> when its answer does not say. <code>nowMs</code> is this server&#39;s clock</td>
@@ -349,6 +362,11 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <td><code>/api/srs/on_publish</code></td>
 <td>SRS publish hook (called by SRS on the loopback-only <code>hook_port</code>, not on the dashboard port). Pipeline keys are accepted in the <code>live</code> app; the reserved <code>internal</code> app is accepted only for a running shared encode, over RTMP from loopback. The plain key is always accepted. <code>back_&lt;key&gt;</code> is accepted only with backup on, and <code>swch_&lt;key&gt;</code> (the Switcher stream) only with backup on and from loopback. A refusal is listed in <code>/api/rejected-publishes</code> with its reason (<code>backup-off</code>, <code>switcher</code>, <code>unknown</code>, <code>assigned</code>)</td>
 </tr>
+<tr>
+<td>POST</td>
+<td><code>/api/goryu/on_publish</code></td>
+<td>Goryu&#39;s <code>publish_hook</code> (on the <code>hook_port</code>): <code>{ streamid, ip }</code>, the encoder&#39;s own stream id and address. <code>200</code> allows; <code>403</code> refuses and lists the attempt (the key rules of <code>on_publish</code> on the whole stream id as a name under <code>live</code>, so any other form such as <code>#!::...</code> or <code>live/&lt;key&gt;</code> is refused; or <code>swch_&lt;key&gt;</code> from an <code>ip</code> that is not loopback); <code>400</code> for a request it cannot use (not JSON, no <code>streamid</code> string, or <code>swch_&lt;key&gt;</code> with backup on and no valid <code>ip</code>); <code>500</code> for a failure inside. It never kicks anything in SRS</td>
+</tr>
 </tbody></table>
 <h2 id="outputs-in-use">Outputs in use</h2>
 <p>Changing a pipeline&#39;s key or its backup input settings, deleting it or its group, clearing its outputs, changing an
@@ -368,9 +386,46 @@ curl -sS -b jar -X POST http://localhost:8080/api/pipelines/1/outputs/start-all
 <p>A start returns before anything is running, so poll <code>/api/health</code> for the result.
 An output started while its pipeline has no live input stays <code>stopped</code> (its
 desired state is <code>running</code>) until a publisher connects.</p>
+<h2 id="support-bundle">Support bundle</h2>
+<p><code>GET /api/support-bundle</code> answers <code>application/gzip</code> as an attachment named
+<code>bunryu-support-&lt;server name&gt;-&lt;YYYY-MM-DD-HH_MM_SS&gt;-CONTAINS-SECRETS.tar.gz</code> (server-local time;
+no server name when none is set). The archive has one folder of the same name:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>manifest.json</code></td>
+<td><code>versions</code>, <code>createdAt</code>, <code>timeZone</code>, <code>collected</code> (<code>{ part, bytes, warning? }</code>, <code>warning</code> being what the command complained about) and <code>failed</code> (<code>{ part, reason, bytes? }</code>, with <code>bytes</code> when what was read before the failure is in the bundle)</td>
+</tr>
+<tr>
+<td><code>diagnostics/</code></td>
+<td>Every diagnostics file</td>
+</tr>
+<tr>
+<td><code>journal/</code></td>
+<td>Every line journald still has of SRS, Goryu and Bunryu, and of the kernel, earlier boots included, newest first (<code>&lt;name&gt;.log.gz</code>)</td>
+</tr>
+<tr>
+<td><code>state/</code></td>
+<td>Pipelines, pipeline groups, outputs, Histories (by Job id: <code>output:&lt;id&gt;</code>, <code>switcher:&lt;pipelineId&gt;</code>, <code>encode:&lt;encodeId&gt;</code>), pipeline logs, the answer of <code>/api/health</code>, <code>/api/metrics/history</code>, and <code>legs/history</code> of each pipeline that has any (<code>leg-history-&lt;pipelineId&gt;.json</code>)</td>
+</tr>
+<tr>
+<td><code>system/</code></td>
+<td>Uptime, processes with their command lines, memory, disk, service status, sockets, and the network interface and protocol counters</td>
+</tr>
+</tbody></table>
+<p>It is not redacted: see <a href="/projects/bunryu/docs/operations/security/">Security</a>. The answer starts once every
+part is collected, which can take up to about a minute. A part that fails is listed in the
+manifest and does not fail the request. A download that breaks off is incomplete: if archiving
+fails after the answer has started, the server closes the connection instead of ending the
+answer. Before that, a failure is a <code>500</code>.</p>
 <h2 id="shared-encodes">Shared encodes</h2>
 <p>Outputs of one pipeline that need the same encode (the same <code>videoEncoding</code> plus
-the same single audio track, and not plain copy or multi-track)
+the same single audio track and channel, and not plain copy, multi-track, or <code>copy</code> audio to an SRT URL, which sends every track)
 share one upstream FFmpeg, a <em>shared encode</em>. It is not an output: it has no row
 in the database and no entry in <code>outputs</code>. The server derives it from the outputs
 that want it:</p>
@@ -378,7 +433,8 @@ that want it:</p>
 <li><strong>It appears in <code>/api/health</code></strong> under <code>pipelines[&lt;id&gt;].sharedEncodes</code>, keyed by
 encode id (<code>&lt;pipelineId&gt;:&lt;recipe key&gt;</code>, e.g. <code>1:720p_a1</code>). Each entry has <code>name</code>
 (<code>Shared encode &lt;video&gt; · T&lt;n&gt;</code>, leaving out a copied video or source audio:
-<code>Shared encode 720p · T1</code>, <code>Shared encode T2</code>; T1 is audio track 0),
+<code>Shared encode 720p · T1</code>, <code>Shared encode T2</code>, <code>Shared encode T1 Ch2</code> for one channel; T1 is
+audio track 0),
 <code>videoEncoding</code>, <code>audioEncoding</code>, <code>wanted</code>, <code>ready</code> (running and already writing
 data) and <code>readers</code> (outputs currently pulling it), plus the usual process
 stats (status, uptime, bitrate, CPU, RAM).</li>

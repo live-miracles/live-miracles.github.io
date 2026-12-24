@@ -84,7 +84,7 @@
 <li><strong>Roles are matched on a verified email.</strong> Sign-in is Google only. The server takes the email from the Google sign-in, not from the account&#39;s own email field, and refuses it unless Google verified it.</li>
 <li><strong>bunryu never receives a stream key.</strong> It reports a keyed hash of each output&#39;s address. Its token and the hash secret are derived from one server secret under separate labels, and the token is compared in constant time. See <a href="/projects/key-vault/docs/bunryu-contract/#secrets">The bunryu link</a>.</li>
 <li><strong>The browser app is hardened.</strong> All dynamic text is HTML-escaped, links open only if they are <code>http</code> or <code>https</code>, and the page has a strict Content-Security-Policy (no inline script, no <code>eval</code>, no third-party script), HSTS, frame denial and <code>nosniff</code> (<code>vercel.json</code>). API answers are sent with <code>Cache-Control: no-store</code>, and the service worker never caches them.</li>
-<li><strong>Changes are recorded.</strong> Every change to an event, input, destination, person or admin is logged with who, when, and the row before and after, for 30 days (admins only).</li>
+<li><strong>Changes are recorded.</strong> Every change to an event, input, destination, person or admin is logged with who, when, and the row before and after, for 30 days (admins only). The order of the events on the All events page is not logged: it is only how the list is laid out, and only admins can change it.</li>
 </ul>
 <h2 id="who-can-do-what">Who can do what</h2>
 <p>Access is granted per event, and can be narrowed to one input. &quot;Granted scope&quot; is the event, or the one input within it, named in the person&#39;s role. The server enforces every row of this table (<code>access.ts</code>); the browser only shows or hides buttons.</p>
@@ -127,7 +127,7 @@
 <td>No</td>
 </tr>
 <tr>
-<td>Create, rename and delete events; manage inputs; share</td>
+<td>Create, rename, reorder and delete events; inputs; share</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>No</td>
@@ -225,7 +225,7 @@
 <li><strong>Never send a service-role or secret key to the browser</strong>, and never put a stream key in a URL, a log line or bunryu&#39;s report.</li>
 <li><strong>Escape all dynamic text</strong> with <code>escapeHtml</code> and open links only through <code>safeUrl</code>. Add no inline script, inline style, <code>eval</code> or third-party script: the Content-Security-Policy forbids them. A new external host needs a deliberate change to <code>vercel.json</code>.</li>
 <li><strong>Validate every field on the server</strong> with a length limit, and take roles, platforms and kinds from fixed lists. Keep the destination rules in the shared module, so the form and the server cannot disagree.</li>
-<li><strong>Record every write</strong> in the change history, and keep it out of the browser&#39;s reach.</li>
+<li><strong>Record every write</strong> in the change history, and keep it out of the browser&#39;s reach. The order of the events is the one exception.</li>
 <li><strong>Run the checks</strong> (<code>npm test</code>, <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run format:check</code>, and <code>npm run test:db</code> for database changes) before you push. Without Docker on your machine, GitHub Actions runs <code>npm run test:db</code> on every push and pull request.</li>
 </ul>
 <h2 id="reporting-a-problem">Reporting a problem</h2>

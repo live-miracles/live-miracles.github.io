@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Introduction — Goryu</title>
-    <meta name="description" content="Goryu is a standalone SRT relay. It listens on one SRT port, accepts the encoder&#39;s connection, and forwards the MPEG-TS payload to a downstream SRT server, copying the caller&#39;s streamid onto the outgo" />
+    <meta name="description" content="Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/getting-started/introduction/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Introduction — Goryu" />
-    <meta property="og:description" content="Goryu is a standalone SRT relay. It listens on one SRT port, accepts the encoder&#39;s connection, and forwards the MPEG-TS payload to a downstream SRT server, copying the caller&#39;s streamid onto the outgo" />
+    <meta property="og:description" content="Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/getting-started/introduction/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,13 +86,19 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#bonded-and-plain-input">Bonded and plain input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#data-path">Data path</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#with-bunryu">With Bunryu</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#limits">Limits</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>Goryu is a standalone SRT relay. It listens on one SRT port, accepts the
-encoder&#39;s connection, and forwards the MPEG-TS payload to a downstream SRT
-server, copying the caller&#39;s <code>streamid</code> onto the outgoing connection.</p>
+            </details><article class="readme min-w-0"><p>Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the
+encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:</p>
+<ul>
+<li><strong>Forward mode:</strong> to a downstream SRT server, copying the caller&#39;s <code>streamid</code> onto the
+outgoing connection.</li>
+<li><strong>Serve mode:</strong> to <a href="/projects/goryu/docs/usage/configuration/#serving-readers">readers</a>, SRT callers on the
+same host that ask for a stream by its <code>streamid</code>. It saves the second SRT hop when the
+programs that use the stream run next to Goryu.</li>
+</ul>
 <p>It exists because SRT <em>bonding</em> (one stream sent over several links at once)
 is implemented in libsrt as a socket group, and most SRT servers cannot accept a
-group. Goryu terminates the group, so the server behind it only ever sees an
-ordinary single SRT publish.</p>
+group. Goryu terminates the group, so whatever is behind it only ever sees an
+ordinary single SRT connection.</p>
 <h2 id="bonded-and-plain-input">Bonded and plain input</h2>
 <p>The listener is bound with <code>SRTO_GROUPCONNECT=1</code>, so it accepts both kinds of
 caller:</p>
@@ -128,7 +134,9 @@ listener and handled by the same session code, just without legs.</li>
    | reads one MPEG-TS payload   |
    +-----------------------------+
               |
-              +----&gt; srt:// output, same streamid
+              +----&gt; forward mode: srt:// output, same streamid
+              |
+              +----&gt; serve mode: every reader of that streamid
 </code></pre>
 <h2 id="with-bunryu">With Bunryu</h2>
 <p><a href="https://github.com/live-miracles/bunryu">Bunryu</a> runs Goryu as a shared relay
@@ -155,6 +163,14 @@ the SRS it forwards to shares the one passphrase, and Bunryu&#39;s installer rew
 <td align="right">64</td>
 </tr>
 <tr>
+<td><a href="/projects/goryu/docs/operations/reliability/#readers">Readers</a>, over all streams (serve mode; <a href="/projects/goryu/docs/operations/reliability/#how-many-readers">100 on one stream</a> is what is tested)</td>
+<td align="right">512</td>
+</tr>
+<tr>
+<td>Time a reader may wait for a publisher, and time it may be too slow</td>
+<td align="right">10 s each</td>
+</tr>
+<tr>
 <td>Time a connected publisher may send nothing before it is closed</td>
 <td align="right">10 s</td>
 </tr>
@@ -163,12 +179,20 @@ the SRS it forwards to shares the one passphrase, and Bunryu&#39;s installer rew
 <td align="right">2 s each</td>
 </tr>
 <tr>
+<td>Time the <a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a> gets to answer about a new publisher, connection included</td>
+<td align="right">2 s</td>
+</tr>
+<tr>
+<td>Time it gets before a downstream <a href="/projects/goryu/docs/operations/reliability/#before-a-reconnect">reconnect</a> of a running stream</td>
+<td align="right">1 s</td>
+</tr>
+<tr>
 <td>Input listener address family</td>
 <td align="right">IPv4</td>
 </tr>
 </tbody></table>
-<p>Goryu forwards; it does not decode, transcode, or buffer beyond SRT&#39;s own
-latency window, so CPU use is low and scales with total bitrate.</p>
+<p>Goryu does not decode, transcode, or buffer beyond SRT&#39;s own buffers, so CPU use is low
+and scales with the total bitrate, in serve mode with that of all readers together.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/goryu/blob/master/docs/1-getting-started/1-introduction.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <span></span>
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/goryu/docs/getting-started/install/"><div class="text-muted caption">Next</div><div class="font-semibold">Install</div></a>

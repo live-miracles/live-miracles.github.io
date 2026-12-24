@@ -87,8 +87,8 @@ other hosts. Any request returns the snapshot. The field names, their order and 
 is <code>null</code> are pinned by <code>tests/unit/test_status_json.c</code>, because Bunryu mirrors them:</p>
 <pre><code class="language-bash">curl http://127.0.0.1:8081/status
 </code></pre>
-<p>The status thread never calls libsrt. Session threads sample <code>srt_bstats()</code> and
-<code>srt_group_data()</code> at most once per second and write the results into shared
+<p>The status thread never calls libsrt. Session threads (and, for readers, the reader
+thread) sample libsrt at most once per second and write the results into shared
 state; the status thread only copies that state (see
 <a href="/projects/goryu/docs/reference/architecture/">Architecture</a>).</p>
 <p>The response is compact (no pretty-printing). Pipe it through <code>jq</code> or
@@ -100,6 +100,7 @@ state; the status thread only copies that state (see
 <li><code>activeStreamIds</code>: streamids with a currently connected input</li>
 <li><code>streamStates</code>: one entry per known stream (see below); entries can briefly
 outlive <code>activeStreamIds</code> while a session is tearing down</li>
+<li><code>waitingReaders</code>: only in <a href="#serve-mode">serve mode</a></li>
 </ul>
 <p>Each <code>streamStates[]</code> entry:</p>
 <ul>
@@ -112,6 +113,7 @@ Goryu-tracked forwarding progress</li>
 <li><code>output</code>: everything SRT reports about the single downstream connection
 (output is never bonded) — see below</li>
 <li><code>lastErrorAt</code>, <code>lastError</code>: most recent per-stream error, if any</li>
+<li><code>readers</code>: only in <a href="#serve-mode">serve mode</a></li>
 </ul>
 <p><code>input</code> fields:</p>
 <ul>
@@ -192,7 +194,7 @@ send-side counters for the downstream connection</li>
 <li><code>rttMs</code>: RTT for the downstream connection</li>
 <li><code>latencyMs</code>: negotiated latency on the downstream <code>srt://</code> connection
 Goryu makes to the output (from <code>srt_bstats</code>&#39; <code>msRcvTsbPdDelay</code>, same value
-as <code>input.latencyMs</code>); Goryu&#39;s default <code>build_srt_uri()</code> requests
+as <code>input.latencyMs</code>); Goryu with a config file requests
 <code>latency=200</code> here vs. <code>latency=240</code> on the bonded input listener</li>
 <li><code>bandwidthMbps</code>, <code>sendRateMbps</code>, <code>undecryptTotal</code>, <code>sndBufMs</code>: capacity,
 actual send rate, decryption failures, and send-buffer occupancy (ms) —
@@ -289,6 +291,79 @@ readability — the actual response is one compact line):</p>
       },
       &quot;lastErrorAt&quot;: 0,
       &quot;lastError&quot;: null
+    }
+  ]
+}
+</code></pre>
+<h2 id="serve-mode">Serve mode</h2>
+<p>With a <a href="/projects/goryu/docs/usage/configuration/#serving-readers"><code>reader_port</code></a> the response has two more
+fields, and no downstream to report:</p>
+<ul>
+<li><code>streamStates[].readers</code>: the readers of that stream, <code>[]</code> when it has none.</li>
+<li><code>waitingReaders</code>: the readers whose stream has no publisher, each with its <code>streamId</code>. They
+add no <code>streamStates</code> entry and nothing to <code>activeStreamIds</code>.</li>
+<li><code>outputConnected</code> is <code>false</code>, <code>retryFailures</code>, <code>forwardedPackets</code>, <code>forwardedBytes</code> and
+<code>lastPacketAt</code> are <code>0</code>, and <code>output</code> is <code>null</code>.</li>
+</ul>
+<p>Every attached reader is in exactly one of these lists. When its publisher goes, it moves to
+<code>waitingReaders</code>; a reader that leaves or is <a href="/projects/goryu/docs/operations/reliability/#readers">closed</a>
+disappears. A reader has:</p>
+<ul>
+<li><code>port</code>: the source port of its connection on <code>127.0.0.1</code>. One process can open several
+readers from one port, so it does not identify a reader on its own.</li>
+<li><code>connectedAt</code>: when it connected.</li>
+<li><code>bytesSent</code>: the payload libsrt has sent it, without SRT, UDP or IP headers and without
+retransmissions. What waits in the send buffer, or was dropped or refused before it left, is
+not in it. It stays <code>0</code> for a reader that was sent nothing.</li>
+<li><code>packetsDropped</code>: packets this reader lost on Goryu&#39;s side: those libsrt dropped from its
+send buffer as too late, plus those the full buffer refused. A packet that was sent but never
+acknowledged can be dropped too, so it can be in both figures.</li>
+</ul>
+<p>A reader that is stuck shows as a growing <code>packetsDropped</code>. Do not expect its <code>bytesSent</code>
+to stop: while libsrt drops old packets it keeps sending new ones. It stops only for a reader
+that turned the dropping off (<code>tlpktdrop=0</code>).</p>
+<p>Both counters are sampled once a second, so they are up to about a second old, and <code>0</code> for a
+reader that has just connected.</p>
+<p>A serving stream with one reader, and a second reader that waits (reformatted). This is not a
+whole response: <code>{ ... }</code> stands for the <code>input</code> object, which has every field of the example
+above.</p>
+<pre><code class="language-json">{
+  &quot;pid&quot;: 12345,
+  &quot;startedAtMs&quot;: 1783569708552,
+  &quot;updatedAtMs&quot;: 1783569763437,
+  &quot;lastError&quot;: null,
+  &quot;activeStreamIds&quot;: [&quot;camera1/main&quot;],
+  &quot;streamStates&quot;: [
+    {
+      &quot;streamId&quot;: &quot;camera1/main&quot;,
+      &quot;inputActive&quot;: true,
+      &quot;outputConnected&quot;: false,
+      &quot;retryFailures&quot;: 0,
+      &quot;forwardedPackets&quot;: 0,
+      &quot;forwardedBytes&quot;: 0,
+      &quot;lastPacketAt&quot;: 0,
+      &quot;lastInputPacketAt&quot;: 1783569763429,
+      &quot;input&quot;: { ... },
+      &quot;output&quot;: null,
+      &quot;lastErrorAt&quot;: 0,
+      &quot;lastError&quot;: null,
+      &quot;readers&quot;: [
+        {
+          &quot;port&quot;: 40112,
+          &quot;connectedAt&quot;: 1783569721004,
+          &quot;bytesSent&quot;: 10485760,
+          &quot;packetsDropped&quot;: 0
+        }
+      ]
+    }
+  ],
+  &quot;waitingReaders&quot;: [
+    {
+      &quot;streamId&quot;: &quot;camera2/main&quot;,
+      &quot;port&quot;: 40113,
+      &quot;connectedAt&quot;: 1783569760120,
+      &quot;bytesSent&quot;: 0,
+      &quot;packetsDropped&quot;: 0
     }
   ]
 }

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Architecture — Goryu</title>
-    <meta name="description" content="Goryu is one process of about 2,800 lines of C on top of libsrt, split into the small modules listed below. It has three kinds of thread." />
+    <meta name="description" content="Goryu is one C process on top of libsrt, split into the small modules listed below. It has three kinds of thread, and a fourth when it serves readers." />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/reference/architecture/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Architecture — Goryu" />
-    <meta property="og:description" content="Goryu is one process of about 2,800 lines of C on top of libsrt, split into the small modules listed below. It has three kinds of thread." />
+    <meta property="og:description" content="Goryu is one C process on top of libsrt, split into the small modules listed below. It has three kinds of thread, and a fourth when it serves readers." />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/reference/architecture/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,8 +86,9 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#threads">Threads</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#modules">Modules</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#listener">Listener</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streamid-routing-and-dedup">Streamid routing and dedup</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#forwarding-and-retry">Forwarding and retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#stats-collection">Stats collection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#logging">Logging</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>Goryu is one process of about 2,800 lines of C on top of libsrt, split into the
-small modules listed <a href="#modules">below</a>. It has three kinds of thread.</p>
+            </details><article class="readme min-w-0"><p>Goryu is one C process on top of libsrt, split into the
+small modules listed <a href="#modules">below</a>. It has three kinds of thread, and a fourth when it
+serves readers.</p>
 <h2 id="threads">Threads</h2>
 <ul>
 <li><strong>Main (accept loop).</strong> Polls the listener with <code>srt_epoll_uwait</code>. Each
@@ -95,11 +96,18 @@ accepted connection, whether the first leg of a new group or a later leg
 joining an existing group in the background, spawns a session thread tracked
 in a fixed-size session table (256 entries).</li>
 <li><strong>Session threads.</strong> One per accepted stream. Each reads the deduplicated
-payload off the group socket with <code>srt_recvmsg2</code>, writes it downstream with
-<code>srt_sendmsg2</code>, and samples SRT statistics (below).</li>
+payload off the group socket with <code>srt_recvmsg2</code>, writes it downstream, or to each of its
+readers, with <code>srt_sendmsg2</code>, and samples SRT statistics (below).</li>
 <li><strong>Status HTTP thread.</strong> Serves the <a href="/projects/goryu/docs/reference/status-api/">status API</a>, one client at a time with a 2 s limit for each, on a
 loopback-only port.</li>
+<li><strong>Reader thread</strong> (only with a <code>reader_port</code>). Accepts readers, looks at each twice a second
+(gone, waited too long, too slow) and is the only thread that closes one. The packets are sent
+by the publisher&#39;s session thread; there is no thread or queue per reader. The same look reads
+each reader&#39;s counters for the status API.</li>
 </ul>
+<p>libsrt has threads of its own, among them one that sends for each UDP port. All readers are on
+one port, so that thread limits <a href="/projects/goryu/docs/operations/reliability/#how-many-readers">how many</a>
+Goryu can serve.</p>
 <h2 id="modules">Modules</h2>
 <table>
 <thead>
@@ -114,11 +122,11 @@ loopback-only port.</li>
 </tr>
 <tr>
 <td><code>relay_options.c</code></td>
-<td>The command line (a config file or two URIs) and the status port variable, turned into one options struct. Pure</td>
+<td>The command line (a config file or two URIs) and the status port variable, turned into one options struct, with each side&#39;s SRT options as checked values. Pure</td>
 </tr>
 <tr>
 <td><code>session.c</code></td>
-<td>One session thread: the order a session lives in (open the input, claim the stream, connect the output, the read/send loop, release)</td>
+<td>One session thread: the order a session lives in (open the input, ask the publish hook, claim the stream, one receive loop that passes the stream on to the output or the readers, release)</td>
 </tr>
 <tr>
 <td><code>input.c</code>, <code>srt_input.c</code></td>
@@ -127,6 +135,18 @@ loopback-only port.</li>
 <tr>
 <td><code>output.c</code>, <code>srt_output.c</code></td>
 <td>A session&#39;s connection to the downstream: connect, <a href="/projects/goryu/docs/operations/reliability/#downstream-retry">retry</a> after every failed connect or send, the healthy period, and keeping the tracker and the stream&#39;s telemetry in step. <code>output.c</code> runs without libsrt through a small transport; <code>srt_output.c</code> is the libsrt one (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0016-the-output-owns-the-downstream-connection.md">ADR 0016</a>)</td>
+</tr>
+<tr>
+<td><code>publish_hook.c</code></td>
+<td>Asks the operator&#39;s <a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a> over HTTP whether a new publisher may go on, and whether a running session may reconnect, under one deadline for connect, send and reply, and logs a refusal or a failure. Runs without libsrt (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0020-ask-a-publish-hook-before-a-new-publisher-claims-its-stream.md">ADR 0020</a>)</td>
+</tr>
+<tr>
+<td><code>readers.c</code></td>
+<td>Serve mode&#39;s <a href="/projects/goryu/docs/operations/reliability/#readers">readers</a>: the reader table, who is fed by which session, the waiting and slow limits, the log lines. Runs without libsrt through a small transport (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0021-serve-readers-as-an-alternative-to-forwarding.md">ADR 0021</a>)</td>
+</tr>
+<tr>
+<td><code>reader_server.c</code></td>
+<td>The libsrt side of it: the loopback listener, the reader thread and the transport</td>
 </tr>
 <tr>
 <td><code>tracker.c</code></td>
@@ -154,23 +174,39 @@ loopback-only port.</li>
 </tr>
 <tr>
 <td><code>relay_config.c</code></td>
-<td><code>goryu.json</code> (a strict scanner for a flat object), URI and query parsing, passphrase rules, URI redaction</td>
+<td><code>goryu.json</code>: a strict scanner for a flat object (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0012-goryu-json-is-read-by-a-strict-scanner.md">ADR 0012</a>), and the publish hook&#39;s URL. Pure</td>
+</tr>
+<tr>
+<td><code>srt_uri.c</code></td>
+<td>The SRT URIs of the two-URI command line: reads one into a host, a port and checked options, or refuses it without showing it; redacts one for the log and scrubs one on the command line, malformed or not. Pure</td>
+</tr>
+<tr>
+<td><code>srt_settings.c</code>, <code>parse_number.c</code></td>
+<td>What both forms of the command line share: the SRT options of one side and the passphrase rules; reading a number from text</td>
+</tr>
+<tr>
+<td><code>srt_log.c</code></td>
+<td>What libsrt logs, on its way to Goryu&#39;s log: errors only, capped for the whole process (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0007-cap-libsrt-log-output-process-wide.md">ADR 0007</a>), and a line with the caller&#39;s address for a handshake that is rejected: a listen callback records the address and streamid, the log handler matches the error (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0018-log-libsrts-rejected-handshakes-with-their-peer.md">ADR 0018</a>)</td>
 </tr>
 <tr>
 <td><code>srt_opts.c</code></td>
-<td>Applies SRT options from a query and reports a refused one</td>
+<td>Sets the SRT options that were given on a socket and reports a refused one</td>
 </tr>
 <tr>
 <td><code>timed_send.c</code></td>
-<td>Sends a buffer on a socket with one total deadline; the status thread uses it so a client that stops reading cannot hold it</td>
+<td>Sends a buffer on a socket with one total deadline; the status thread uses it so a client that stops reading cannot hold it, and the publish hook&#39;s request goes through it</td>
+</tr>
+<tr>
+<td><code>log_limit.c</code></td>
+<td>A kind of log line that is written at most so often, with the line that counts the rest: the limit, the lock and the summary for all of them (libsrt&#39;s own log cap, rejected handshakes, refused publishers, readers, status clients). The accept loop ticks it and shutdown flushes it</td>
 </tr>
 <tr>
 <td><code>ratelimit.c</code></td>
-<td>A fixed window that lets a few events through and counts the rest (used for the leg join/leave log lines, the status client lines and libsrt&#39;s own log cap)</td>
+<td>The fixed window under it that lets a few events through and counts the rest; the telemetry rules use it directly for the leg join/leave lines</td>
 </tr>
 <tr>
 <td><code>net.c</code>, <code>log.c</code>, <code>runtime.c</code>, <code>backoff.c</code></td>
-<td>Address handling; timestamped logging and the libsrt log cap; the run flag, signals and the two clocks (monotonic for every decision, wall only for status timestamps); the retry delays and one session&#39;s retry state</td>
+<td>Address handling; timestamped logging; the run flag, signals and the two clocks (monotonic for every decision, wall only for status timestamps); the retry delays and one session&#39;s retry state</td>
 </tr>
 </tbody></table>
 <p>A session has one slot, and it indexes both tables: the tracker&#39;s (its sockets) and
@@ -183,6 +219,14 @@ without doing both. The two tables are guarded by their own mutex. The tracker t
 stream state&#39;s while holding its own and never the other way round. The stats sampler
 holds a per-slot sampling gate while it calls libsrt, after checking the sockets under
 the tracker lock; socket takers acquire the gate before the tracker lock.</p>
+<p>The reader table (512 slots) is separate from both. A session feeds readers only while it holds
+the streamid in the tracker, so no reader is fed by two sessions, and it takes no other module&#39;s
+lock while holding one of these: a gate per slot, held for one non-blocking send, and the table
+lock, which is never held across a libsrt call. The order is gate, then table. The reader thread
+takes a reader out of its slot with both held and closes the socket after releasing them, so a
+send never meets a closed socket and never waits for a close. When a send fails, the session
+only marks the reader. The status thread copies the table under the table lock alone.
+<code>readers.h</code> has the details.</p>
 <h2 id="listener">Listener</h2>
 <p>A single SRT socket is bound with <code>SRTO_GROUPCONNECT=1</code> (<code>mode=listener</code>,
 <code>transtype=live</code>, <code>latency=240</code> ms). That lets an encoder connect several
@@ -191,17 +235,27 @@ across legs before Goryu sees them, so Goryu reads one MPEG-TS stream per
 group, not per leg. A caller with one ordinary SRT socket is accepted by the
 same listener and handled by the same session code, without legs.</p>
 <h2 id="streamid-routing-and-dedup">Streamid routing and dedup</h2>
-<p>The caller&#39;s <code>streamid</code> is read off the accepted socket and used as the key of a
-shared per-stream state slot. It is also copied onto the outgoing connection,
+<p>The caller&#39;s <code>streamid</code> is read off the accepted socket. With a
+<a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a> the session thread asks it about
+that streamid first and ends if the answer is not <code>200</code>, or if the publisher left or
+shutdown began meanwhile: after accept, so libsrt&#39;s receiving thread never waits for it, and
+before the claim. The streamid is then used as the key of a
+shared per-stream state slot. In forward mode it is also copied onto the outgoing connection,
 so one listener multiplexes many streams to distinct downstream streamids. A
 second publisher on an already-active streamid is either rejected or takes over
 a stale session; see
 <a href="/projects/goryu/docs/operations/reliability/#duplicate-publishers">duplicate publishers</a>.</p>
+<p>A session that serves has no output: it sends each packet to the readers whose streamid is its
+own, and ends without the retry and reconnect rules below.</p>
 <h2 id="forwarding-and-retry">Forwarding and retry</h2>
-<p>Each session reads from the group socket and writes to its own downstream
+<p>In forward mode each session reads from the group socket and writes to its own downstream
 connection. If the downstream is unreachable or rejects the publish, the session
 retries with backoff in the background without dropping the encoder&#39;s input
 connection; see <a href="/projects/goryu/docs/operations/reliability/#downstream-retry">Reliability</a>.</p>
+<p>With a publish hook, <code>output_service</code> asks before every attempt but the first, through an
+<code>output_permission_t</code> that hides the hook from it. It asks on one turn of the session&#39;s loop
+and connects on the next, so the session receives, and notices that it was closed, between
+the two blocking calls.</p>
 <h2 id="stats-collection">Stats collection</h2>
 <pre><code class="language-text">status HTTP thread
         |
@@ -224,7 +278,7 @@ shared session state
 second per session) reads libsrt&#39;s counters under its slot&#39;s sampling gate into a plain sample.
 <code>telemetry_apply</code> then turns the sample into the stream&#39;s state under the stream
 state&#39;s lock, and the status thread copies that state and writes the JSON from the
-copy. The sampler runs on the session thread itself, so the status thread
+copy; in serve mode it copies the readers too, as the reader thread last sampled them. The sampler runs on the session thread itself, so the status thread
 never touches libsrt, and the rules in the middle need no libsrt to be tested. Group-level <code>srt_bstats</code> leaves several fields empty for a
 bonded group, which is why the status API reports some values per leg only and
 derives the input latency from the legs; see the
@@ -238,10 +292,11 @@ joining or leaving is logged by the stats sampler (see the
 flaps faster than that is summarised once the window ends
 (<code>Bonded leg events suppressed streamid=... count=N in the last 30 s</code>), so a bad link
 cannot flood the journal the way the libsrt messages once did. A caller libsrt
-rejects in the handshake is logged by <code>handshake_log.c</code>: a listen callback
+rejects in the handshake is logged by <code>srt_log.c</code>: a listen callback
 records the caller&#39;s address and streamid, and the libsrt log handler turns
 libsrt&#39;s rejection error into one line, with a 10 lines per second window of
 its own (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0018-log-libsrts-rejected-handshakes-with-their-peer.md">ADR 0018</a>). The
+publish hook&#39;s host and port are logged, never its path or query. The
 passphrase is never logged: the startup line shows the output URI with
 <code>passphrase=&lt;redacted&gt;</code>, and a bad config reports the offending key and the
 passphrase&#39;s length, not its value.</p>

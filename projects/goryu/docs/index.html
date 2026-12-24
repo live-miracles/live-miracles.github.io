@@ -89,13 +89,13 @@
 </ul>
 <h2 id="usage">Usage</h2>
 <ul>
-<li><a href="/projects/goryu/docs/usage/configuration/">Configuration</a>: command line, <code>goryu.json</code>, streamid routing, passphrase</li>
+<li><a href="/projects/goryu/docs/usage/configuration/">Configuration</a>: command line, <code>goryu.json</code>, serving readers, streamid routing, publish hook, passphrase</li>
 <li><a href="/projects/goryu/docs/usage/sending-bonded-srt/">Sending bonded SRT</a>: what a sender must do, what can send one, a test caller you can run today</li>
 <li><a href="/projects/goryu/docs/usage/downstream-servers/">Downstream servers</a>: SRS, MediaMTX and Restreamer behind Goryu, with the streamid each expects</li>
 </ul>
 <h2 id="operations">Operations</h2>
 <ul>
-<li><a href="/projects/goryu/docs/operations/reliability/">Reliability</a>: retry, duplicate publishers, log cap, rejected handshakes, and the log volume</li>
+<li><a href="/projects/goryu/docs/operations/reliability/">Reliability</a>: retry, duplicate publishers, readers and how many, log cap, rejected handshakes, and the log volume</li>
 </ul>
 <h2 id="reference">Reference</h2>
 <ul>
@@ -125,6 +125,8 @@
 <li><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0017-the-input-owns-the-publisher-connection.md">0017 The input owns the publisher connection</a></li>
 <li><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0018-log-libsrts-rejected-handshakes-with-their-peer.md">0018 Log libsrt&#39;s rejected handshakes with their peer</a></li>
 <li><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0019-sample-sockets-under-per-slot-gates.md">0019 Sample sockets under per-slot gates</a></li>
+<li><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0020-ask-a-publish-hook-before-a-new-publisher-claims-its-stream.md">0020 Ask a publish hook before a new publisher claims its stream</a></li>
+<li><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0021-serve-readers-as-an-alternative-to-forwarding.md">0021 Serve readers from Goryu itself, as an alternative to forwarding</a></li>
 </ul>
 </article></div>
             </div></div></div></main>

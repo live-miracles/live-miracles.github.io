@@ -198,8 +198,9 @@ publishing and the other input is publishing with a passing probe (ffprobe has r
 works both ways, Main to Backup and Backup to Main, and uses the same switch as above, so
 outputs keep running. It is decided from the 5 s health poll: the on-air input is seen down at
 one poll and the switch is made at the next, <strong>5 to 10 s after the drop</strong>. An encoder that
-stays connected but sends nothing is cut by SRS after its 5 s publish timeout first. An encoder
-that reconnects within a poll or two is not switched away from.</p>
+stays connected but sends nothing is cut by SRS after its publish timeout first (5 s over
+RTMP, 10 s over SRT). An encoder that reconnects within a poll or two is not switched away
+from.</p>
 <ul>
 <li>It never switches only because the other input came back: an on-air input that is fine stays.
 When both inputs are down nothing is switched, and the input shows its usual &quot;not
@@ -239,14 +240,17 @@ is not detected (<a href="/projects/bunryu/docs/reference/design-decisions/#auto
 <tr>
 <td>SRT (single link)</td>
 <td>10081/udp</td>
-<td><code>srt://&lt;public-host&gt;:10081?mode=caller&amp;streamid=#!::r=live/&lt;stream-key&gt;,m=publish&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16</code></td>
+<td><code>srt://&lt;public-host&gt;:10081?mode=caller&amp;streamid=&lt;stream-key&gt;&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16</code></td>
 </tr>
 <tr>
 <td>SRT (bonded)</td>
 <td>10081/udp</td>
-<td><code>srt://&lt;public-host&gt;:10081?mode=caller&amp;grouptype=broadcast&amp;streamid=#!::r=live/&lt;stream-key&gt;,m=publish&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16</code></td>
+<td><code>srt://&lt;public-host&gt;:10081?mode=caller&amp;grouptype=broadcast&amp;streamid=&lt;stream-key&gt;&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16</code></td>
 </tr>
 </tbody></table>
+<p>The SRT stream ID is the stream key alone (<code>back_&lt;stream-key&gt;</code> for the backup input), the
+same name as the RTMP key. The relay refuses any other form, <code>#!::r=live/…</code> and
+<code>live/&lt;stream-key&gt;</code> included.</p>
 <p><code>&lt;public-host&gt;</code> is the <strong>Public Host</strong> set in Settings. It is empty on a new install:
 the dashboard shows a banner asking for it, and the publish URLs use <code>localhost</code> until
 you set it. The SRT passphrase is
@@ -278,7 +282,8 @@ input, per-leg, output and graph content, within the screen width. It refreshes 
 At the top of the dialog each leg has its own loss and drop charts, each with its own value axis, so a
 leg with far larger counts does not flatten the others. The axis spans the counts in the
 window, not zero up, so a new drop stands out even after hours of accumulated ones. A leg&#39;s two
-charts sit side by side when the dialog is wide enough.
+charts sit side by side when the dialog is wide enough. They cover up to 24 hours, with the
+same range buttons, arrows and zoom as the <a href="/projects/bunryu/docs/usage/outputs/#overview">Overview&#39;s charts</a>.
 What is wrong with the link or the forward to SRS (a leg down, dropped packets, no media
 reaching SRS) is listed in the card under the legs, with an info icon for the advice, as
 the input&#39;s problems are above; a healthy relay lists nothing. The card&#39;s circle only
@@ -392,7 +397,7 @@ stream. Preview either one.</p>
 <pre><code class="language-bash">ffmpeg -re -stream_loop -1 -i video.mp4 \
   -c:v libx264 -preset veryfast -b:v 2500k -x264-params &quot;repeat-headers=1&quot; \
   -c:a aac -b:a 128k \
-  -f mpegts &#39;srt://localhost:10081?mode=caller&amp;streamid=#!::r=live/&lt;stream-key&gt;,m=publish&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16&#39;
+  -f mpegts &#39;srt://localhost:10081?mode=caller&amp;streamid=&lt;stream-key&gt;&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16&#39;
 </code></pre>
 <p>SRT with multiple audio tracks (for example one per language):</p>
 <pre><code class="language-bash">ffmpeg -re -stream_loop -1 -i video.mp4 \
@@ -401,7 +406,7 @@ stream. Preview either one.</p>
   -x264-params &quot;repeat-headers=1&quot; \
   -force_key_frames &#39;expr:gte(t,n_forced*2)&#39; -g 60 -keyint_min 60 -sc_threshold 0 \
   -c:a aac -b:a 128k \
-  -f mpegts &#39;srt://localhost:10081?mode=caller&amp;streamid=#!::r=live/&lt;stream-key&gt;,m=publish&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16&#39;
+  -f mpegts &#39;srt://localhost:10081?mode=caller&amp;streamid=&lt;stream-key&gt;&amp;passphrase=&lt;passphrase&gt;&amp;pbkeylen=16&#39;
 </code></pre>
 <h2 id="checking-the-input">Checking the input</h2>
 <p>Once a publisher connects, the pipeline turns live and the dashboard shows the
@@ -449,7 +454,9 @@ own about 20 s after nobody is watching (see
 <a href="/projects/bunryu/docs/operations/security/">Security</a>).</li>
 </ul>
 <p>Publishes with an unknown stream key (a typo, or the old key of a regenerated or deleted
-pipeline), or to any app other than <code>live</code>, are rejected by SRS before any output starts. Recent rejected attempts are listed under the pipeline list (&quot;Rejected
+pipeline), or to any app other than <code>live</code>, are rejected before any output starts: by SRS, and
+for SRT through the relay already <a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-relay">at the relay</a>,
+which disconnects the encoder. Recent rejected attempts are listed under the pipeline list (&quot;Rejected
 publish attempts&quot;), which helps when an encoder is configured with a stale key. The <strong>Status</strong> page,
 which hides that list, shows one red &quot;Rejected publishers&quot; card with their number; click it to open the Overview.
 An entry is forgotten five minutes after its last attempt;

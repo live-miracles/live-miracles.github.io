@@ -249,7 +249,7 @@ restart and watchdog action, and groups FFmpeg&#39;s repeated timestamp warnings
 <h2 id="srs">SRS</h2>
 <p><strong>Core trade-off:</strong> SRS is Bunryu&#39;s ingest, and its own forwarding is static.</p>
 <p>Bunryu runs on official SRS for RTMP and SRT ingest. For outputs it does not use
-SRS&#39;s <code>forward</code>: in 6.0 a destination cannot be added or removed on a live stream
+SRS&#39;s <code>forward</code>: a destination cannot be added or removed on a live stream
 without disconnecting the publisher, and a forward runs inside the SRS process, so a
 fault there can affect every stream. See
 <a href="/projects/bunryu/docs/reference/design-decisions/#dont-use-srss-built-in-forwarding-for-outputs">the design decision</a>.</p>

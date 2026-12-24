@@ -115,7 +115,7 @@ which file and exits with status 78, which systemd does not restart (see
 <tr>
 <td><code>hook_port</code></td>
 <td><code>8082</code></td>
-<td>Loopback-only port for SRS&#39;s <code>on_publish</code>/<code>on_play</code> hooks. Must match the hook URLs in <code>srs.conf</code></td>
+<td>Loopback-only port for SRS&#39;s <code>on_publish</code>/<code>on_play</code> hooks. Must match the hook URLs in <code>srs.conf</code> and <code>publish_hook</code> in <code>goryu.json</code></td>
 </tr>
 <tr>
 <td><code>trust_proxy</code></td>
@@ -174,7 +174,7 @@ which file and exits with status 78, which systemd does not restart (see
 </tr>
 <tr>
 <td><code>output_watchdog.memory_limit_mb_by_encoding</code></td>
-<td><code>{vertical_rotate: 450, &quot;720p&quot;: 650, &quot;1080p&quot;: 950}</code></td>
+<td><code>{vertical_rotate: 650, vertical_blur: 650, &quot;720p&quot;: 650, &quot;1080p&quot;: 950}</code></td>
 <td>Per-<code>videoEncoding</code> RSS limit override (MB); libx264 transcode profiles run at a much higher legitimate baseline than <code>copy</code></td>
 </tr>
 </tbody></table>
@@ -197,18 +197,19 @@ the Server Logs view shows no output for whichever service&#39;s journal it can&
 <p>The control plane also writes structured diagnostics to
 <code>/var/lib/bunryu/diagnostics/</code> in production. The rotated JSONL files keep
 output starts/exits/restarts, SRS and relay transitions, input and bonded-leg
-transitions, and FFmpeg timestamp/media-clock warnings for seven days (the last
+transitions, and FFmpeg timestamp/media-clock warnings for 30 days, because problems are often
+reported a week or more later (the last
 ffmpeg stderr tail at exit is included on the exit event; raw stderr isn&#39;t
 streamed to diagnostics to keep incident volume from crowding out the window;
 timestamp warnings are aggregated as described under
 <a href="/projects/bunryu/docs/operations/reliability/#input-timestamp-fault-detection">Input timestamp fault detection</a>).
 Once per minute it also stores compact health snapshots containing SRT counters,
 leg rates/health, relay forwarding state, and FFmpeg output progress so an
-incident can be investigated after the live one-hour chart window has passed.
+incident can be investigated after the 24 hours the dashboard&#39;s charts cover, or after a restart, which clears them.
 The snapshots also record resource usage: per-output FFmpeg RSS/CPU and memory
 limit, CPU and RSS for the Node control plane
 (plus its V8 heap), SRS and the SRT relay (the same samples the dashboard
-shows, up to ~10 s old), host total/available memory and swap, host CPU pressure
+shows, up to ~10 s old), host total/available memory and swap, host CPU %, network rates and CPU pressure
 (<code>cpuPressure</code>: the share of the last 10 s and 60 s in which a runnable task waited for a CPU,
 from <code>/proc/pressure/cpu</code>, null where the kernel has none) and the kernel&#39;s UDP counters
 (<code>udp</code>: datagrams dropped host-wide for a full receive buffer, how many since the previous
@@ -265,7 +266,7 @@ with the count and the error. A shutdown waits up to 2 s for the file to flush.<
 <p>Files are
 rotated daily or at 100 MB, whichever comes first, with a 5 GB total diagnostics
 cap that removes the oldest rotated files first. The installer configures
-persistent journald with a seven-day retention limit, 1 GB system journal cap,
+persistent journald with a 30-day retention limit, 1 GB system journal cap,
 256 MB runtime cap, and one-day journal file rotation.</p>
 <h3 id="key-vault-status-reporting">Key Vault status reporting</h3>
 <p>Key Vault colours each stream key from what Bunryu says about the outputs that use it, and
@@ -426,7 +427,13 @@ it ask, in a terminal, &quot;Wipe it and start with an empty database? [Y/n]&quo
 <code>db.sqlite.&lt;timestamp&gt;.bak</code> copy is kept to re-create pipelines from. A database with the
 current version is kept without any prompt. A database that has tables but no stamp
 counts as another version; an empty one is stamped.</p>
-<p>Relay ports, status polling and the SRT passphrase are read from <code>goryu.json</code>, located beside <code>srs_config_path</code>.</p>
+<p>Relay ports, status polling and the SRT passphrase are read from <code>goryu.json</code>, located beside <code>srs_config_path</code>.
+Its <code>publish_hook</code> (default <code>http://127.0.0.1:8082/api/goryu/on_publish</code>) is where Goryu asks whether an
+<a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-relay">SRT encoder may publish</a>; change its port together
+with <code>hook_port</code>. The app treats a missing or empty value as the default. The installer and the Docker
+entrypoint replace <code>goryu.json</code> with the repository&#39;s on every update, keeping only the passphrase.
+With a custom <code>hook_port</code>, <code>publish_hook</code> therefore goes back to port 8082 on update, and new SRT
+encoders are refused until it is set again and Goryu restarted.</p>
 <p>Installer/development overrides:</p>
 <table>
 <thead>

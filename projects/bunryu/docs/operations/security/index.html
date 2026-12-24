@@ -81,7 +81,12 @@
                 <ul class="caption"><li><a href="/projects/bunryu/docs/reference/api/" class="link-quiet hover:text-ink block py-1 text-muted">REST API</a></li><li><a href="/projects/bunryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/bunryu/docs/reference/design-decisions/" class="link-quiet hover:text-ink block py-1 text-muted">Design decisions</a></li></ul>
               </div>
             </nav></div>
-              <div class="min-w-0"><article class="readme min-w-0"><p><strong>Dashboard/API auth is intentionally simple.</strong> It&#39;s a single shared password
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#authentication">Authentication</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p><strong>Dashboard/API auth is intentionally simple.</strong> It&#39;s a single shared password
 (see <a href="#authentication">Authentication</a>) behind a session cookie — no
 per-user accounts, no MFA, no CSRF token beyond <code>SameSite=Strict</code>, and the
 app itself never terminates TLS (it&#39;s plain <code>app.listen</code> on 8080; the
@@ -119,6 +124,13 @@ and the dashboard keep FFmpeg&#39;s stderr as-is, including full
 destination URLs, stream keys and SRT passphrases. They are private to the
 server and its operators; redact before copying any of it into a commit or
 issue.</li>
+<li><strong>A support bundle is a secret:</strong> any signed-in user can download one from Server Logs
+(<a href="/projects/bunryu/docs/reference/api/#support-bundle">what it holds</a>): the logs above, every stream key
+and destination URL, and the SRT passphrase in FFmpeg command lines. Its filename says so.
+Send it privately to the developers, never attach it to an issue. The password hash,
+sessions, the Key Vault secret, the config files and process environments are not in it. If
+one leaks, regenerate the stream keys and the SRT passphrase, and change the destinations&#39;
+own stream keys.</li>
 <li><strong>FFmpeg gets a minimal environment:</strong> output, preview and probe
 processes receive only <code>PATH</code>, <code>LANG</code>, <code>LC_ALL</code>, <code>TZ</code>, <code>SSL_CERT_FILE</code>,
 <code>SSL_CERT_DIR</code> and <code>LD_LIBRARY_PATH</code>. The app&#39;s own variables, such as
@@ -152,7 +164,7 @@ tab left in the background for several minutes loses its preview and shows it
 stopped.</li>
 <li><strong>Input bounds:</strong> names are at most 80 characters with no control characters;
 destination URLs are at most 2048 characters with no whitespace or <code>&lt; &gt; &quot;</code>;
-audio track counts/indexes are 0–49 (preview <code>audioTrackCount</code> 1–50); <code>publicHost</code>
+audio track and channel indexes are 0–49 (preview <code>audioTrackCount</code> 1–50); <code>publicHost</code>
 must be a hostname or IP. The dashboard escapes everything it renders on top of
 this. Existing longer names are kept but must comply when edited.</li>
 <li><strong>Installer ownership:</strong> <code>/opt/bunryu</code> is root-owned and read-only to the
@@ -174,8 +186,8 @@ you enter, which is not itself stored) are kept in the
 database, never returned by the API or the dashboard and never logged. Destinations
 leave the server only as an HMAC hash, and error text has URLs, passphrases and
 keys removed (see <a href="/projects/bunryu/docs/operations/configuration/#key-vault-status-reporting">Configuration</a>).</li>
-<li><strong>Hooks:</strong> <code>/api/srs/*</code> is served only on <code>127.0.0.1:&lt;hook_port&gt;</code>; client IPs in
-hook bodies must be IP literals, so a request cannot forge log lines.</li>
+<li><strong>Hooks:</strong> <code>/api/srs/*</code> and <code>/api/goryu/*</code> are served only on <code>127.0.0.1:&lt;hook_port&gt;</code>;
+client IPs in hook bodies must be IP literals, so a request cannot forge log lines.</li>
 </ul>
 <p><strong>RTMP/SRT ingest ports (21935, 10080, 10081) are different</strong> — encoders
 have to reach them. The recommended setup opens them only to the encoders&#39; IPs in the
@@ -195,6 +207,8 @@ stream, only from this host (any local publisher, not only the Switcher: see the
 <a href="/projects/bunryu/docs/operations/security-review/#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">security review</a>);
 with backup off those two names are refused (see
 <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Backup input</a>).</li>
+<li>SRT through the relay (<code>10081</code>) is checked against the same keys at the relay, through
+Goryu&#39;s <code>publish_hook</code> (see <a href="#srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</a>).</li>
 <li><code>on_play</code> rejects any playback request not from loopback, so the public
 ports are ingest-only — nothing can pull a stream back out through SRS
 directly.</li>
@@ -208,12 +222,30 @@ but this app does not install fail2ban; see <a href="/projects/bunryu/docs/refer
 (&quot;Rejected publish attempts&quot;, kept for 5 minutes): one row per key, labelled by its first 4 hex characters (with its <code>back_</code> or <code>swch_</code> prefix),
 plus one aggregate &quot;Unrecognized&quot; row per protocol for empty or non-key
 stream names. The row shows how many distinct names it combines (counted by
-an in-memory hash, capped at 100); names are never shown or stored. An SRT encoder on a key that is no pipeline&#39;s
-still connects to the relay and can look healthy on its own side while SRS
-refuses the stream.
-Outside <code>on_play</code> rejections are listed too, marked &quot;Play request&quot;: an SRT
-stream id without <code>m=publish</code> is a play request to SRS, so an encoder with an
-incomplete id lands there rather than in <code>on_publish</code>.</li>
+an in-memory hash, capped at 100); names are never shown or stored.
+Outside <code>on_play</code> rejections are listed too, marked &quot;Play request&quot;: a <code>#!::</code>
+SRT stream id without <code>m=publish</code> is a play request to SRS, so an encoder
+sending one to port 10080 lands there rather than in <code>on_publish</code>.</li>
+</ul>
+<h3 id="srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</h3>
+<p>SRS sees every stream from Goryu only after the relay has accepted the encoder, and as
+coming from this host. So <code>goryu.json</code> sets <code>publish_hook</code>, and Goryu asks the app
+(<code>POST /api/goryu/on_publish</code>) with the encoder&#39;s stream id and address. The app takes the
+whole id as the stream name under <code>live</code>, applies the key rules of SRS&#39;s <code>on_publish</code> and
+also refuses an outside encoder on <code>swch_&lt;key&gt;</code>. A
+refused encoder is disconnected and listed under &quot;Rejected publish attempts&quot;.</p>
+<p>No Bunryu setting turns the check off, and a passphrase change or an update writes
+<code>publish_hook</code> back into <code>goryu.json</code>. Goryu reads that file itself, though: with the value
+emptied by hand, the check is off until one of those has restored it and Goryu has restarted.</p>
+<ul>
+<li>Goryu asks before it accepts an encoder, and again before it reconnects a stream to SRS.</li>
+<li>After a key is regenerated or a pipeline deleted, the app disconnects the stream from
+SRS; Goryu asks before reconnecting and disconnects the encoder.</li>
+<li>While the app is down, new SRT encoders are refused at the relay (SRS would refuse them
+too, as its own hook fails). Streams already live carry on as long as Goryu and SRS keep
+running; <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a> restarts them too.</li>
+<li>A Goryu without <code>publish_hook</code> support ignores the key with a warning at startup. Such an
+encoder then connects and can look healthy on its own side while SRS refuses the stream.</li>
 </ul>
 <p>Never expose <code>1985</code> (SRS HTTP API) or <code>8081</code> (relay status) — the app only
 talks to those over loopback.</p>

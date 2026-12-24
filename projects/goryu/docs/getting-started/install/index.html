@@ -145,12 +145,12 @@ stops cleanly on <code>docker stop</code>. It is linux/amd64 only, like the rele
 release publishes it as <code>nandisha0/goryu</code> on Docker Hub and <code>ghcr.io/live-miracles/goryu</code>,
 tagged <code>X.Y.Z</code>, <code>X.Y</code> and <code>latest</code>; pin an exact version for anything long-lived.</p>
 <pre><code class="language-bash">docker run -d --name goryu --network host --restart unless-stopped \
-  -v &quot;$PWD/goryu.json:/etc/goryu/goryu.json:ro&quot; nandisha0/goryu:3.7.0
+  -v &quot;$PWD/goryu.json:/etc/goryu/goryu.json:ro&quot; nandisha0/goryu:3.9.0
 curl http://127.0.0.1:8081/status
 </code></pre>
 <p>To build it yourself instead (the image installs a published release):</p>
 <pre><code class="language-bash">docker build --no-cache -t goryu docker                                  # newest release
-docker build --build-arg GORYU_VERSION=v3.7.0 -t goryu:v3.7.0 docker     # a pinned one
+docker build --build-arg GORYU_VERSION=v3.9.0 -t goryu:v3.9.0 docker     # a pinned one
 </code></pre>
 <p><code>--no-cache</code> matters for <code>latest</code>: Docker cannot see that the newest release changed, so
 a cached build keeps the release it first downloaded.</p>

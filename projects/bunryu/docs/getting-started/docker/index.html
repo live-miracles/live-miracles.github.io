@@ -159,7 +159,9 @@ set yourself is never logged. The container also generates a random SRT passphra
 <li><strong>Public host</strong>: set <strong>Settings → Public Host</strong> to the address encoders use,
 so the dashboard&#39;s publish URLs are correct.</li>
 <li><strong>Limitations</strong>: the dashboard&#39;s SRS/relay/app log viewers read journald, so
-they are empty in Docker; use <code>docker compose logs</code>. The version panel
+they are empty in Docker; use <code>docker compose logs</code>. A support bundle
+lacks those logs too, and the system parts whose command the image does not have; its
+manifest lists what is missing. The version panel
 shows the commit as <code>unknown</code>. The Goryu needs UDP port 10081
 published as above. The image can&#39;t raise the kernel&#39;s UDP buffer ceiling;
 see <a href="/projects/bunryu/docs/operations/configuration/#udp-buffer-ceiling">UDP buffer ceiling</a>.</li>

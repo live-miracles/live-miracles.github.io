@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-switcher-of-a-pipeline-with-backup-on">The Switcher of a pipeline with backup on</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watchdogs">Watchdogs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-status-reporting">Key Vault status reporting</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#host-resource-alerts">Host resource alerts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#support-bundle">Support bundle</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#falling-behind-realtime">Falling behind realtime</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-timestamp-fault-detection">Input timestamp fault detection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-frame-rate">Input frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-keyframe-interval">Input keyframe interval</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#interlaced-input">Interlaced input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#flapping-inputs">Flapping inputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#encoder-restarts-do-not-restart-outputs">Encoder restarts do not restart outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-switcher-of-a-pipeline-with-backup-on">The Switcher of a pipeline with backup on</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-input-output-stalls">SRT-input output stalls</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ffmpeg-memory-leaks-on-corrupt-input">FFmpeg memory leaks on corrupt input</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Bunryu is designed to keep running through long live events: failures are
 isolated to one output, recovered automatically where it is safe, and recorded
@@ -281,6 +281,12 @@ reads <code>bunryu.json</code>, <code>srs.conf</code> and <code>goryu.json</code
 JSON (<code>srs.conf</code> only needs to exist) makes it print which file and exit with status 78,
 so it is fixed or restored before the next start. Any other read error (an I/O error, say) is
 not treated that way: the process crashes and is restarted after 2 s like any crash.</p>
+<p><strong>SRT encoders while the app is down.</strong> Goryu asks the app before it accepts an encoder
+(<a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-relay">publish hook</a>), so new ones are refused
+until the app answers again. Streams already live carry on while the app is not answering, or
+when its process alone is restarted (the Docker image does that after a crash). Under systemd,
+<code>srs.service</code> and <code>goryu.service</code> have <code>Requires=bunryu.service</code>, so a restart of
+<code>bunryu.service</code> (by <code>systemctl</code> or after a crash) restarts them too and drops every stream.</p>
 <p><strong>FFmpeg build check.</strong> At startup the app runs the configured <code>ffmpeg</code> with
 <code>-protocols</code> and <code>-encoders</code>, and <code>ffprobe -version</code>, and checks for everything
 it uses: RTMP, RTMPS and SRT for both input and output, and the <code>aac</code> and
@@ -396,6 +402,29 @@ once when a memory or disk <strong>error</strong> opens (a warning is silent), n
 thresholds are not yet proven on production. The alerts are reporting only: nothing is
 stopped or restarted for them. Why these thresholds:
 <a href="/projects/bunryu/docs/reference/design-decisions/#host-resource-alerts-cpu-memory-and-disk">Host resource alerts</a>.</p>
+<h2 id="support-bundle">Support bundle</h2>
+<p>Preparing a <a href="/projects/bunryu/docs/reference/api/#support-bundle">support bundle</a> during a live event must not
+affect the streams, so its work is done by child processes at the lowest CPU priority, one
+bundle at a time. The journals go compressed to a private folder, <code>support-bundle/</code> beside the
+database, and <code>tar</code> archives that folder and the diagnostics files straight into the
+download: no log is held in the control plane&#39;s memory.</p>
+<ul>
+<li><strong>A part that fails</strong> or runs out of time (60 s for a journal, 10 s for any other command) is
+listed in the manifest with its reason, and the rest goes on. The parts are collected side by
+side, so the wait stays under the 100 s after which a Cloudflare Tunnel gives up on an answer.
+A journal is read newest line first, so one that runs out of time lacks its oldest lines.</li>
+<li><strong>It ends early</strong> when the browser disconnects, when the download passes on no data for 60 s
+(enough for a short network drop, without holding the only slot for long),
+or when the server shuts down (after the outputs were stopped, so it delays none of them). An
+archiving failure breaks the connection, so a truncated archive never looks complete. A
+diagnostics file that grows, or that retention deletes meanwhile, is not a failure.</li>
+<li><strong>However it ends,</strong> the child processes are killed and the folder is deleted. A folder left
+by a crash is deleted at the next start.</li>
+<li><strong>Diagnostics events:</strong> <code>support-bundle-started</code>, then <code>support-bundle-completed</code> (size),
+<code>support-bundle-failed</code> (the error) or <code>support-bundle-cancelled</code> (<code>reason</code>: <code>disconnected</code>,
+<code>stalled</code> or <code>shutdown</code>), each with the duration and the failed parts with their reasons, and
+<code>support-bundle-cleanup-failed</code> if the folder could not be deleted.</li>
+</ul>
 <h2 id="falling-behind-realtime">Falling behind realtime</h2>
 <p>An output that processes media slower than realtime falls further behind live every
 second: a slow encode or destination, or an input delivering slowly. The output
@@ -460,14 +489,19 @@ running, and a restart by the user restarts the readers on purpose (below).</li>
 <li><strong>While the input is down</strong> the encode and its outputs are left running, as for
 direct outputs, and their watchdogs do not act: an output&#39;s watchdog also pauses
 while its shared encode is not ready, because a missing feed is then not that
-output&#39;s fault. One consequence: SRS closes a publisher that sends nothing for 5 s
+output&#39;s fault. An <strong>SRT input</strong> differs: SRS 7.0 ends an SRT pull 10 to 15 s after the publisher
+has gone (6.0 kept it open and resumed it), so an encode or a direct output reading such
+an input exits during a longer outage, records it as a failure, and waits for the input
+on the normal retry path (measured: an SRT copy output ran again within 5 s of the
+encoder&#39;s return after a 30 s outage). One consequence: SRS closes an RTMP publisher that sends
+nothing for 5 s
 (<code>rtmp: publish timeout 5000ms</code>), so an input outage longer than that makes SRS
 drop the shared encode&#39;s internal publish. The FFmpeg process stays up and fails
 with <code>Broken pipe</code> when data returns, which restarts it and its outputs (the
 &quot;exits on its own&quot; case above, so each output records &quot;Shared encode … failed: …
 Broken pipe&quot;). Measured with an RTMP input stopped for 40 s: nothing restarted
 during the outage, and the outputs were reading again 4 s after the input came back.
-Direct outputs are not affected, since they only read.</li>
+Direct outputs on an RTMP input are not affected, since they only read.</li>
 <li><strong>Idle stop with a 15 s grace.</strong> The encode runs while at least one output that
 uses it is desired running and stops 15 s after the last one stops. The timer is
 in memory: after an app restart an encode with no running output stops 15 s later.</li>
@@ -569,20 +603,24 @@ above gives <code>input-high-framerate</code> (bursts after a stall, or an encod
 more frames than it declares). It is reporting only, like the other alerts: it shows
 in the dashboard and as <code>pipeline-alert-started</code> / <code>pipeline-alert-ended</code>
 diagnostics events, and nothing is restarted.</p>
-<p>Limits: SRS 6.0 adds frames to the counter in batches of about 5 s and starts
-counting roughly 20 s after the publish begins. A window is therefore off by up to
-5 s of frames at each end (about ±4 % over 2 minutes), which is why the window is
-long and the band is ±10 %; a shorter window or a tighter band would raise false
-alarms on a steady encoder. The first alert can come about 2 minutes after the
-publish, and a new publisher restarts the measurement. SRT inputs are not checked:
-with <code>srt_to_rtmp off</code> SRS does not count their frames (<code>frames</code> stays 0). An SRT
-input through Goryu has loss, drop and retransmission alerts from the relay; one
-sent straight to SRS port 10080 has no link-quality alerts today.</p>
+<p>Limits: SRS adds video frames to the counter (<code>video_frames</code> in its API) in batches of
+about 5 s and starts counting roughly 20 s after the publish begins (measured on SRS
+6.0). A window is therefore off by up to 5 s of frames at each end (about ±4 % over 2
+minutes), which is why the window is long and the band is ±10 %; a shorter window or a
+tighter band would raise false alarms on a steady encoder. The first alert can come
+about 2 minutes after the publish, and a new publisher restarts the measurement. SRT
+inputs are not checked: SRS counts their frames in larger batches, which this window has
+not been measured against. An SRT input through Goryu has loss, drop and retransmission
+alerts from the relay; one sent straight to SRS port 10080 has no link-quality alerts
+today.</p>
 <h2 id="streams-srs-receives-but-does-not-serve">Streams SRS receives but does not serve</h2>
-<p>SRS 6.0 can list a stream as publishing at its normal rate while sending nothing to
+<p>SRS can list a stream as publishing at its normal rate while sending nothing to
 anything that plays it (a <a href="/projects/bunryu/docs/operations/known-issues/#a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">known issue</a>
 with a race in SRS as its cause). A new publisher session cures it, and readers already
-waiting on the stream are then served without a restart.</p>
+waiting on the stream are then served without a restart. The pinned SRS has fixed the race
+<a href="/projects/bunryu/docs/reference/design-decisions/#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">except for SRT under a slow publish hook</a>.
+This check is also a safety net: it detects the symptom, so it covers any other cause that
+leaves a publisher and its players apart.</p>
 <p>The health poll checks every live input, every Switcher stream and every running shared encode&#39;s
 internal stream against SRS&#39;s clients list, which it already reads. It counts the <strong>readers</strong> that
 joined during the current publisher session and are at least 10 s old: outputs, the input
@@ -710,7 +748,9 @@ client id, IP, stream and <code>tcUrl</code>, but no port and no reason.</li>
 <li><strong>A killed or crashed encoder looks like a network loss.</strong> For SRT the server sees
 about 5 s of silence followed by <code>6002 SrtTimeout</code> in both cases. (Over RTMP a
 killed process still closes its TCP connection, so it looks like a clean stop, while
-a network loss is only detected after about 18 s.)</li>
+a network loss is only detected after about 18 s.) By its source, SRS 7.0 waits 10 s
+for a silent SRT publisher instead of 5 s; this and the other SRT times here were not
+measured again.</li>
 <li><strong>Behind Goryu SRS sees nothing useful.</strong> The relay always closes its
 downstream side gracefully, so SRS logs the same <code>6001 SrtIo</code> for every end of a
 bonded stream. Only the relay&#39;s own data differs.</li>

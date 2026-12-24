@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#downstream-retry">Downstream retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#duplicate-publishers">Duplicate publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#silent-publishers">Silent publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#clock-steps">Clock steps</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-volume">Log volume</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#refused-srt-options">Refused SRT options</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#status-endpoint">Status endpoint</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#rejected-handshakes">Rejected handshakes</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#downstream-retry">Downstream retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#duplicate-publishers">Duplicate publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-hook">Publish hook</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#before-a-reconnect">Before a reconnect</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#readers">Readers</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#how-many-readers">How many readers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#silent-publishers">Silent publishers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#clock-steps">Clock steps</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-volume">Log volume</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#refused-srt-options">Refused SRT options</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#status-endpoint">Status endpoint</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#rejected-handshakes">Rejected handshakes</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Goryu sits in front of a live ingest path, so it is built to keep running
 through bad networks, a downstream that is down, and misbehaving encoders. Every
@@ -92,11 +92,12 @@ mechanism below is bounded.</p>
 <h2 id="downstream-retry">Downstream retry</h2>
 <p>If the downstream SRT server is unreachable, or rejects the publish, the session
 retries in the background with backoff: 1, 2, 4, 8, then 16 seconds, staying at
-16 s thereafter. The encoder&#39;s input connection is kept open while it retries.
+16 s thereafter. The encoder&#39;s input connection is kept open while it retries, unless the
+<a href="#before-a-reconnect">publish hook</a> answers <code>403</code> when Goryu asks again before a reconnect.
 The connect attempt itself times out after 3 s.</p>
 <p>The same backoff applies when the connection succeeds but the first send fails.
 That is what a downstream looks like when it accepts the SRT handshake and then
-rejects the stream afterwards, for example a publish hook refusing an
+rejects the stream afterwards, for example the downstream&#39;s publish hook refusing an
 unauthorized stream key. Without backoff that case reconnected every 10 to 40 ms
 indefinitely in production.</p>
 <p>The retry count is cleared only after the downstream connection has stayed up for
@@ -119,6 +120,146 @@ stale, force-closed (only that session), and the new publisher takes over
 </ul>
 <p>This lets an encoder that crashed and reconnected recover quickly, without
 letting a second encoder hijack a stream that is still flowing.</p>
+<h2 id="publish-hook">Publish hook</h2>
+<p>With <a href="/projects/goryu/docs/usage/configuration/#publish-hook"><code>publish_hook</code></a> set, every new publisher
+waits for the hook&#39;s answer before it claims its streamid, so a refused one never waits as
+a duplicate and never takes over a stale stream.</p>
+<p>The question has 2 s in total for the connection, the request and the reply, and is asked
+once. The session holds one of the 256 table entries while it waits, and shutdown waits
+for the session, so the limit is short; an encoder reconnects by itself anyway. Each
+session asks from its own thread, so a slow hook delays no other stream.</p>
+<p>A publisher that was allowed but disconnected while the question was pending ends there,
+without claiming the stream or connecting downstream, and so does one whose answer comes
+after shutdown began:</p>
+<pre><code>Publisher dropped after the publish hook answered peer=10.0.1.20:51234 reason=input_disconnected streamid=camera1/main
+</code></pre>
+<p><code>reason</code> is <code>input_disconnected</code> or <code>shutdown</code>. Only a disconnect the relay has noticed
+counts: a link that just went dead is noticed after SRT&#39;s idle timeout of 5 s.</p>
+<p><strong>When the hook is down or does not answer, new publishers are refused</strong> and running
+streams go on, also through a <a href="#before-a-reconnect">downstream reconnect</a>. An encoder that drops while the hook is down cannot come back
+until the hook does, so run it as carefully as Goryu itself.</p>
+<p>At startup the log says <code>Publish hook on: asking &lt;host&gt;:&lt;port&gt; about each new publisher</code>,
+or <code>Publish hook off</code>. A refusal is one line:</p>
+<pre><code>Publisher refused peer=10.0.1.20:51234 reason=hook_refused status=403 streamid=camera1/main
+Publisher refused peer=10.0.1.20:51234 reason=hook_failed error=&quot;connect: Connection refused&quot; streamid=camera1/main
+</code></pre>
+<ul>
+<li><code>reason=hook_refused</code>: the hook answered, with <code>status</code>.</li>
+<li><code>reason=hook_failed</code>: there was no answer to go by, and <code>error</code> says why
+(<code>timed out waiting for the reply</code>, <code>the reply is not HTTP/1.x</code>, ...).</li>
+<li>At most 12 such lines per 30 s for the whole process, since a refused encoder may
+reconnect in a loop, then <code>Publisher refused: N more suppressed in the last 30 s (rate limit)</code> when the window ends.</li>
+</ul>
+<p>A refused publisher does not appear in the status API: it never had a stream. The hook&#39;s
+path and query are never logged.</p>
+<h3 id="before-a-reconnect">Before a reconnect</h3>
+<p>A running session asks the hook again before each attempt to reconnect its downstream (not
+before its first connect, which the check above covers). Without this, a key revoked while
+its stream was up left the encoder looking healthy, while Goryu retried a downstream that
+refused it every 16 s for as long as the encoder sent.</p>
+<ul>
+<li><code>403</code> ends the session and disconnects the publisher:
+<code>Connection closed ... reason=hook_refused</code>.</li>
+<li>Anything else reconnects as usual. A broken or restarting hook must not end a live
+stream, so here the rule is the opposite of the one for a new publisher. Unless the answer
+was <code>200</code> it is logged:</li>
+</ul>
+<pre><code>Publish hook failed, reconnecting anyway peer=10.0.1.20:51234 error=&quot;connect: Connection refused&quot; streamid=camera1/main
+Publish hook failed, reconnecting anyway peer=10.0.1.20:51234 status=500 streamid=camera1/main
+</code></pre>
+<p>At most 12 such lines per 30 s for the whole process, then <code>Publish hook failed: N more suppressed in the last 30 s (rate limit)</code>.</p>
+<p>The <a href="#downstream-retry">retry backoff</a> paces the questions, one per attempt, and nothing is
+asked while the downstream is connected. <strong>Revoking a key therefore does not end a healthy
+stream</strong>: the downstream has to drop it first.</p>
+<p>This question has 1 s, not 2 s. The session does not read its input while it asks, nor while
+it connects (up to 3 s), and a <a href="#duplicate-publishers">duplicate publisher</a> may take over a
+stream whose input has been silent for 5 s. With 2 s the two add up to that limit; with a
+2.5 s question directly followed by the connect, a test duplicate did take over a flowing
+stream. The session also reads its input between the question and the connect, which starts
+the 5 s again and lets a session that was closed meanwhile end without connecting.</p>
+<h2 id="readers">Readers</h2>
+<p>With a <a href="/projects/goryu/docs/usage/configuration/#serving-readers"><code>reader_port</code></a> the publisher&#39;s session
+sends each packet to all readers of its stream, without waiting for any of them. Each reader has
+libsrt&#39;s send buffer as its queue, so a slow one loses its own packets and nobody else&#39;s.</p>
+<ul>
+<li><strong>Waiting.</strong> A reader stays up to 10 s without a publisher, both when it connects first and
+when its publisher goes away. The next publisher of the stream, whether it reconnected or
+<a href="#duplicate-publishers">took over</a> a stale one, is served to the readers already there. The
+10 s start when the publisher&#39;s session ends, not when it falls <a href="#silent-publishers">silent</a>.</li>
+<li><strong>Too slow.</strong> libsrt drops what has waited in a reader&#39;s send buffer for over a second (or
+the reader&#39;s latency, if longer). A reader that loses packets that way without a pause for
+10 s is closed. The buffer holds 8192 packets, more than a second of anything up to about
+80 Mbit/s, so it runs out of room only for a reader that turned the dropping off
+(<code>tlpktdrop=0</code>); that counts as losing packets too.</li>
+<li><strong>Frozen.</strong> A reader process that is stopped answers nothing, and libsrt drops the connection
+after 5 s (<code>reason=disconnected</code>). One that runs but no longer reads first fills its own
+receive buffer (8192 packets by default, about 9 s at 10 Mbit/s) and only then becomes too slow,
+so at that rate it is closed after about 20 s.</li>
+<li><strong>Limit.</strong> 512 readers in total, in a table of their own, so they never take a publisher&#39;s
+place. One more is accepted and closed at once.</li>
+</ul>
+<pre><code>Reader joined peer=127.0.0.1:40112 publisher=yes streamid=camera1/main
+Reader closed peer=127.0.0.1:40112 reason=too_slow duration_ms=13040 packets_queued=7805 packets_dropped=7060 streamid=camera1/main
+Reader refused peer=127.0.0.1:40113 reason=limit streamid=camera1/main
+</code></pre>
+<ul>
+<li><code>publisher=no</code>: the reader is waiting.</li>
+<li><code>reason</code> of a closed reader: <code>disconnected</code> (it left, or was not heard from for 5 s),
+<code>no_publisher</code> (the 10 s are over), <code>too_slow</code>, <code>send_failed</code> (with libsrt&#39;s <code>error</code>) or
+<code>shutdown</code>. <code>packets_queued</code> were handed to libsrt; <code>packets_dropped</code> were lost to this reader,
+read once a second, so the last second may be missing.</li>
+<li><code>reason</code> of a refused one: <code>limit</code> or <code>no_streamid</code>. A caller turned away in the handshake,
+such as one that connects as a socket group, is logged as a
+<a href="#rejected-handshakes">rejected handshake</a> instead.</li>
+<li>At most 100 lines of each of the three kinds per 10 s, then
+<code>Reader closed: N more suppressed in the last 10 s (rate limit)</code>: enough for the 100 readers
+of one stream to be named when they lose it together.</li>
+</ul>
+<p>The limits are checked twice a second, so a reader is closed up to a second or two after them.
+While a reader is attached, the <a href="/projects/goryu/docs/reference/status-api/#serve-mode">status API</a> shows
+what it was sent and what it lost.</p>
+<h3 id="how-many-readers">How many readers</h3>
+<p><strong>100 readers on one stream is what is tested.</strong> The
+<a href="/projects/goryu/docs/reference/development/#tests">load test</a> serves a 10 Mbit/s stream to 99 healthy
+readers and a frozen one, while 2000 more come and go and the publisher
+reconnects or is taken over nine times. On a laptop (Intel i5-10210U, 8 threads), with bonded and
+with plain input:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lost by the healthy readers</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>CPU of Goryu</td>
+<td>1.4 cores on average, 1.55 in the busiest second</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>about 100 MB, and 220 MB at most after a takeover</td>
+</tr>
+<tr>
+<td>Threads</td>
+<td>10 to 14, whatever the number of readers</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>The limit is the total rate, not the 512 places.</strong> libsrt sends to all readers, of all
+streams, from one thread. On that laptop it was busy at about 1.2 Gbit/s in total (120 readers
+at 10 Mbit/s); at 1.6 Gbit/s every reader of every stream lost packets. Smaller packets
+than the usual 1316 bytes lower the limit, since the cost is per packet. Watch that thread
+(<code>SRT:SndQ</code> in <code>top -H</code>) before you go beyond what is tested.</li>
+<li><strong>A takeover comes as a burst.</strong> What the new publisher sent while it waited for the
+stream, up to 5 s, goes to the readers all at once. With about 100 readers at 10 Mbit/s,
+a burst of up to 2 s arrived whole or nearly so (at most 126 packets missing); of 4.5 s about 2 s was
+lost. The readers of another stream lost nothing. The burst also sets the memory: a
+reader&#39;s buffer keeps the size it reached, up to about 6 MB each in that case.</li>
+</ul>
 <h2 id="silent-publishers">Silent publishers</h2>
 <p>A publisher whose connection stays up but sends no packet for 10 s is closed
 (<code>Connection closed ... reason=input_silent</code>), which frees its session and its
@@ -136,12 +277,12 @@ before. The count starts at the session&#39;s first receive, so the wait to clai
 streamid is not counted.</p>
 <h2 id="clock-steps">Clock steps</h2>
 <p>The waits and timers above (the retry backoff, the 10 s healthy period, the 5 s stale
-test, the 10 s silence limit, the once-a-second sampling and the log windows) run on the monotonic clock, so
+test, the 10 s silence limit, the once-a-second sampling, the publish hook&#39;s 2 s and 1 s and the log windows) run on the monotonic clock, so
 setting the system clock (an NTP step at boot, a VM resuming) does not delay a retry
 by the length of the step or make a flowing stream look stale. The timestamps in the
 <a href="/projects/goryu/docs/reference/status-api/">status API</a> (<code>startedAtMs</code>, <code>updatedAtMs</code>,
 <code>lastPacketAt</code> and the like) are wall clock, so they do step with it.</p>
-<p>Each session wakes from its receive once a second (<code>SRTO_RCVTIMEO</code>, 1000 ms) even
+<p>Each session wakes from its receive every 100 ms (<code>SRTO_RCVTIMEO</code>) even
 when the encoder sends nothing, then re-checks whether it was closed. Up to v3.2.1
 it blocked until data arrived, and that made takeover impossible for a <strong>bonded</strong>
 encoder: libsrt defers <code>srt_close()</code> on a group while another thread is receiving
@@ -151,12 +292,18 @@ legs stayed connected (reproduced on v3.2.1 with a bonded caller that stays
 connected and sends nothing). A plain socket was not affected. The wake-up also
 refreshes the stream&#39;s counters, so a silent stream still shows legs joining and
 leaving in the status API.</p>
+<p>The timeout also bounds a stall on a <strong>bonded</strong> input. libsrt 1.5.6 can miss that a
+group&#39;s next packet is due, and then looks again only when another packet arrives or
+the receive is called again. While an encoder sends, that takes milliseconds. When it
+pauses or stops, up to its latency&#39;s worth of packets can wait for the timeout, about
+100 ms. With the 1000 ms of v3.8.0 and earlier they came a second late, or were lost if
+the encoder disconnected first. A plain input is not affected.</p>
 <h2 id="log-volume">Log volume</h2>
 <p>libsrt&#39;s own log level is set to errors only at startup, so its per-packet
 diagnostics (for example receive-queue pressure warnings under sustained loss)
 are never formatted. As a backstop, a custom handler caps libsrt&#39;s log output
 at 20 lines per second for the whole process, regardless of level, and prints
-one <code>N more log line(s) suppressed</code> summary when it trims. The one exception is
+one <code>srt: N more suppressed in the last 1 s (rate limit)</code> summary when it trims. The one exception is
 the error that says libsrt rejected a handshake: the handler turns it into a
 <a href="#rejected-handshakes">rejected handshake</a> line before the cap, with its own limit.</p>
 <p>This exists because a receive-queue backlog once produced about 35 log lines
@@ -164,13 +311,19 @@ per second for 16 minutes, which loaded a small host enough to starve
 <code>systemd-journald</code> and take down its SSH and networking. The cap makes that
 failure impossible for libsrt&#39;s lines, whatever triggers the next burst. Goryu&#39;s
 own lines are not capped: they come once per connection or per downstream retry.
-Callers that fail the handshake are the exception, and have their own limit
-(see below).</p>
+Callers that fail the handshake (<a href="#rejected-handshakes">below</a>), publishers refused by
+the <a href="#publish-hook">publish hook</a>, a hook that fails before a reconnect, errors on the publisher,
+reader and status ports (3 lines a minute each) and <a href="#readers">readers</a> are the exceptions,
+and have their own limits. Every limit counts what it left out in a line of that form, within
+about a second of the window&#39;s end, and at shutdown.</p>
 <h2 id="refused-srt-options">Refused SRT options</h2>
 <p>Every SRT option Goryu applies is checked, and a refusal stops the relay at
 startup. An earlier version ignored libsrt&#39;s refusal of a too-short passphrase, so
 a configured but invalid passphrase left the whole relay, input and output,
-running without encryption and accepting callers that sent none.</p>
+running without encryption and accepting callers that sent none. The options of the
+<a href="/projects/goryu/docs/usage/configuration/#command-line">two-URI command line</a> are checked before
+libsrt sees them, for both URIs: a latency of <code>abc</code> used to be read as 0, which libsrt
+accepts.</p>
 <p>The downstream connection&#39;s options are applied again on every connect, so a refusal
 there cannot stop the relay: that connect fails with <code>output socket: libsrt rejected option &lt;name&gt;</code> (the name, never the value), the stream&#39;s <code>lastError</code> says the same,
 and the connect is retried with the usual <a href="#downstream-retry">backoff</a>. This includes
@@ -192,6 +345,9 @@ with <code>Status client sent no request within 2 s, dropped</code> (at most 3 s
 minute, then a count). Before that limit a single idle local connection stopped the
 endpoint, and <code>SIGTERM</code> did not stop the relay within 13 s, because shutdown joins
 the status thread.</p>
+<p>When the host leaves the relay no file descriptor for a client, the log and <code>lastError</code>
+say <code>status accept(): Too many open files</code>. The endpoint tries again every 100 ms and
+answers once one is free.</p>
 <h2 id="rejected-handshakes">Rejected handshakes</h2>
 <p>A caller with a wrong or missing passphrase is turned away inside libsrt&#39;s
 handshake, before Goryu is handed a connection. Goryu still writes one line for it,
@@ -204,6 +360,7 @@ none, and cleaned of control characters like every log line).</li>
 <li><code>reason=passphrase</code>: the key exchange failed (a wrong passphrase).
 <code>reason=encryption</code>: one side encrypts and the other does not (a caller with no
 passphrase; also a caller that sends one to a Goryu whose <code>passphrase</code> is empty).
+<code>reason=group</code>: a caller connected to the <a href="#readers">reader port</a> as a socket group.
 <code>reason=other</code>: libsrt rejected it for another reason, best effort: only
 rejections whose libsrt message says &quot;rejecting&quot; are logged, so some (for example
 an oversized streamid) leave only libsrt&#39;s own <code>srt[...]</code> error line. libsrt reports a wrong
@@ -211,7 +368,7 @@ and an unexpected-missing key the same way, so they cannot be told apart.</li>
 <li>One connection attempt can log more than one line: libsrt handles each repeated
 handshake packet that arrives before the caller sees the rejection, so set
 fail2ban&#39;s <code>maxretry</code> with that in mind.</li>
-<li>Ban on <code>reason=passphrase</code> and <code>reason=encryption</code>, not <code>other</code>. The format is
+<li>Ban on <code>reason=passphrase</code> and <code>reason=encryption</code>, not <code>group</code> or <code>other</code>. The format is
 the interface; it will not change without a release note.</li>
 <li>At most 10 such lines per second for the whole process, then
 <code>Rejected handshake: N more suppressed in the last 1 s (rate limit)</code> when the
@@ -219,7 +376,7 @@ window ends. A flood from many addresses can therefore leave some addresses
 unlogged; the lines that are written still name distinct callers one at a time,
 and a rule that bans on the first line is not affected. Restrict who can reach
 the UDP port at the edge when guessing is a real concern.</li>
-<li>If libsrt cannot install the hook at startup, Goryu logs
+<li>If libsrt cannot install the listen callback at startup, Goryu logs
 <code>srt_listen_callback: ...</code> and runs without these lines.</li>
 </ul>
 <p>A fail2ban filter for a systemd journal (<code>/etc/fail2ban/filter.d/goryu.conf</code>):</p>

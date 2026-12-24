@@ -127,8 +127,8 @@ same as RTMP. At 8 Mbps that is 3.2 vCPU per 100 outputs.</p>
 0.004 vCPU each for reading it. Count the audio re-encode per output only for outputs
 with their own recipe; production did not have shared encodes yet.</p>
 <h3 id="video-encodes">Video encodes</h3>
-<p><code>720p</code> down-converts a 1080p input, <code>1080p</code> a 4K input, and <code>vertical_rotate</code> is applied
-to a 1080p input. Both production feeds are 50 fps.</p>
+<p><code>720p</code> down-converts a 1080p input, <code>1080p</code> a 4K input, and <code>vertical_rotate</code> and
+<code>vertical_blur</code> are applied to a 1080p input. Both production feeds are 50 fps.</p>
 <table>
 <thead>
 <tr>
@@ -144,8 +144,13 @@ to a 1080p input. Both production feeds are 50 fps.</p>
 </tr>
 <tr>
 <td><code>vertical_rotate</code> from 1080p50</td>
-<td align="right">1.19</td>
-<td align="right">175 MB</td>
+<td align="right">about 1.5 (*)</td>
+<td align="right">340 MB</td>
+</tr>
+<tr>
+<td><code>vertical_blur</code> from 1080p50</td>
+<td align="right">about 1.5 (*)</td>
+<td align="right">350 MB</td>
 </tr>
 <tr>
 <td><code>1080p</code> from 4K50</td>
@@ -154,9 +159,10 @@ to a 1080p input. Both production feeds are 50 fps.</p>
 </tr>
 </tbody></table>
 <ul>
-<li>The first two are one encode of the live feed, sent to YouTube for 60–90 s at 1.0x
-speed. At 30 fps the benchmark gave 1.1–1.7 and 0.6–0.8, so the cost grows with the
-frame rate.</li>
+<li><code>720p</code> is one encode of the live feed, sent to YouTube for 60 s at 1.0x speed. At 30
+fps the benchmark gave 1.1–1.7, so the cost grows with the frame rate.</li>
+<li>(*) The vertical encodes were measured only on a development machine (1.45 vCPU from
+a generated 1080p50 file, 2.15 from 4K50), not on the <code>n2</code>. They halve 50 fps to 25.</li>
 <li><code>1080p</code> from the 24 Mbps 4K50 feed ran at 1.0x on an 8-vCPU <code>n2</code>, which leaves that
 host about 90% busy, so plan on 10 or more vCPUs. On 4 vCPUs it ran at 0.53–0.58x and
 after about 20 s the SRT pull broke (<code>Packet corrupt</code>, <code>Input/output error</code>) because
@@ -165,7 +171,8 @@ FFmpeg read too slowly. Decoding the 4K50 feed alone takes 1.83 vCPU.</li>
 <h3 id="fixed-and-ingest">Fixed and ingest</h3>
 <ul>
 <li>The Node process uses about 1% of a vCPU and 140–220 MB, SRS 44–85 MB and the relay
-12–25 MB.</li>
+12–25 MB. The 24 hours of SRT charts add about 1.3 MB to Node for each SRT link (a bonded
+input has one per leg).</li>
 <li>Ingest costs about <strong>0.01 vCPU per Mbps</strong>: a 4K (19.9 Mbps) and a 1080p (9.1 Mbps)
 SRT feed cost SRS 0.10 and the relay 0.20.</li>
 <li>A pipeline with <a href="/projects/bunryu/docs/usage/publishing/#backup-input">backup on</a> adds one copy FFmpeg, the

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Alternatives — Goryu</title>
-    <meta name="description" content="Goryu does one thing: terminate an SRT bonding group (libsrt socket groups) and forward ordinary SRT. Whether it is the right tool depends on what your encoder sends and what your server accepts." />
+    <meta name="description" content="Goryu does one thing: terminate an SRT bonding group (libsrt socket groups) and pass it on as ordinary SRT, to a server or to readers on its own host. Whether it is the right tool depends on what your" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/getting-started/alternatives/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Alternatives — Goryu" />
-    <meta property="og:description" content="Goryu does one thing: terminate an SRT bonding group (libsrt socket groups) and forward ordinary SRT. Whether it is the right tool depends on what your encoder sends and what your server accepts." />
+    <meta property="og:description" content="Goryu does one thing: terminate an SRT bonding group (libsrt socket groups) and pass it on as ordinary SRT, to a server or to readers on its own host. Whether it is the right tool depends on what your" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/getting-started/alternatives/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -87,7 +87,7 @@
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#if-your-server-can-accept-bonded-srt-itself">If your server can accept bonded SRT itself</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-live-transmit">srt-live-transmit</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srtla">SRTLA</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#vendor-bonding">Vendor bonding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#build-your-own">Build your own</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Goryu does one thing: terminate an SRT bonding group (libsrt socket groups) and
-forward ordinary SRT. Whether it is the right tool depends on what your encoder
+pass it on as ordinary SRT, to a server or to readers on its own host. Whether it is the right tool depends on what your encoder
 sends and what your server accepts.</p>
 <table>
 <thead>
@@ -106,6 +106,11 @@ sends and what your server accepts.</p>
 <td>A libsrt socket group</td>
 <td>SRS, MediaMTX, datarhei Core or any plain SRT server</td>
 <td>Goryu</td>
+</tr>
+<tr>
+<td>A libsrt socket group</td>
+<td>None: programs on one host read the stream</td>
+<td>Goryu in <a href="/projects/goryu/docs/usage/configuration/#serving-readers">serve mode</a></td>
 </tr>
 <tr>
 <td>SRTLA</td>
@@ -190,14 +195,15 @@ any encoder on Windows; its page does not say how, so it has not been tried with
 Goryu.</p>
 <h2 id="build-your-own">Build your own</h2>
 <ul>
-<li><strong>A libsrt program.</strong> Goryu is about 2,800 lines of C; if you need other
+<li><strong>A libsrt program.</strong> Goryu is a small C program; if you need other
 behaviour, the <a href="/projects/goryu/docs/reference/architecture/">architecture</a> is short enough
 to fork.</li>
 <li><strong>A Go library.</strong> <a href="https://pkg.go.dev/github.com/zsiec/srtgo">zsiec/srtgo</a> is a
 pure-Go SRT implementation with bonding modes and a listener option for groups. It
 is a library, not a relay, and it has not been tried with Goryu.</li>
 <li><strong>Plain SRT relays</strong> such as <a href="https://github.com/voc/srtrelay">voc/srtrelay</a>
-fan one SRT stream out to many viewers; its README does not mention bonding.</li>
+fan one SRT stream out to many viewers; its README does not mention bonding. Goryu&#39;s
+serve mode does the fan-out too, but only to readers on the same host.</li>
 <li><strong><code>srt-test-live</code></strong> is libsrt&#39;s bonding test application. As a sender in our test
 it failed to create a group (see <a href="/projects/goryu/docs/usage/sending-bonded-srt/">Sending bonded SRT</a>).</li>
 </ul>

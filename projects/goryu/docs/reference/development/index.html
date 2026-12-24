@@ -96,9 +96,12 @@
 <pre><code class="language-bash">bash scripts/run.sh          # runs ./objs/goryu with ./goryu.json
 bash scripts/format.sh       # format src/ and tests/ (clang-format 21)
 bash scripts/format.sh check # check only, as CI does
+bash scripts/check-secrets.sh # no passphrase in goryu.json, only placeholder addresses
+bash scripts/check-calls.sh  # no atoi, perror or direct stderr in src/
 bash scripts/test-unit.sh    # unit tests (gcc with sanitizers; no Docker)
 bash scripts/smoke-test.sh   # build, start with goryu.json, check /status
 bash scripts/test-e2e.sh     # end-to-end scenarios against ./objs/goryu
+bash scripts/test-load.sh    # 100 readers in serve mode; long, not in CI
 bash scripts/test-docker.sh  # the image and compose file in docker/ (DEMO=1 adds a bonded stream)
 </code></pre>
 <p><code>run.sh</code> honours <code>GORYU_PATH</code>, <code>GORYU_LIB_DIR</code> and <code>GORYU_CONFIG_PATH</code>. The smoke
@@ -107,28 +110,30 @@ the process starts from <code>goryu.json</code>, and that the status endpoint an
 a <code>streamStates</code> field and the pid of the process it started.</p>
 <h3 id="tests">Tests</h3>
 <ul>
-<li><strong>Unit tests</strong> (<code>tests/unit/</code>) cover the code that needs no libsrt: config and
-URI parsing, the passphrase rules and redaction, the retry backoff, the JSON
-writers, the deadline-bound send (over a socketpair), the telemetry rules (a libsrt
-reading is a struct), the status JSON with every null rule, the stream state
-table (its log and clocks stubbed), the two clocks (monotonic and wall), a session&#39;s place in the relay (the tracker: the
-duplicate wait, takeover and release against a fake clock and a recorded <code>srt_close</code>,
-built with a stand-in <code>srt/srt.h</code> from <code>tests/unit/fake/</code>), a session&#39;s connection to
-its publisher (the input: the streamid and its fallback, how a receive failure is
-told and when a silent publisher is closed) and to the downstream (the output: connect, the whole retry schedule and the healthy period
-over a scripted transport and the same fake clock), the command line (every
-way it is refused), and the log line (control characters replaced, a long line cut). Each test is built with the release&#39;s <code>gcc -Wall -Wextra</code> plus <code>-Werror</code>,
-under AddressSanitizer and UndefinedBehaviorSanitizer. A new check
-goes in the matching <code>tests/unit/test_*.c</code>.</li>
+<li><strong>Unit tests</strong> (<code>tests/unit/</code>) cover the code that needs no libsrt; the comment at the top of
+each says what it covers. A module that only needs libsrt&#39;s types is built with the stand-in
+<code>srt/srt.h</code> in <code>tests/unit/fake/</code>, and time and connections are scripted, so a retry schedule
+or a takeover runs without waiting. Each test is built with the release&#39;s <code>gcc -Wall -Wextra</code>
+plus <code>-Werror</code>, under AddressSanitizer and UndefinedBehaviorSanitizer. The tests that start
+threads run again under ThreadSanitizer. The fakes that several tests share (the clock, the log
+and <code>srt_close</code>) are the <code>fake_*.h</code> headers there. <code>test_tracker_threads</code> and <code>test_readers_threads</code> exist
+for that run: the scripted threads of the other tests never contend for a lock. A new check goes
+in the matching <code>tests/unit/test_*.c</code>, and a new file in the list in <code>scripts/test-unit.sh</code>.</li>
 <li><strong>End-to-end tests</strong> (<code>scripts/test-e2e.sh</code>) start the relay, a downstream and
 ffmpeg publishers on spare ports (<code>E2E_BASE_PORT</code>, default 24000) and a private
 work dir, so a running relay is not touched. They need <code>ffmpeg</code> with SRT, <code>curl</code>,
-<code>jq</code> and <code>ss</code> (plus Docker for the bonded caller and the closing sink), and take about three minutes.
+<code>jq</code> and <code>ss</code> (plus Docker to build the programs in <code>tests/e2e/</code>, all of them on the first run of any
+scenario), and take about seven minutes one at a
+time, or two with <code>E2E_JOBS=4</code>, which runs four scenarios at once (each has its own ports).
 A scenario with a failed check prints the relay&#39;s last 40 log lines, the tails of the
 publisher, downstream sink and bonded caller logs, and the status
-API response, because the work dir is gone once CI ends. The status response is also
+API response, because the work dir is gone when the script ends. <code>E2E_KEEP=&lt;dir&gt;</code> keeps every scenario&#39;s
+full logs and configs in <code>&lt;dir&gt;/&lt;scenario&gt;/</code>; CI uploads them as the <code>e2e-logs</code> artifact when a run fails.
+<code>BONDED_CALLER_PATH</code> runs another build of the bonded caller. The status response is also
 printed at the scenario&#39;s first failed check, since by the end the session is gone and
-a race (a bonded leg still joining) is no longer visible. Pass scenario names to run some: <code>cli bad_config uri_mode forward downstream_down downstream_drops duplicate takeover two_streams passphrase sigterm shutdown_silent churn bonded bonded_legs bonded_flap bonded_backup bonded_duplicate bonded_takeover bonded_passphrase bonded_shutdown bonded_abrupt_end unknown_key status_idle_client long_output_streamid status_small_stack</code>.</li>
+a race (a bonded leg still joining) is no longer visible. Pass scenario names to run some; <code>ALL</code> near the end of
+the script lists them; the script refuses to run if a scenario is missing there or two use the
+same port number.</li>
 <li><strong>Config and status edge cases.</strong> <code>bad_config</code> refuses malformed files (a duplicate key,
 a nested object, text after the object, a missing comma) and <code>unknown_key</code> checks that a
 misspelled key starts the relay and is named in the log. <code>status_idle_client</code> opens a
@@ -144,18 +149,60 @@ single-leg and a late-joining group, a dropped leg, duplicates and stale takeove
 passphrase, SIGTERM, a vanished caller, a main/backup group (<code>bonded_backup</code>: the standby
 is idle and takes over when the main leg is closed) and a flapping leg (<code>bonded_flap</code>:
 its join and leave log lines are limited, then summarised); <code>churn</code> repeats connect/disconnect
-and checks that file descriptors and threads do not grow. The caller is built once
-into <code>objs/bonded-caller</code> with the Docker image <code>scripts/build-local.sh</code> makes;
+and checks that file descriptors and threads do not grow. The caller is built
+into <code>objs/bonded-caller</code>, and again when its source changes, with the Docker image <code>scripts/build-local.sh</code> makes;
 <code>E2E_SKIP_BONDED=1</code> skips these scenarios. What it cannot do is real network
 conditions: loss, jitter, latency or a physical link failing, so the per-leg loss
 and retransmission counters are only checked for presence, not for values.</li>
 <li><strong>A downstream that accepts and then drops</strong> is <code>tests/e2e/closing_sink.c</code>: a libsrt
 listener that accepts the handshake and closes the connection 50 ms later, as a
-downstream does when a publish hook refuses the stream key. ffmpeg as a listener
+downstream does when its own publish hook refuses the stream key. ffmpeg as a listener
 cannot do it. <code>downstream_drops</code> uses it with a 4 Mbps publisher (<code>PUB_RATE</code>) and checks that
 the retry delay keeps doubling: a quiet publisher would let a fix that is wrong for a
 real encoder pass, because it rarely has a packet to send inside those 50 ms. It is
 built into <code>objs/closing-sink</code> like the bonded caller.</li>
+<li><strong>A port that fails</strong> is made with <code>tests/e2e/accept_faults.c</code>, a library preloaded into the
+relay: <code>*accept_fails</code> and <code>*accept_poll_fails</code> check that an error that stays neither spins nor
+floods the log, and <code>*accept_departed</code> that a caller that left before it was accepted cannot hold
+up shutdown. <code>status_no_fds</code> takes away the relay&#39;s file descriptors instead, and <code>status_requests</code>
+sends the status port long, split and endless requests.</li>
+<li><strong>A publish hook</strong> is <code>tests/e2e/hook_server.c</code>: an HTTP server that logs each request
+and answers with the status in a file, or never (<code>hang</code>), so a scenario changes the
+answer while the relay runs. The <code>*hook*</code> scenarios cover plain and bonded publishers,
+a hook that is down or hangs beside a live stream, a refused publisher on a stale
+stream, SIGTERM with a request pending, a key revoked while its stream is up, a downstream
+restart with the hook down, and a duplicate that waits while the hook hangs and the
+downstream does not answer (<code>*hook_stall</code>: it starts just after the stall does, or its 5 s
+would end before a stall that is too long showed). To check that a refused publisher causes no
+downstream connection they use the closing sink, which logs every connection.</li>
+<li><strong>Readers</strong> in the <code>*serve*</code> scenarios are <code>tests/e2e/reader_client.c</code>: any number of SRT
+readers in one process, some of which can stop reading. The publisher is the bonded caller with
+<code>--sequence</code> (<code>--type plain</code> for one ordinary connection), which sends numbered messages of
+varying length (<code>tests/e2e/numbered_ts.h</code>), so a report per reader says whether a message was
+lost, repeated, reordered, held up, cut or came from another publisher. <code>*serve_pauses</code> sends
+in bursts (<code>--burst</code>), because a bonded input could stall when its publisher paused.
+<code>serve_ffmpeg</code> has ffmpeg on both ends.</li>
+<li><strong>Load test</strong> (<code>scripts/test-load.sh</code>, not in CI). Runs two scenarios that <code>test-e2e.sh</code> leaves
+out by default, <code>bonded_serve_load</code> and <code>serve_load</code> (the script says how long they take): a 10 Mbit/s publisher, 99
+healthy readers and one that does not read, and ten more that come and go all the time. About once a
+minute the publisher is replaced: it leaves, is killed, or falls silent and is taken over. A frozen
+reader is closed as too slow after about 20 s and the next one takes its place. It
+fails when a healthy reader misses any message the relay received, or when memory or threads
+are higher in the second half of the run than in the first (10 % is allowed for memory). It
+prints the CPU and memory used without judging them; the last figures are in
+<a href="/projects/goryu/docs/operations/reliability/#how-many-readers">Reliability</a>, so update those after a
+run that changes them. Its messages are 1316 bytes, as encoders send (<code>--full 1</code>): the load is per packet, and
+the varying ones of the other scenarios are 1.75 times as many. The readers and the
+publisher need several cores of their own, so the script refuses to start while another load test
+runs on the machine. Logs go to <code>objs/load/</code>.</li>
+<li><strong>ThreadSanitizer, end to end.</strong> To run the scenarios against an instrumented relay, build
+<code>src/*.c</code> with <code>-fsanitize=thread -g -O1</code> in the <code>goryu-dev</code> image (linking libsrt and
+libcrypto, not libssl, which the host&#39;s may be too old for), put <code>libtsan.so.0</code> from the image
+in a directory with the other libraries (<code>GORYU_LIB_DIR</code>), and point <code>GORYU_PATH</code> at a wrapper
+that starts it with <code>setarch -R</code> and
+<code>TSAN_OPTIONS=&quot;log_path=&lt;file&gt; exitcode=0 suppressions=&lt;file&gt;&quot;</code>. No report file means no race was
+seen. libsrt is not instrumented, so its own locking is reported as races; the suppression
+<code>race:^srt::</code> hides those, and with them any race in the handshake callback, which libsrt calls.</li>
 <li><strong>Docker packaging</strong> (<code>scripts/test-docker.sh</code>) builds <code>docker/Dockerfile</code>, which
 installs a published release, and checks the version, that it does not run as root,
 that a missing config is refused, that the status API answers, that <code>docker stop</code>
@@ -177,9 +224,11 @@ change. GitHub pauses scheduled workflows after 60 days without repository activ
 It runs:</p>
 <ul>
 <li><strong>Format check:</strong> <code>clang-format</code> over the C sources and tests. The version is pinned (21.1.8, installed with <code>pipx</code>) and <code>scripts/format.sh</code> refuses another major version, because 18 and 21 format macro braces differently and a mismatch fails CI for code that passes locally.</li>
+<li><strong>Secrets check:</strong> <code>scripts/check-secrets.sh</code>, in the same job: <code>goryu.json</code> has no passphrase and every IPv4 address is a placeholder.</li>
+<li><strong>Banned calls:</strong> <code>scripts/check-calls.sh</code>, in the same job: <code>src/</code> has no <code>atoi</code> family call, no <code>perror</code> and nothing written to stderr outside <code>log.c</code> and the usage text.</li>
 <li><strong>Unit tests:</strong> <code>scripts/test-unit.sh</code>.</li>
 <li><strong>Build, smoke and end-to-end tests:</strong> the Docker build, <code>scripts/smoke-test.sh</code>,
-then <code>scripts/test-e2e.sh</code>.</li>
+then <code>scripts/test-e2e.sh</code> with three scenarios at a time.</li>
 <li><strong>Docker image:</strong> <code>scripts/test-docker.sh</code>.</li>
 </ul>
 <p>The release workflow (<code>release.yml</code>) runs that CI, builds and attests the archive,

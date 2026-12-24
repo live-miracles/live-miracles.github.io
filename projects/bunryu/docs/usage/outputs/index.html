@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#support-bundle">Support bundle</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>An <strong>output</strong> forwards one pipeline to one destination. Each output is a separate
 FFmpeg process, so a destination that fails or stalls never affects the others.
@@ -146,10 +146,18 @@ while the output runs, and Copy and Paste carry it with the output.</p>
 </tr>
 <tr>
 <td><code>vertical_rotate</code></td>
-<td>Scales to 720 px wide and rotates 90° for vertical platforms (Shorts, Reels); usually applied to a 1080p input</td>
-<td>About 1.2 vCPUs per encode (1080p50 input)</td>
+<td>Turns the whole picture 90° into a 720×1280 frame (from 16:9), for viewers who turn their phone</td>
+<td>About 1.5 vCPUs per encode (1080p50 input, estimate)</td>
+</tr>
+<tr>
+<td><code>vertical_blur</code></td>
+<td>720×1280 with the picture upright: its middle (the sides are cut) over a blurred copy of it that fills top and bottom</td>
+<td>About 1.5 vCPUs per encode (1080p50 input, estimate)</td>
 </tr>
 </tbody></table>
+<p>Both vertical encodes are for platforms such as Shorts and Reels, usually from a
+1080p input. They send H.264 at up to 3 Mbps with a keyframe about every 2 seconds,
+and halve a frame rate above 30 fps (50 becomes 25, 60 becomes 30).</p>
 <p>Keep almost all outputs in <code>copy</code> mode and only a few distinct encodes on a
 transcoding profile. Ten outputs on <code>720p</code> with the same audio track are one
 <a href="#shared-encodes">shared encode</a>, so they cost one encode, not ten. The costs are
@@ -166,23 +174,45 @@ measured on a GCP <code>n2</code> and depend on the content; see
 </thead>
 <tbody><tr>
 <td><code>copy</code></td>
-<td>Forwards the input&#39;s default audio track unchanged</td>
+<td>Forwards the audio unchanged: every track to an SRT destination, the first track to RTMP, which carries only one</td>
 </tr>
 <tr>
 <td>Track number (<code>0</code>, <code>1</code>, ...)</td>
 <td>Forwards that track, re-encoded to AAC 128 kbps stereo 48 kHz. Outputs on the same track (and video encoding) share the encode</td>
 </tr>
 <tr>
+<td>One channel (<code>0c1</code>)</td>
+<td>Forwards that audio channel of the track (here Track 1, Ch 2) on both the left and the right, re-encoded the same way</td>
+</tr>
+<tr>
 <td>Several tracks (<code>0,1</code>)</td>
 <td>Forwards each listed track; SRT destinations only, since RTMP carries a single audio track. Never shared: each output encodes on its own</td>
 </tr>
 </tbody></table>
+<p>With <code>copy</code> to SRT, an audio track that the input declares but sends no data on stops the
+output from starting. The card names the track while such an input is connected: fix it on
+the encoder, or select a track.</p>
 <p>When an SRT input is forwarded to an RTMP destination, select a track instead of
 <code>copy</code>: re-encoding absorbs the timestamp jitter that SRT inputs can carry, and
 the dashboard warns on outputs that don&#39;t.</p>
-<p>For an RTMP input forwarded to an RTMP destination, keep <code>copy</code>: selecting Track 1
-only adds the AAC re-encode (extra CPU) with no timing benefit, and the dashboard
-warns on outputs that do it.</p>
+<p><strong>Audio Channels</strong> in the output form is for an input with a silent or faulty side: pick the
+good channel and viewers hear it on both sides. In a stereo track Ch 1 is the left and Ch 2
+the right; a track can carry more (Ch 1 to Ch 6 for 5.1). It needs a track selected, not <code>copy</code>,
+and a single one. The output&#39;s card shows it as <code>T1 Ch2</code>. The numbers in the API count from 0,
+so that is <code>0c1</code>.</p>
+<ul>
+<li><strong>All channels</strong>, the default, keeps the whole track: re-encoding plays mono on both sides and
+mixes 5.1 down to stereo.</li>
+<li>With one channel chosen, the output is still stereo, with the same sound on both sides.</li>
+<li>An input that sends one channel (mono) needs none of this: selecting its track already plays
+it on both sides.</li>
+<li>A channel the input doesn&#39;t have is <strong>silent</strong>, and FFmpeg reports no error. The card
+shows a yellow line while such an input is connected.</li>
+<li>Nothing switches channels by itself: if the chosen one goes silent, so does the output.</li>
+</ul>
+<p>For an RTMP input forwarded to an RTMP destination, keep <code>copy</code> unless you need
+one channel: selecting Track 1 as it is only adds the AAC re-encode (extra CPU) with no
+timing benefit, and the dashboard warns on outputs that do it.</p>
 <h2 id="shared-encodes">Shared encodes</h2>
 <p>Outputs on the <strong>same pipeline</strong> that need the <strong>same encode</strong> share it: one
 FFmpeg pulls the input, encodes once, and the outputs forward the result in copy
@@ -195,7 +225,7 @@ to get this; that workaround is no longer needed.</p>
                ──► output C (copy video, source audio): pulls the input directly
 </code></pre>
 <p><strong>What is shared.</strong> Outputs share when their <em>recipe</em> is identical (the same
-video encoding and the same single audio selection) <strong>and at least two outputs of
+video encoding and the same single audio track and channel) <strong>and at least two outputs of
 the pipeline are configured with it</strong>, whether they are running or not.</p>
 <table>
 <thead>
@@ -209,8 +239,12 @@ the pipeline are configured with it</strong>, whether they are running or not.</
 <td>No: pulls the input directly, as before</td>
 </tr>
 <tr>
-<td>Any video encoding (<code>720p</code>, <code>1080p</code>, <code>vertical_rotate</code>) with audio <code>copy</code> or one track</td>
+<td>Any video encoding (not <code>copy</code>) with one audio track, or with audio <code>copy</code> to RTMP</td>
 <td>Yes, once a second output of the pipeline has the same recipe</td>
+</tr>
+<tr>
+<td>Any video encoding (not <code>copy</code>) with audio <code>copy</code> to SRT</td>
+<td>No: it sends every audio track, which the encode&#39;s RTMP stream cannot carry</td>
 </tr>
 <tr>
 <td>Video <code>copy</code> with one audio track</td>
@@ -238,7 +272,7 @@ Relay&#39;s (the left half is the encode&#39;s FFmpeg, the right half the pipeli
 wrong on either side is listed under the row, and the dot is grey, with a note, while no output uses the encode), a restart button
 (after a confirmation; its outputs reconnect), the encoding as badges (the video
 encoding unless it is <code>copy</code>, and the audio track as <code>T1</code>, <code>T2</code>, …, where <code>T1</code> is
-track 0), its uptime, how many outputs use it and how many are reading it now (&quot;2 outs · 1
+track 0, with <code>Ch1</code>, <code>Ch2</code>, … when one channel is sent), its uptime, how many outputs use it and how many are reading it now (&quot;2 outs · 1
 read&quot;), its bitrate, CPU and memory (the bitrate only when it is unusual, as on an output
 card), the failure count and <strong>History</strong>, followed by the last error. Like an output card, it
 shows a figure (bitrate, memory, speed) only when it is off, one badge each, but always its CPU, since an encode is
@@ -310,7 +344,7 @@ dragged, because the saved order covers all of them.</p>
 happening to the stream: the same destination as another output, a destination that
 publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on another pipeline&#39;s Switcher stream (it competes with that pipeline&#39;s Switcher for the name; use its Main or Backup input unless that is deliberate), a track selection the
 input cannot supply (an RTMP input has one audio track; an SRT input may have fewer than you
-chose), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
+chose), an audio channel the selected track does not have (the output is silent), an audio track with no data on an SRT output with copy audio (it cannot start), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
 jitter), and an output that was stopped after repeated failed attempts (the one line such an output shows: after how many attempts, to check the link and stream key, update the output and start it again, then its last error; it has no red error line and no time, which are in its History). Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
 on the <strong>Overview</strong>, get a yellow outline (a stopped output is a grey dot with the outline
 instead of the dash), and the lines are listed in the dot&#39;s hover text and in the Overview&#39;s
@@ -330,6 +364,13 @@ advice, plus an offline input whose outputs are affected, with the reason. The s
 you type. An input matches on its name, stream key or publish URL; an output on its own
 name, its pipeline&#39;s name or its destination URL, so a full URL or a stream key finds it. The heading badge
 shows how many rows are left (&quot;20 of 500&quot;).</p>
+<p>The charts at the top show the server&#39;s CPU, RAM, downlink and uplink over the last 15 minutes,
+1, 6 or 24 hours. The arrows go back and forward, <strong>Live</strong> returns to now, and a click on a
+chart zooms in around that time, down to 15 minutes; a stretch in the past stays put while new
+samples come in. Point at a chart for the time and value. On a long range one pixel covers many
+samples and shows their lowest and highest, so a short spike is still visible. A gap is time
+without samples: they are kept in memory for 24 hours, and a restart of the dashboard service
+clears them.</p>
 <p>Under Outputs, a <strong>Pipeline processes</strong> table (shown only while the server has any) has one row
 per process the server runs for a pipeline besides its outputs: one per
 <a href="#shared-encodes">shared encode</a>, labelled &quot;Satsang_Hall · Shared encode 720p&quot;, and one per
@@ -429,6 +470,18 @@ connections</strong>: what the
 turned away since the server booted, with the time and the source address (<code>SRC=</code>). At most
 a few lines a minute are written, so it shows who was refused, not how often. It should be
 empty.</p>
+<h3 id="support-bundle">Support bundle</h3>
+<p><strong>Download support bundle</strong>, at the top of Server Logs, saves one <code>.tar.gz</code> for the developers to
+explain a failure: the diagnostics, the logs of the dashboard, SRS, the relay and the kernel, the
+pipelines and outputs with their Histories and pipeline logs, a snapshot of the server
+and the last 24 hours of its CPU, memory and network and of the SRT links&#39; losses
+(<a href="/projects/bunryu/docs/reference/api/#support-bundle">full contents</a>). It can be downloaded while streams
+run (<a href="/projects/bunryu/docs/operations/reliability/#support-bundle">how they are protected</a>).</p>
+<p><strong>It is not redacted: it holds stream keys and passwords. Send it privately to the developers,
+never post it publicly</strong> or attach it to an issue (<a href="/projects/bunryu/docs/operations/security/">Security</a>).</p>
+<p>The button stays disabled while the bundle is prepared (up to about a minute) and downloaded;
+closing or reloading the page cancels it. Only one bundle is prepared at a time. A download that
+breaks off saves nothing: press the button again.</p>
 <h3 id="alert-sound">Alert sound</h3>
 <p>The dashboard beeps for 5 s when something goes wrong that needs attention: an output
 crashes or is restarted by a watchdog, an input goes offline while its outputs are
