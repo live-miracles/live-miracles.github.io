@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Docker — Bunryu</title>
-    <meta name="description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and th" />
+    <meta name="description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and Go" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/getting-started/docker/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Docker — Bunryu" />
-    <meta property="og:description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and th" />
+    <meta property="og:description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and Go" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/getting-started/docker/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -88,7 +88,7 @@
               </ol>
             </details><article class="readme min-w-0"><p>Docker is the quickest way to try Bunryu. The image is for testing, demos
 and development; it is not a supported production deployment. Production servers
-use the <a href="/projects/bunryu/docs/getting-started/install/">native install</a>, which runs SRS and the relay as a separate,
+use the <a href="/projects/bunryu/docs/getting-started/install/">native install</a>, which runs SRS and Goryu as a separate,
 restricted user under systemd. The image runs on a laptop or a test machine; it does
 not get that hardening and the <a href="/projects/bunryu/docs/operations/security-review/">security review</a>
 does not cover it.</p>
@@ -103,7 +103,7 @@ pipeline and <a href="/projects/bunryu/docs/usage/publishing/">publish</a> to it
 yourself, start with <code>BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d</code>
 (see <a href="#details">Secrets</a>).</p>
 <p>No camera or local FFmpeg? Run the image&#39;s own FFmpeg as a test source
-(<code>&lt;stream-key&gt;</code> is from the pipeline panel; stop it with Ctrl+C):</p>
+(create the pipeline with the input type <strong>RTMP</strong>; <code>&lt;stream-key&gt;</code> is from its panel; stop it with Ctrl+C):</p>
 <pre><code class="language-bash">docker exec bunryu ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 \
   -f lavfi -i sine=frequency=440 \
   -c:v libx264 -preset veryfast -b:v 2500k -pix_fmt yuv420p -g 60 \
@@ -136,7 +136,7 @@ docker compose down                        # stop; data stays in the volume
 <p>Or without compose:</p>
 <pre><code class="language-bash">docker build -t bunryu .
 docker run -d --name bunryu --restart unless-stopped \
-  -p 8080:8080 -p 21935:21935 -p 10080:10080/udp -p 10081:10081/udp \
+  -p 8080:8080 -p 21935:21935 -p 10081:10081/udp \
   -v bunryu-data:/data bunryu
 docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password&quot;
 </code></pre>
@@ -144,7 +144,7 @@ docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password
 <ul>
 <li><strong>Data</strong>: everything persistent is in the <code>/data</code> volume: <code>db.sqlite</code>,
 <code>bunryu.json</code>, the generated <code>srs.conf</code> / <code>goryu.json</code>, HLS
-previews and diagnostics. On every start the SRS and relay configs are
+previews and diagnostics. On every start the SRS and Goryu configs are
 refreshed from the image and keep their SRT passphrase, like a reinstall;
 <code>bunryu.json</code> keeps any setting you added and gets only the port and paths
 set.</li>
@@ -158,11 +158,11 @@ Password</strong>, or if it is lost, see
 set yourself is never logged. The container also generates a random SRT passphrase.</li>
 <li><strong>Public host</strong>: set <strong>Settings → Public Host</strong> to the address encoders use,
 so the dashboard&#39;s publish URLs are correct.</li>
-<li><strong>Limitations</strong>: the dashboard&#39;s SRS/relay/app log viewers read journald, so
+<li><strong>Limitations</strong>: the dashboard&#39;s SRS/Goryu/app log viewers read journald, so
 they are empty in Docker; use <code>docker compose logs</code>. A support bundle
 lacks those logs too, and the system parts whose command the image does not have; its
 manifest lists what is missing. The version panel
-shows the commit as <code>unknown</code>. The Goryu needs UDP port 10081
+shows the commit as <code>unknown</code>. Goryu needs UDP port 10081
 published as above. The image can&#39;t raise the kernel&#39;s UDP buffer ceiling;
 see <a href="/projects/bunryu/docs/operations/configuration/#udp-buffer-ceiling">UDP buffer ceiling</a>.</li>
 </ul>

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Configuration — Goryu</title>
-    <meta name="description" content="The config-file form is the one to use. The two-URI form takes SRT socket options directly from each URI&#39;s query string (transtype, groupconnect, latency, rcvlatency, passphrase, pbkeylen) and listens" />
+    <meta name="description" content="Everything is set in the config file. Any other number of arguments prints the usage text and exits with status 1." />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/usage/configuration/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Configuration — Goryu" />
-    <meta property="og:description" content="The config-file form is the one to use. The two-URI form takes SRT socket options directly from each URI&#39;s query string (transtype, groupconnect, latency, rcvlatency, passphrase, pbkeylen) and listens" />
+    <meta property="og:description" content="Everything is set in the config file. Any other number of arguments prints the usage text and exits with status 1." />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/usage/configuration/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -88,61 +88,10 @@
               </ol>
             </details><article class="readme min-w-0"><h2 id="command-line">Command line</h2>
 <pre><code class="language-text">goryu &lt;config.json&gt;
-goryu &lt;srt-input-uri&gt; &lt;srt-output-uri&gt;
 goryu --version
 </code></pre>
-<p>The config-file form is the one to use. The two-URI form takes SRT socket
-options directly from each URI&#39;s query string (<code>transtype</code>, <code>groupconnect</code>,
-<code>latency</code>, <code>rcvlatency</code>, <code>passphrase</code>, <code>pbkeylen</code>) and listens for status on
-port <code>8081</code>. The environment variable <code>SRT_BONDING_STATUS_PORT</code> moves that port; it is
-the only way to do so in this form, and it overrides <code>status_port</code> of a config file
-too. A value that is not a port number (1 to 65535) is ignored, and the log says so
-(<code>SRT_BONDING_STATUS_PORT is not a port number ... ignored</code>). The variable keeps its
-name from before the rename to Goryu.</p>
-<p>A mistake in a URI&#39;s options stops Goryu at startup with a <code>Bad input URI</code> or
-<code>Bad output URI</code> line, which names the option but never shows its value:</p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Accepted</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>latency</code>, <code>rcvlatency</code></td>
-<td>milliseconds, digits only (<code>240</code>, not <code>240ms</code>), 0 to 65535</td>
-</tr>
-<tr>
-<td><code>groupconnect</code></td>
-<td><code>0</code> or <code>1</code></td>
-</tr>
-<tr>
-<td><code>pbkeylen</code></td>
-<td><code>0</code>, <code>16</code>, <code>24</code> or <code>32</code></td>
-</tr>
-<tr>
-<td><code>transtype</code></td>
-<td><code>live</code> or <code>file</code></td>
-</tr>
-<tr>
-<td><code>passphrase</code></td>
-<td>10 to 79 characters, or empty for none</td>
-</tr>
-<tr>
-<td><code>mode</code></td>
-<td><code>caller</code> or <code>listener</code>; it has no effect</td>
-</tr>
-<tr>
-<td><code>streamid</code></td>
-<td>not checked at startup</td>
-</tr>
-</tbody></table>
-<p>Any other name is refused too, such as a misspelled <code>latencey</code>, and so are an option given
-twice, options longer than 1023 bytes in all, any value with <code>%00</code> in it, and a host that is
-not a name or an IPv4 address. Write a <code>&amp;</code> inside a value as <code>%26</code>: what follows a bare one
-is taken for the next option.
-These are the options of Goryu&#39;s own command line. An encoder&#39;s settings are not
-affected.</p>
+<p>Everything is set in the config file. Any other number of arguments prints the usage text and
+exits with status 1.</p>
 <h2 id="goryujson">goryu.json</h2>
 <pre><code class="language-json">{
   &quot;input_host&quot;: &quot;0.0.0.0&quot;,
@@ -197,16 +146,21 @@ affected.</p>
 <td>Optional. Serve the streams to SRT readers on this UDP port of <code>127.0.0.1</code> instead of forwarding them; see <a href="#serving-readers">Serving readers</a></td>
 </tr>
 </tbody></table>
+<p>With <code>0.0.0.0</code> on a host that has several addresses, encoders must use the one the host
+answers from (the source address of its route to the encoder). libsrt replies from that address
+whichever one was called, and the caller ignores the reply, so the connection times out. Legs of
+one bond aimed at different addresses of the server have the same problem.</p>
 <p>The first six fields are required, except that <code>reader_port</code> replaces <code>output_host</code> and
 <code>output_port</code>. The ports
 must be whole numbers from 1 to 65535, each passphrase must be empty or 10 to 79
-characters and <code>publish_hook</code> must be empty or an <code>http://</code> URL whose host resolves.
+characters and <code>publish_hook</code> must be empty or an <code>http://</code> URL.
 Anything else makes
 Goryu exit at startup with <code>Bad config file &lt;path&gt;: &lt;reason&gt;</code> and a non-zero
 status, where the reason names the key or the byte where the file stopped making
 sense (never a value). The file is a flat JSON object read by a small scanner
 (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0012-goryu-json-is-read-by-a-strict-scanner.md">why</a>), so keep it to these
 keys and no comments:</p>
+<p>A host name that does not resolve stops Goryu too, with <code>getaddrinfo failed for output &lt;host&gt;:&lt;port&gt;: &lt;reason&gt;</code> (or <code>publish_hook</code>, or <code>input</code>).</p>
 <ul>
 <li>A duplicate key, a nested object or array, a missing or trailing comma, or text
 after the closing brace is refused.</li>
@@ -216,10 +170,11 @@ starts, but a misspelled <code>output_passphrase</code> would otherwise change w
 does without a word.</li>
 <li>In a string only the escapes <code>\&quot;</code>, <code>\\</code> and <code>\/</code> are understood; any other is refused.</li>
 </ul>
-<p>In this mode the input listener runs <code>transtype=live</code> with <code>latency=240</code> ms and
+<p>The input listener runs <code>transtype=live</code> with <code>latency=240</code> ms and
 group connections enabled, and the downstream connection is a caller with
 <code>transtype=live</code> and <code>latency=200</code> ms. The negotiated values are reported in the
 status API.</p>
+<p>A publisher&#39;s packets are passed on as they are, up to libsrt&#39;s live-mode limit of 1456 bytes.</p>
 <h2 id="serving-readers">Serving readers</h2>
 <p>One Goryu process either forwards every stream to a downstream or serves it to local
 readers. To serve, set <code>reader_port</code> and leave the output keys out:</p>
@@ -242,14 +197,16 @@ How long it may wait, and what happens to a slow one, is in
 passphrase (one that sends a passphrase is refused), and the publish hook is not asked about
 them. The publisher port takes no readers and the reader port no publishers.</li>
 <li>A streamid is required on both sides. A reader without one is refused, and so is a publisher
-(<code>Publisher refused ... reason=no_streamid</code>): there is no downstream URI to take one from,
-and no reader could ask for its stream.</li>
+(<code>Publisher refused ... reason=no_streamid</code>): no reader could ask for its stream.</li>
 <li><code>reader_port</code> together with <code>output_host</code>, <code>output_port</code> or <code>output_passphrase</code>, neither of
 the two modes, or a <code>reader_port</code> equal to <code>input_port</code> stops Goryu at startup with an error
-that names the keys. The two-URI command line only forwards.</li>
+that names the keys.</li>
 <li><a href="/projects/goryu/docs/operations/reliability/#how-many-readers">100 readers on one stream</a> is what is
 tested.</li>
-<li>The latency is libsrt&#39;s 120 ms, or more if the reader asks for more.</li>
+<li>The streamids are compared byte for byte. A reader of <code>#!::r=live/cam,m=publish</code> sends exactly
+that: with <code>m=request</code> it waits for a publisher that never comes.</li>
+<li>The latency between Goryu and a reader is what the reader asks for (<code>SRTO_LATENCY</code>), and 120 ms,
+libsrt&#39;s default, if it asks for nothing.</li>
 <li>The status API <a href="/projects/goryu/docs/reference/status-api/#serve-mode">lists the readers</a>.</li>
 </ul>
 <p><a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0021-serve-readers-as-an-alternative-to-forwarding.md">ADR 0021</a> has the reasons.</p>
@@ -323,7 +280,6 @@ an IPv4 address and is looked up once, at startup, so restart Goryu if its addre
 changes. A path or query may carry a token: Goryu logs only the host and port.</li>
 <li>Streamids travel to the hook unencrypted, so keep it on the same host or a private
 network.</li>
-<li>The two-URI command line has no publish hook.</li>
 </ul>
 <p>A streamid is not a second password: SRT sends it unencrypted in the handshake. The hook
 limits what a caller who has the <a href="#passphrase">passphrase</a> can publish.
@@ -386,11 +342,6 @@ refuses to run otherwise, and every other SRT option it applies is checked the s
 way, so a refused option stops the relay instead of being ignored (the
 <a href="/projects/goryu/docs/operations/reliability/#refused-srt-options">reason</a>). The passphrase is
 not written to the log; see <a href="/projects/goryu/docs/reference/architecture/#logging">Architecture</a>.</p>
-<p>The two-URI command line follows the same rule for a <code>passphrase</code> in either URI.
-Every local user can read a process&#39;s command line (<code>ps</code>, <code>/proc/&lt;pid&gt;/cmdline</code>), so
-Goryu overwrites a passphrase there with <code>*</code> as soon as it has read it. It is still
-visible for that first moment and in your shell history, which is another reason to
-use the config file.</p>
 <p>A caller with a wrong or missing passphrase is rejected by libsrt during the
 handshake, before Goryu is handed a connection. Goryu logs one line with the
 caller&#39;s address for each, which a tool such as fail2ban can act on. See

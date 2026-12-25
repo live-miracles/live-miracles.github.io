@@ -126,8 +126,8 @@ outputs that change while the stream runs.</li>
 <p>The result is SRS, libsrt and FFmpeg with about 20,000 lines of TypeScript on top, which
 manage many inputs and outputs from one place.</p>
 <h2 id="design-approach">Design approach</h2>
-<p>Bunryu has no media code of its own. SRS accepts RTMP and SRT, libsrt carries SRT
-(inside SRS and in <a href="https://github.com/live-miracles/goryu">Goryu</a>), and FFmpeg does
+<p>Bunryu has no media code of its own. SRS accepts RTMP,
+<a href="https://github.com/live-miracles/goryu">Goryu</a> accepts SRT over libsrt, and FFmpeg does
 everything to the stream after that: the outputs, previews, probing and audio
 processing. What Bunryu adds is a control plane of about 11,000 lines of TypeScript
 (38 files, four runtime dependencies), a dashboard of about 8,600 more, and Goryu,
@@ -184,7 +184,7 @@ and we chose it over writing our own.</p>
 </tr>
 <tr>
 <td>SRT library</td>
-<td>libsrt (Haivision), through SRS, FFmpeg and Goryu</td>
+<td>libsrt (Haivision), through Goryu and FFmpeg</td>
 <td>gosrt (datarhei&#39;s Go implementation) in its built-in SRT server</td>
 <td>libsrt</td>
 <td>gosrt</td>
@@ -247,8 +247,8 @@ per output and writes timestamped diagnostics for every start, exit,
 restart and watchdog action, and groups FFmpeg&#39;s repeated timestamp warnings.</li>
 </ul>
 <h2 id="srs">SRS</h2>
-<p><strong>Core trade-off:</strong> SRS is Bunryu&#39;s ingest, and its own forwarding is static.</p>
-<p>Bunryu runs on official SRS for RTMP and SRT ingest. For outputs it does not use
+<p><strong>Core trade-off:</strong> SRS is Bunryu&#39;s RTMP ingest, and its own forwarding is static.</p>
+<p>Bunryu runs on official SRS for RTMP ingest. For outputs it does not use
 SRS&#39;s <code>forward</code>: a destination cannot be added or removed on a live stream
 without disconnecting the publisher, and a forward runs inside the SRS process, so a
 fault there can affect every stream. See

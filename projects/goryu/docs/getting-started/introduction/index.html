@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Introduction — Goryu</title>
-    <meta name="description" content="Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
+    <meta name="description" content="Goryu is a tiny standalone SRT server that supports bonding. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/getting-started/introduction/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Introduction — Goryu" />
-    <meta property="og:description" content="Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
+    <meta property="og:description" content="Goryu is a tiny standalone SRT server that supports bonding. It listens on one SRT port, accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/getting-started/introduction/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,14 +86,14 @@
               <ol class="mt-3 space-y-2">
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#bonded-and-plain-input">Bonded and plain input</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#data-path">Data path</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#with-bunryu">With Bunryu</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#limits">Limits</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>Goryu is a standalone SRT server for bonded input. It listens on one SRT port, accepts the
-encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:</p>
+            </details><article class="readme min-w-0"><p>Goryu is a tiny standalone SRT server that supports bonding. It listens on one SRT port,
+accepts the encoder&#39;s connection, and passes the MPEG-TS payload on in one of two ways:</p>
 <ul>
-<li><strong>Forward mode:</strong> to a downstream SRT server, copying the caller&#39;s <code>streamid</code> onto the
-outgoing connection.</li>
 <li><strong>Serve mode:</strong> to <a href="/projects/goryu/docs/usage/configuration/#serving-readers">readers</a>, SRT callers on the
 same host that ask for a stream by its <code>streamid</code>. It saves the second SRT hop when the
 programs that use the stream run next to Goryu.</li>
+<li><strong>Forward mode</strong> (relay): to a downstream SRT server, copying the caller&#39;s <code>streamid</code> onto the
+outgoing connection.</li>
 </ul>
 <p>It exists because SRT <em>bonding</em> (one stream sent over several links at once)
 is implemented in libsrt as a socket group, and most SRT servers cannot accept a

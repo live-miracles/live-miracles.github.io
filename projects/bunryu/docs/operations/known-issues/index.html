@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-overview-is-one-long-page">The Overview is one long page</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#short-cpu-spikes-from-host-package-inventory-checks-every-10-min">Short CPU spikes from host package inventory checks every 10 min</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-input-outage-over-5-s-makes-shared-encodes-restart-when-the-input-returns">An input outage over 5 s makes shared encodes restart when the input returns</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-switch-from-an-srt-input-is-cut-mid-gop">A switch from an SRT input is cut mid-GOP</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-output-that-starts-between-two-quick-switches-can-keep-the-other-inputs-format">An output that starts between two quick switches can keep the other input&#39;s format</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-standby-input-of-a-pipeline-with-backup-on-is-checked-less-than-the-on-air-one">A standby input of a pipeline with backup on is checked less than the on-air one</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS srt_to_rtmp damages audio and video (avoided, not used)</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-logs-srts_broken-errors-for-every-srt-play-disconnect-including-clean-ones">SRS logs SRTS_BROKEN errors for every SRT play disconnect, including clean ones</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-overview-is-one-long-page">The Overview is one long page</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#short-cpu-spikes-from-host-package-inventory-checks-every-10-min">Short CPU spikes from host package inventory checks every 10 min</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-input-outage-over-5-s-makes-shared-encodes-restart-when-the-input-returns">An input outage over 5 s makes shared encodes restart when the input returns</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#limits-of-the-one-srt-server">Limits of the one SRT server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-switch-from-an-srt-input-is-cut-mid-gop">A switch from an SRT input is cut mid-GOP</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#an-output-that-starts-between-two-quick-switches-can-keep-the-other-inputs-format">An output that starts between two quick switches can keep the other input&#39;s format</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-standby-input-of-a-pipeline-with-backup-on-is-checked-less-than-the-on-air-one">A standby input of a pipeline with backup on is checked less than the on-air one</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS srt_to_rtmp damages audio and video (avoided, not used)</a></li>
               </ol>
             </details><article class="readme min-w-0"><h2 id="the-overview-is-one-long-page">The Overview is one long page</h2>
 <p>The Overview lists every input and then every output in one scrolling page (about 32
@@ -116,10 +116,29 @@ Broken pipe&quot; and reconnects (measured: about 4 s after the input returned).
 Everything recovers on its own and other pipelines are unaffected. Outputs that
 read the input directly (plain copy, several tracks, or a recipe used by only one
 output) are not interrupted on an RTMP input; on an SRT input they reconnect too,
-because <a href="/projects/bunryu/docs/operations/reliability/#shared-encodes">SRS ends their pulls</a>. Workaround: none needed;
+because <a href="/projects/bunryu/docs/operations/reliability/#shared-encodes">Goryu ends their pulls</a>. Workaround: none needed;
 the history records are expected after an input outage.</p>
+<h2 id="limits-of-the-one-srt-server">Limits of the one SRT server</h2>
+<ul>
+<li><strong>No fallback SRT port.</strong> Goryu is the only SRT server, so while it is down no SRT input
+works. RTMP inputs keep running. Workaround: a backup input of type RTMP; or stop the outputs,
+change the <a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> to RTMP and move the encoder.</li>
+<li><strong>An SRT encoder on a replaced key stays connected.</strong> After a key is regenerated or a
+pipeline deleted, Goryu cannot be told to disconnect it: it looks healthy on the encoder
+until it drops by itself, then it is refused. Nothing reads its stream. An RTMP encoder
+is disconnected at once. Workaround: restart the encoder with the new URL.</li>
+<li><strong>A passphrase reset needs Bunryu restarted.</strong> Restart <code>bunryu.service</code>, which takes Goryu
+along (or reboot). If Goryu restarts alone it runs the new passphrase while the app keeps
+the old one, and SRT Switchers fail with <code>Input/output error</code>.</li>
+<li><strong>An automatic switch from a dead SRT input takes about 13 s</strong> and may restart outputs: the
+old Switcher&#39;s FFmpeg, blocked in its read, takes 5 s to end. A copy output keeps its
+FFmpeg if the destination accepts the gap, but a shared encode is restarted, because SRS
+cuts its publish after 5 s. An SRT encoder that dies without closing takes about 5 s more,
+which can pass Goryu&#39;s 10 s wait for a publisher and restart the outputs too (calculated,
+not observed).</li>
+</ul>
 <h2 id="a-switch-from-an-srt-input-is-cut-mid-gop">A switch from an SRT input is cut mid-GOP</h2>
-<p>The Switcher republishes the input&#39;s packets without a GOP cache, and SRS keeps none for SRT,
+<p>The Switcher republishes the input&#39;s packets without a GOP cache, and Goryu keeps none,
 so the first frames of a new SRT input after a switch start between keyframes. FFmpeg readers
 log decoder errors (for example &quot;non-existing PPS&quot;) and show broken picture until the next
 keyframe, as long as the encoder&#39;s keyframe interval (2 s is typical). RTMP inputs start on
@@ -133,12 +152,11 @@ succeeded (a few seconds) shows the server no format change, so nothing is resta
 that happened to start in between has the other input&#39;s codec headers. Workaround: restart that
 output, or wait for the first switch to settle before switching back.</p>
 <h2 id="a-standby-input-of-a-pipeline-with-backup-on-is-checked-less-than-the-on-air-one">A standby input of a pipeline with backup on is checked less than the on-air one</h2>
-<p>The Main and Backup tabs show each input&#39;s own probe, bitrate and health verdict, but the SRT
-relay&#39;s per-link health, relay link alerts and leg history are kept per pipeline, not per input:
+<p>The Main and Backup tabs show each input&#39;s own probe, bitrate and health verdict, but the SRT per-link health, SRT link alerts and leg history are kept per pipeline, not per input:
 they follow the on-air input, so they describe it only, and the SRT details modal
 shows the on-air one. A standby input has no keyframe check and no re-probe button, and a
 standby input that stops or weakens is shown on its tab only, never as a pipeline alert.
-Workaround: switch to the input to see its relay links, or watch its tab&#39;s dot.</p>
+Workaround: switch to the input to see its SRT links, or watch its tab&#39;s dot.</p>
 <h2 id="a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</h2>
 <p>SRS can list a stream as publishing at its normal rate while sending <strong>no media to
 anything that plays it</strong>: a player gets the handshake and the play status, then
@@ -153,23 +171,16 @@ pipeline&#39;s outputs stayed red (&quot;ffprobe did not detect a readable media
 It repeated on every full restart, on a different input each time, and not when the
 publishers alone were restarted.</li>
 </ul>
-<p>Bunryu now <a href="/projects/bunryu/docs/operations/reliability/#streams-srs-receives-but-does-not-serve">finds it and reconnects the publisher</a>:
-the input shows a <code>stream-not-served</code> alert, and its publisher (an RTMP encoder, the relay&#39;s
-publish of an SRT input, an output feeding the input, a shared encode) is disconnected so
-that it publishes again.
-Disconnecting the stuck publisher cleared it within 5 s in a test, and readers waiting
-on the stream were then served without a restart. Workaround when that does not happen
-(an encoder that does not reconnect by itself, or 3 reconnects that did not help): restart the encoder, or the output that feeds the input; for a shared
-encode, stop every output of the pipeline, wait about 20 s until the encode stops, then
-start them again. The cause is a race in SRS (ossrs/srs#4449), which the pinned SRS has
-fixed except for an SRT input while its publish hook is slow, as while the server starts
-(<a href="/projects/bunryu/docs/reference/design-decisions/#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">what is still at risk</a>).</p>
+<p>The cause is a race in SRS (ossrs/srs#4449), which the pinned SRS 7.0 has fixed for RTMP;
+SRT does not go through SRS. Bunryu no longer checks for it. If it is seen again, ending the
+publisher&#39;s session cures it: restart the encoder, or the output that feeds the input; for a
+shared encode, stop every output of the pipeline, wait about 20 s until the encode stops,
+then start them again. How to recognise it:
+<a href="/projects/bunryu/docs/reference/design-decisions/#the-stuck-stream-check-was-removed-srs-70-fixes-the-race">the design record</a>.</p>
 <p>Details in
 <a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-11-30-srs-accepts-publisher-but-serves-no-media.md">the 2026-11-30 report</a>
 and
-<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-10-25-shared-encode-unreadable-youtube-outputs-failing.md">the 2026-10-25 one</a>,
-and in
-<a href="/projects/bunryu/docs/reference/design-decisions/#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">the design decision</a>.</p>
+<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-10-25-shared-encode-unreadable-youtube-outputs-failing.md">the 2026-10-25 one</a>.</p>
 <h2 id="srs-srt_to_rtmp-damages-audio-and-video-avoided-not-used">SRS <code>srt_to_rtmp</code> damages audio and video (avoided, not used)</h2>
 <p>SRS&#39;s native <code>srt_to_rtmp</code> remuxes an SRT publish into the RTMP layer so it can
 be played back over RTMP. Testing on SRS 6.0-r2 found:</p>
@@ -185,40 +196,15 @@ every audio PES packet (tested with MP2; AC-3 and Opus fail the same codec
 check).</li>
 </ul>
 <p>These were not tested again on the pinned SRS 7.0.</p>
-<p><strong>How it&#39;s avoided:</strong> <code>srt_to_rtmp</code> is turned <strong>off</strong> in <code>srs.conf</code>.</p>
+<p><strong>How it&#39;s avoided:</strong> SRT inputs never reach SRS, which has no SRT server configured.</p>
 <ul>
-<li>SRT inputs stay in the native SRT/MPEG-TS domain and are pulled back over SRT,
+<li>Goryu serves them as they came, over SRT,
 which keeps every audio track and the original timestamps.</li>
 <li>Wherever RTMP is needed, FFmpeg does the conversion.</li>
 <li>The HLS preview is generated by the app&#39;s own FFmpeg, not by SRS&#39;s native HLS.</li>
 <li>RTMP inputs are unaffected and are pulled over RTMP.</li>
 </ul>
 <p>See <a href="/projects/bunryu/docs/reference/design-decisions/#keep-srss-srt_to_rtmp-off-ffmpeg-converts-srt-inputs">Design decisions</a>.</p>
-<h2 id="srs-logs-srts_broken-errors-for-every-srt-play-disconnect-including-clean-ones">SRS logs <code>SRTS_BROKEN</code> errors for every SRT play disconnect, including clean ones</h2>
-<p>The SRS log fills with <code>srt serve error code=6001(SrtIo)(SRT read or write failed) : srt play recv thread : ... socket status=SRTS_BROKEN</code> at a steady background rate.
-This is expected noise, not an incident: it fires on <strong>every</strong> teardown of an SRT
-play (pull) connection — including the ffprobe media check this app runs when a
-publisher connects to an SRT input, and its retries every
-<code>FFPROBE_FAILED_REFRESH_MS</code> while that probe keeps failing — not just on
-genuine connection failures.</p>
-<p>Confirmed in SRS 6.0 source (<code>src/app/srs_app_srt_conn.cpp</code>,
-<code>src/protocol/srs_protocol_srt.cpp</code>): <code>SrsMpegtsSrtConn::cycle()</code> logs at
-<code>srs_error()</code> for any non-success return from the play loop, with no branch for
-&quot;peer closed cleanly&quot; vs. &quot;connection broke&quot; — and the SRT recv thread treats any
-non-timeout <code>read()</code> result (including a normal peer disconnect) as a hard error
-that propagates up to that log call. <code>check_error()</code> just stringifies whatever
-<code>srt_getsockstate()</code> reports at that instant, and libsrt sets a torn-down read-side
-socket to <code>SRTS_BROKEN</code> regardless of how gracefully the peer closed.</p>
-<p>By its source, SRS 7.0 logs this disconnect as a warning, <code>srt client disconnect peer. ret=6001</code>, instead of an error, and a pull it ends itself because the publisher has gone
-as <code>srt serve error code=6011(SrtSourceDisconnected)</code>. Neither was observed on Bunryu.</p>
-<p><strong>No client-side fix exists.</strong> SRT socket options like <code>linger</code> only affect
-how the <em>closing side</em> waits to flush unsent data — since ffprobe is a
-receive-only client, they don&#39;t change what SRS observes or logs. This was
-verified by adding <code>&amp;linger=1</code> to the ffprobe pull URL and confirming SRS still
-logged <code>SRTS_BROKEN</code> on every probe close. Fixing this would require patching
-and rebuilding SRS itself.</p>
-<p><strong>Mitigation:</strong> filter <code>SRTS_BROKEN</code> / <code>srt play recv thread</code> lines out of log
-monitoring/alerting rather than treating them as incidents.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/3-operations/5-known-issues.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/operations/reliability/"><div class="text-muted caption">Previous</div><div class="font-semibold">Reliability</div></a>
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/operations/security-review/"><div class="text-muted caption">Next</div><div class="font-semibold">Security review</div></a>

@@ -86,7 +86,7 @@
 <pre><code class="language-bash">npm install
 npm run dev-install   # downloads SRS and pinned FFmpeg into ./objs
 </code></pre>
-<p>The relay lives in the sibling <code>../goryu</code> repo in development (and in
+<p>Goryu, the SRT server, lives in the sibling <code>../goryu</code> repo in development (and in
 <code>live-miracles/goryu</code> releases for production installs). Rerunning
 <code>npm run dev-install</code> refreshes that repo when it has no local changes and
 rebuilds <code>./objs/goryu</code>.</p>
@@ -103,8 +103,8 @@ Stop any separately running development instance first, and run <code>npm run de
 if the media binaries are missing. The control plane uses <code>bunryu.json</code>&#39;s <code>port</code>.</p>
 <p>For separate terminals, <code>npm run srs</code> and <code>npm run goryu</code> still start the media
 servers individually. <code>npm run goryu:update</code> pulls the latest <code>../goryu</code> source
-and rebuilds <code>./objs/goryu</code>. The relay exposes a local status endpoint on the default
-<code>status_port</code> (<code>127.0.0.1:8081</code>), which the dashboard polls for relay health and
+and rebuilds <code>./objs/goryu</code>. Goryu exposes a local status endpoint on the default
+<code>status_port</code> (<code>127.0.0.1:8081</code>), which the dashboard polls for its health and
 bonded-input status.</p>
 <p><code>npm run dev</code> seeds a fresh database with the password <code>admin</code>, or
 <code>BUNRYU_DASHBOARD_PASSWORD</code> when it is set. The app itself has no default: started
@@ -136,14 +136,14 @@ instead of passing quietly. Build a partial fake in one typed factory with a sin
 <code>as unknown as RealType</code> cast, not a cast at every use, and use <code>test/helpers/http.ts</code> to drive an
 Express app in an API test.</p>
 <p><code>test/malformedInput.test.ts</code> feeds seeded random mutations of <code>ss</code> output,
-destination URLs, names, the relay config and the relay <code>/status</code> JSON to their
+destination URLs, names, the Goryu config and its <code>/status</code> JSON to their
 parsers and asserts they never throw, hang or return a malformed value. A failure
 prints the seed and input; turn it into a regression test next to the parser&#39;s own.
 Add a parser that reads text from outside the process (a new <code>ss</code>, FFmpeg, SRS or
-relay output) to that file.</p>
+Goryu output) to that file.</p>
 <p><code>scripts/test-stack.sh</code> starts an isolated local stack (its own SRS, control
 plane and fresh database, with a fake output FFmpeg) that does not touch a
-developer&#39;s own <code>npm run dev</code>. It is documented in
+developer&#39;s own <code>npm run dev</code>; <code>PORT_OFFSET</code> runs several side by side. It is documented in
 <a href="https://github.com/live-miracles/bunryu/blob/master/skills/run-bunryu/SKILL.md"><code>skills/run-bunryu/SKILL.md</code></a>.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/4-reference/2-development.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/reference/api/"><div class="text-muted caption">Previous</div><div class="font-semibold">REST API</div></a>

@@ -183,20 +183,19 @@ and <code>ffprobe</code> are left as command names.</p>
 <p>SRS values are inferred from <code>srs.conf</code>:</p>
 <ul>
 <li>RTMP pull/publish port from top-level <code>listen</code></li>
-<li>SRT pull/publish port from <code>srt_server { listen ... }</code></li>
 <li>SRS HTTP API port from <code>http_api { listen ... }</code></li>
 <li>SRS log tail path from <code>srs_log_file</code>, if present — otherwise the dashboard
 falls back to <code>journalctl -u srs.service</code> (production&#39;s <code>srs.conf</code> logs to
 console/journald instead of a file; only local dev&#39;s still sets <code>srs_log_file</code>)</li>
 </ul>
-<p>The dashboard&#39;s own log and the relay&#39;s log are always read via
+<p>The dashboard&#39;s own log and Goryu&#39;s log are always read via
 <code>journalctl -u bunryu.service</code> / <code>-u goryu.service</code> — both only
 ever log to the journal. All three require <code>bunryu.service</code>&#39;s
 <code>SupplementaryGroups=systemd-journal</code> (set by <code>server-install.sh</code>); without it,
 the Server Logs view shows no output for whichever service&#39;s journal it can&#39;t read.</p>
 <p>The control plane also writes structured diagnostics to
 <code>/var/lib/bunryu/diagnostics/</code> in production. The rotated JSONL files keep
-output starts/exits/restarts, SRS and relay transitions, input and bonded-leg
+output starts/exits/restarts, SRS and Goryu transitions, input and bonded-leg
 transitions, and FFmpeg timestamp/media-clock warnings for 30 days, because problems are often
 reported a week or more later (the last
 ffmpeg stderr tail at exit is included on the exit event; raw stderr isn&#39;t
@@ -204,16 +203,16 @@ streamed to diagnostics to keep incident volume from crowding out the window;
 timestamp warnings are aggregated as described under
 <a href="/projects/bunryu/docs/operations/reliability/#input-timestamp-fault-detection">Input timestamp fault detection</a>).
 Once per minute it also stores compact health snapshots containing SRT counters,
-leg rates/health, relay forwarding state, and FFmpeg output progress so an
+leg rates/health, and FFmpeg output progress so an
 incident can be investigated after the 24 hours the dashboard&#39;s charts cover, or after a restart, which clears them.
 The snapshots also record resource usage: per-output FFmpeg RSS/CPU and memory
 limit, CPU and RSS for the Node control plane
-(plus its V8 heap), SRS and the SRT relay (the same samples the dashboard
+(plus its V8 heap), SRS and Goryu (the same samples the dashboard
 shows, up to ~10 s old), host total/available memory and swap, host CPU %, network rates and CPU pressure
 (<code>cpuPressure</code>: the share of the last 10 s and 60 s in which a runnable task waited for a CPU,
 from <code>/proc/pressure/cpu</code>, null where the kernel has none) and the kernel&#39;s UDP counters
 (<code>udp</code>: datagrams dropped host-wide for a full receive buffer, how many since the previous
-snapshot, and the receive queue and drops of the SRS and relay SRT ingest sockets).
+snapshot, and the receive queue and drops of Goryu&#39;s SRT ingest socket).
 The snapshot also records the free space of the filesystem holding the database
 (<code>dataDisk</code>). Separately, the host resource alerts are logged on transition (see
 <a href="/projects/bunryu/docs/operations/reliability/#host-resource-alerts">Host resource alerts</a>): <code>host-memory-high</code> / <code>host-memory-critical</code>,
@@ -238,7 +237,7 @@ destination), it is replaced by <code>stderrTailSameAsPrevious: true</code>.</li
 six polls (~30 s) ends its episode, so a flickering condition is one episode. The
 dashboard shows how long ago the episode started (&quot;since 3 min ago&quot;) next to the alert.</li>
 <li><strong>Publisher address:</strong> <code>publisher-source</code> when a publisher connects, with the
-encoder&#39;s address (<code>rtmp from &lt;ip&gt;</code>, <code>srt from &lt;ip&gt;</code>, <code>srt via relay from &lt;ip&gt;:&lt;port&gt;</code>);
+encoder&#39;s address (<code>rtmp from &lt;ip&gt;</code>, <code>srt from &lt;ip&gt;:&lt;port&gt;</code>);
 the pipeline log gets the same line. A bonded input has none: its legs are logged
 as they join and leave.</li>
 <li><strong>Leg health:</strong> <code>bonded-leg-health</code> when a leg&#39;s (or a plain SRT input&#39;s) health goes
@@ -407,11 +406,11 @@ and warns when they differ. That needs nothing more from Bunryu.</li>
 <code>net.core.rmem_max</code> and <code>net.core.wmem_max</code> to 16 MB (default 212992). libsrt asks
 for a 12 MB UDP buffer per socket and the kernel caps the request at that
 ceiling; sockets that ask for nothing keep the default size. The services read it
-when they create their sockets, so a change needs a restart of SRS and goryu.
+when they create their sockets, so a change needs a restart of goryu.
 The current ceilings are shown in Settings under Server information (UDP buffer cap), and the
 ones the control plane started under are in its <code>server-started</code> diagnostics event.
-The ingest sockets are the ones to check: <code>sudo ss -uanmp</code> shows each socket&#39;s
-buffer as <code>rb</code> (24576000 for SRS on 10080 and goryu on 10081) and its drops as
+The ingest socket is the one to check: <code>sudo ss -uanmp</code> shows each socket&#39;s
+buffer as <code>rb</code> (24576000 for goryu on 10081) and its drops as
 <code>d</code>, and <code>nstat -az UdpRcvbufErrors</code> counts drops host-wide. In Docker the
 container uses the host&#39;s kernel setting; set it on the Docker host.</p>
 <h3 id="database-schema-version">Database schema version</h3>
@@ -427,9 +426,9 @@ it ask, in a terminal, &quot;Wipe it and start with an empty database? [Y/n]&quo
 <code>db.sqlite.&lt;timestamp&gt;.bak</code> copy is kept to re-create pipelines from. A database with the
 current version is kept without any prompt. A database that has tables but no stamp
 counts as another version; an empty one is stamped.</p>
-<p>Relay ports, status polling and the SRT passphrase are read from <code>goryu.json</code>, located beside <code>srs_config_path</code>.
+<p>Goryu&#39;s ports, status polling and the SRT passphrase are read from <code>goryu.json</code>, located beside <code>srs_config_path</code>.
 Its <code>publish_hook</code> (default <code>http://127.0.0.1:8082/api/goryu/on_publish</code>) is where Goryu asks whether an
-<a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-relay">SRT encoder may publish</a>; change its port together
+<a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-srt-server">SRT encoder may publish</a>; change its port together
 with <code>hook_port</code>. The app treats a missing or empty value as the default. The installer and the Docker
 entrypoint replace <code>goryu.json</code> with the repository&#39;s on every update, keeping only the passphrase.
 With a custom <code>hook_port</code>, <code>publish_hook</code> therefore goes back to port 8082 on update, and new SRT
@@ -456,17 +455,17 @@ encoders are refused until it is set again and Goryu restarted.</p>
 <tr>
 <td><code>SRT_RELEASE_TAG</code></td>
 <td><code>server-install.sh</code></td>
-<td>Relay GitHub release tag to install</td>
+<td>Goryu GitHub release tag to install</td>
 </tr>
 <tr>
 <td><code>SRT_URL</code></td>
 <td><code>server-install.sh</code></td>
-<td>Custom relay release archive URL</td>
+<td>Custom Goryu release archive URL</td>
 </tr>
 <tr>
 <td><code>SRT_SHA256</code></td>
 <td><code>server-install.sh</code></td>
-<td>Expected SHA256 for the relay archive; blank skips verification</td>
+<td>Expected SHA256 for the Goryu archive; blank skips verification</td>
 </tr>
 <tr>
 <td><code>BUNRYU_DASHBOARD_PASSWORD</code></td>

@@ -94,9 +94,8 @@ forwards every pipeline to any number of RTMP, RTMPS or SRT destinations
 process never takes down the others, stuck outputs are restarted by watchdogs,
 and every failure leaves enough evidence to explain it afterwards.</p>
 <h2 id="how-it-works">How it works</h2>
-<pre><code>OBS / ffmpeg  ──RTMP────────►  SRS (21935)  ──FFmpeg──►  YouTube / Facebook / ...
-              ──SRT─────────►  SRS (10080)  ──FFmpeg──►  rtmp:// or srt://
-              ──SRT relay───►  goryu (10081) ──► SRS
+<pre><code>OBS / ffmpeg  ──RTMP──►  SRS (21935)    ──FFmpeg──►  YouTube / Facebook / ...
+              ──SRT───►  goryu (10081)  ──FFmpeg──►  rtmp:// or srt://
 </code></pre>
 <table>
 <thead>
@@ -107,11 +106,11 @@ and every failure leaves enough evidence to explain it afterwards.</p>
 </thead>
 <tbody><tr>
 <td>SRS</td>
-<td>Ingest broker — accepts RTMP and SRT streams</td>
+<td>RTMP server: accepts RTMP inputs, and carries the shared encodes between FFmpeg processes</td>
 </tr>
 <tr>
 <td>goryu</td>
-<td>Standalone bonded SRT relay (GitHub release in prod, sibling repo in dev)</td>
+<td>SRT server: accepts plain and bonded SRT inputs and serves them to FFmpeg (GitHub release in prod, sibling repo in dev)</td>
 </tr>
 <tr>
 <td>Node.js app</td>
@@ -126,7 +125,7 @@ and every failure leaves enough evidence to explain it afterwards.</p>
 <td>Persistent state for pipelines, outputs, stream keys, settings</td>
 </tr>
 </tbody></table>
-<p>Each output is its own FFmpeg process that pulls the input from SRS over
+<p>Each output is its own FFmpeg process that pulls the input from SRS or goryu over
 loopback and pushes it to one destination, so outputs fail and recover
 independently. Outputs of a pipeline that need the same encode instead copy from
 one shared encode. See <a href="/projects/bunryu/docs/operations/reliability/">Reliability</a> for the
@@ -163,7 +162,9 @@ the tested ceiling, not a target to exceed.</p>
 </tbody></table>
 <p>Past these figures, expect host CPU/RAM/network and the number of concurrent
 FFmpeg processes (one per output, plus one per shared encode) to become the limiting factors well before the
-dashboard or API does.</p>
+dashboard or API does. SRT inputs have a
+limit of their own: <a href="/projects/bunryu/docs/getting-started/sizing/#srt-readers-have-a-ceiling">about 1.2 Gbit/s to all SRT readers</a>
+(measured on a laptop).</p>
 <p><strong>Keep almost all outputs in <code>copy</code> mode.</strong> A <code>copy</code> output remuxes the input
 without decoding it, but sending still costs CPU in proportion to the bitrate: on
 production about 4% of a vCPU per 8 Mbps output, so 100 outputs take around 4 vCPUs

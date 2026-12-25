@@ -112,6 +112,8 @@ pipeline. One with a <a href="/projects/bunryu/docs/usage/publishing/#switching-
 another pipeline&#39;s <code>swch_</code> <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Switcher stream</a> is allowed, as it may be
 deliberate: the output and that Switcher compete for the name, whichever connects first wins and the
 other retries with its back-off. The output&#39;s card says so.</p>
+<p>The card also says when the destination is a pipeline here whose input has the other
+<a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a>: it accepts the stream but does not read it.</p>
 <h2 id="watch-link">Watch link</h2>
 <p>An output can carry an optional <strong>watch link</strong>: the page where viewers watch what it
 sends, such as a YouTube watch page. The destination URL holds a stream key and cannot
@@ -189,6 +191,8 @@ measured on a GCP <code>n2</code> and depend on the content; see
 <td>Forwards each listed track; SRT destinations only, since RTMP carries a single audio track. Never shared: each output encodes on its own</td>
 </tr>
 </tbody></table>
+<p>When every input of the pipeline has the <a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> RTMP, the output
+form offers only <code>copy</code> and Track 1. A saved output with another selection keeps it.</p>
 <p>With <code>copy</code> to SRT, an audio track that the input declares but sends no data on stops the
 output from starting. The card names the track while such an input is connected: fix it on
 the encoder, or select a track.</p>
@@ -267,9 +271,10 @@ restart the encode that its other outputs use). You cannot create, edit, delete,
 and you cannot point an output at the server&#39;s internal <code>internal</code> RTMP app. They
 are not counted among your outputs.</p>
 <p><strong>In the dashboard.</strong> The pipeline&#39;s side column has a <strong>Shared encodes</strong> card
-with one row per encode, laid out like an output card: a status dot split like the SRT
-Relay&#39;s (the left half is the encode&#39;s FFmpeg, the right half the pipeline&#39;s SRS input; what is
-wrong on either side is listed under the row, and the dot is grey, with a note, while no output uses the encode), a restart button
+with one row per encode (an encode shows, grey, as soon as two outputs are configured with its
+recipe, even with all of them stopped), laid out like an output card: a status dot split like the SRT
+input card&#39;s (the left half is the encode&#39;s FFmpeg, the right half the pipeline&#39;s input; what is
+wrong on either side is listed under the row, and the dot is grey while no output uses the encode), a restart button
 (after a confirmation; its outputs reconnect), the encoding as badges (the video
 encoding unless it is <code>copy</code>, and the audio track as <code>T1</code>, <code>T2</code>, …, where <code>T1</code> is
 track 0, with <code>Ch1</code>, <code>Ch2</code>, … when one channel is sent), its uptime, how many outputs use it and how many are reading it now (&quot;2 outs · 1
@@ -282,7 +287,8 @@ draws each encode as a square dot before the pipeline&#39;s output dots, with a 
 not counted among the outputs or the problems, since the outputs reading a failed encode show
 the failure themselves. While an output&#39;s encode is not up, the
 output shows a warning (&quot;Waiting for Shared encode …&quot;, or &quot;Shared encode failed:
-…&quot;), not an error. The pipeline&#39;s &quot;N readers&quot; counts only what reads the input
+…&quot;), not an error. A warning on a running encode also shows on every output reading it, as &quot;From
+Shared encode …: …&quot;; if it calls for a restart, restart the encode, not the output. The pipeline&#39;s &quot;N readers&quot; counts only what reads the input
 itself, not outputs that read a shared encode.</p>
 <p><strong>When a shared encode fails,</strong> every output that uses it is restarted and waits
 for the encode to come back; each of them gets one History record &quot;Shared
@@ -324,11 +330,16 @@ of them reconnect at once.</li>
 starts them staggered at 200 ms intervals. An output&#39;s desired state is saved,
 so outputs that were running are started again automatically when the input
 comes back or the server restarts.</p>
+<p>In the output editor, <strong>Paste</strong> fills the form from one copied output or a destination URL, such
+as a Key Vault copy. When that names no audio setting, the destination is RTMP and an input of
+the pipeline is SRT, a form still on <code>copy</code> switches to Track 1.</p>
 <p><strong>Copy</strong> puts the pipeline&#39;s outputs on the clipboard, and <strong>Paste</strong> adds the outputs on the
 clipboard to the end of a pipeline&#39;s list, in this or another pipeline. The pasted outputs
 start stopped and the running ones are not touched, so it works at any time. An output
 whose destination URL the pipeline already uses is skipped, and a message says how many
-were added and how many skipped. An output that would publish back into the pipeline&#39;s own
+were added and how many skipped. A pasted output that names no <code>audioEncoding</code> gets <code>copy</code>,
+or Track 1 when it goes to RTMP and an input of the pipeline is SRT. An output that would
+publish back into the pipeline&#39;s own
 input (or into another pipeline that leads back to it) is added too, with a yellow line on
 its card.</p>
 <p>With many outputs, use the tabs and the bar above the list. <strong>All</strong>, <strong>Active</strong> and
@@ -345,7 +356,12 @@ happening to the stream: the same destination as another output, a destination t
 publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on another pipeline&#39;s Switcher stream (it competes with that pipeline&#39;s Switcher for the name; use its Main or Backup input unless that is deliberate), a track selection the
 input cannot supply (an RTMP input has one audio track; an SRT input may have fewer than you
 chose), an audio channel the selected track does not have (the output is silent), an audio track with no data on an SRT output with copy audio (it cannot start), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
-jitter), and an output that was stopped after repeated failed attempts (the one line such an output shows: after how many attempts, to check the link and stream key, update the output and start it again, then its last error; it has no red error line and no time, which are in its History). Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
+jitter), and an output that was stopped after repeated failed attempts (the one line such an output shows: after how many attempts, to check the link and stream key, update the output and start it again, then its last error; it has no red error line and no time, which are in its History). Advice that follows from an
+<a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> shows before an encoder connects; with a backup input it
+covers both inputs, so a switch brings no surprise, and names the input when the two types differ
+(the Track 1 hint shows only when neither is SRT). Advice about audio tracks and channels needs
+the on-air input connected.
+Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
 on the <strong>Overview</strong>, get a yellow outline (a stopped output is a grey dot with the outline
 instead of the dash), and the lines are listed in the dot&#39;s hover text and in the Overview&#39;s
 Issues column. It does not tint the card or change a colour, and it is not in the pipeline
@@ -422,7 +438,7 @@ show it as a grey dot with a yellow outline.
 Under a known error or warning (connection refused, a rejected stream key, an
 unresolvable host, a failed SRT handshake, an output falling behind realtime) the card
 adds an info icon to the line; hover or focus it for a &quot;Hint:&quot; with what to check first.
-The input&#39;s and the relay&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
+The input&#39;s and the SRT input card&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
 it has no advice for is shown as is.
 The card&#39;s status dot says the same on hover: every error and warning on the card,
 without the advice (the dot only gets the yellow outline). A yellow dot always has a line on the card (for example &quot;Output bitrate is
@@ -435,13 +451,12 @@ pipeline list. Each pipeline is a card in the sidebar&#39;s groups and order, wi
 for its input and a small dot for each of its outputs: green is running, yellow a warning,
 red with a ring failed, and hollow stopped. A yellow outline round a dot means the output has
 advice (see above), including one stopped after repeated failures, which is then a filled grey
-dot. The input dot also shows the SRT relay&#39;s warning
-or error (an unstable or lost leg, interval alerts such as dropped packets or loss, or the
-relay unable to reach SRS), even while no stream is live yet. Hover a dot for its name and
-every error and warning on it, as the pipeline list&#39;s hover does; the relay&#39;s
-forward to SRS is listed under its own heading on the input dot. A card with a warning or an error has a coloured border, and a pipeline with
+dot. The input dot also shows the SRT link&#39;s warning
+or error (an unstable or lost leg, interval alerts such as dropped packets or loss), even
+while no stream is live yet. Hover a dot for its name and
+every error and warning on it, as the pipeline list&#39;s hover does. A card with a warning or an error has a coloured border, and a pipeline with
 many outputs shows them as a block with its warning and failure counts.</p>
-<p>When SRS has refused publishers in the last five minutes, one red <strong>Rejected publishers</strong>
+<p>When SRS or the SRT server has refused publishers in the last five minutes, one red <strong>Rejected publishers</strong>
 card with their number sits above the pipelines (on both tabs); click it to open the Overview,
 where the list is under the pipelines. The top line counts inputs and outputs across every
 pipeline. The <strong>All</strong>, <strong>Active</strong> and <strong>Issues</strong> tabs narrow the cards, as on the Overview:
@@ -455,7 +470,7 @@ tab, so Status can stay on a second screen. About 500 outputs in the shape of 10
 set scrolls.</p>
 <h3 id="events">Events</h3>
 <p>The clock icon in the navbar opens <strong>Server Logs</strong>. Its <strong>Events</strong> table lists what just
-happened across every pipeline: inputs going online or offline, probe and relay errors,
+happened across every pipeline: inputs going online or offline, probe and SRT input errors,
 each output&#39;s crashes, watchdog restarts, warnings, starts and stops, and the Server
 events (SRS, Goryu and host alerts). Like the log tails below it, it reads from the oldest
 event at the top to the newest at the bottom, opens scrolled to the newest, and scrolls
@@ -464,7 +479,7 @@ line; <strong>Show full log</strong> opens the rest. The filter narrows the tabl
 the server, and a pipeline&#39;s name opens that pipeline. It shows the latest 50 events the
 server still has (an output keeps its last 10 History records and a pipeline its last 100
 lines), loads when you open the page or press Refresh, and does not update itself.</p>
-<p>Below the events are the log tails of the dashboard, SRS and the relay, and <strong>Refused RTMP
+<p>Below the events are the log tails of the dashboard, SRS and Goryu, and <strong>Refused RTMP
 connections</strong>: what the
 <a href="/projects/bunryu/docs/reference/design-decisions/#limit-rtmp-connections-per-source-address-with-nftables">per-source connection limit</a>
 turned away since the server booted, with the time and the source address (<code>SRC=</code>). At most
@@ -472,7 +487,7 @@ a few lines a minute are written, so it shows who was refused, not how often. It
 empty.</p>
 <h3 id="support-bundle">Support bundle</h3>
 <p><strong>Download support bundle</strong>, at the top of Server Logs, saves one <code>.tar.gz</code> for the developers to
-explain a failure: the diagnostics, the logs of the dashboard, SRS, the relay and the kernel, the
+explain a failure: the diagnostics, the logs of the dashboard, SRS, Goryu and the kernel, the
 pipelines and outputs with their Histories and pipeline logs, a snapshot of the server
 and the last 24 hours of its CPU, memory and network and of the SRT links&#39; losses
 (<a href="/projects/bunryu/docs/reference/api/#support-bundle">full contents</a>). It can be downloaded while streams
@@ -485,7 +500,7 @@ breaks off saves nothing: press the button again.</p>
 <h3 id="alert-sound">Alert sound</h3>
 <p>The dashboard beeps for 5 s when something goes wrong that needs attention: an output
 crashes or is restarted by a watchdog, an input goes offline while its outputs are
-running, a pipeline raises an error alert, the server, SRS or the SRT relay becomes
+running, a pipeline raises an error alert, the server, SRS or the SRT server becomes
 unreachable, or the host&#39;s memory or disk reaches 90%. It beeps when the problem appears, not while it lasts, and an output that
 keeps failing beeps only when it starts failing. Warnings and the host CPU alert do not
 beep (nor does a host warning at 70%); the host alerts are banners across the top and rows in

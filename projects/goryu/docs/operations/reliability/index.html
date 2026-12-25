@@ -110,7 +110,7 @@ instead of backing off. It also means <code>retryFailures</code> can stay above 
 <code>lastError</code>, and the retry count is <code>retryFailures</code> in the
 <a href="/projects/goryu/docs/reference/status-api/">status API</a>.</p>
 <h2 id="duplicate-publishers">Duplicate publishers</h2>
-<p>A second connection with a streamid that is already active waits up to 5 s:</p>
+<p>A second connection with a streamid that is already active waits up to 6 s:</p>
 <ul>
 <li>if the existing session&#39;s input has been silent for 5 s, it is treated as
 stale, force-closed (only that session), and the new publisher takes over
@@ -119,7 +119,9 @@ stale, force-closed (only that session), and the new publisher takes over
 (<code>Duplicate publisher rejected for active streamid=...</code>).</li>
 </ul>
 <p>This lets an encoder that crashed and reconnected recover quickly, without
-letting a second encoder hijack a stream that is still flowing.</p>
+letting a second encoder hijack a stream that is still flowing. The wait is a second longer
+than the stale limit, so an encoder that reconnects right after a crash outlasts its own old
+session.</p>
 <h2 id="publish-hook">Publish hook</h2>
 <p>With <a href="/projects/goryu/docs/usage/configuration/#publish-hook"><code>publish_hook</code></a> set, every new publisher
 waits for the hook&#39;s answer before it claims its streamid, so a refused one never waits as
@@ -189,12 +191,14 @@ when its publisher goes away. The next publisher of the stream, whether it recon
 <li><strong>Too slow.</strong> libsrt drops what has waited in a reader&#39;s send buffer for over a second (or
 the reader&#39;s latency, if longer). A reader that loses packets that way without a pause for
 10 s is closed. The buffer holds 8192 packets, more than a second of anything up to about
-80 Mbit/s, so it runs out of room only for a reader that turned the dropping off
+80 Mbit/s in packets of 1316 bytes, so it runs out of room only for a reader that turned the dropping off
 (<code>tlpktdrop=0</code>); that counts as losing packets too.</li>
 <li><strong>Frozen.</strong> A reader process that is stopped answers nothing, and libsrt drops the connection
 after 5 s (<code>reason=disconnected</code>). One that runs but no longer reads first fills its own
 receive buffer (8192 packets by default, about 9 s at 10 Mbit/s) and only then becomes too slow,
-so at that rate it is closed after about 20 s.</li>
+so at that rate it is closed after about 20 s. One that starts to read again sooner has a gap, and
+if the gap is longer than its receive buffer its own libsrt drops the connection: it has to
+reconnect.</li>
 <li><strong>Limit.</strong> 512 readers in total, in a table of their own, so they never take a publisher&#39;s
 place. One more is accepted and closed at once.</li>
 </ul>
@@ -233,7 +237,7 @@ with plain input:</p>
 </thead>
 <tbody><tr>
 <td>Lost by the healthy readers</td>
-<td>nothing</td>
+<td>nothing while the CPU kept its speed, see below</td>
 </tr>
 <tr>
 <td>CPU of Goryu</td>
@@ -241,7 +245,7 @@ with plain input:</p>
 </tr>
 <tr>
 <td>Memory</td>
-<td>about 100 MB, and 220 MB at most after a takeover</td>
+<td>about 100 MB, and 255 MB at most after a takeover; it then stays level</td>
 </tr>
 <tr>
 <td>Threads</td>
@@ -254,8 +258,18 @@ streams, from one thread. On that laptop it was busy at about 1.2 Gbit/s in tota
 at 10 Mbit/s); at 1.6 Gbit/s every reader of every stream lost packets. Smaller packets
 than the usual 1316 bytes lower the limit, since the cost is per packet. Watch that thread
 (<code>SRT:SndQ</code> in <code>top -H</code>) before you go beyond what is tested.</li>
+<li><strong>A hot CPU lowers the limit.</strong> The same test on that laptop, when heat had cut its clock
+from 3.4 to about 2.5 GHz, kept that thread at 90 to 100 % of a core. In one run every reader lost
+1.5 % of the packets, in others all of them fell behind and were closed as too slow. v4.0.0 did the
+same. So 1 Gbit/s has no margin on such a CPU: stay well below it on a machine that may
+throttle, or on a slower one.</li>
+<li><strong>Keep some CPU free.</strong> When other programs take all of it, that thread is late and libsrt
+drops packets of every reader, far below the limit above. With 8 busy loops on 8 threads a
+stream to 51 readers at 10 Mbit/s lost hundreds of packets per reader when the loops ran in Goryu&#39;s
+own container, and none when they ran in another one. So run transcoders in a service or
+container of their own, not in Goryu&#39;s.</li>
 <li><strong>A takeover comes as a burst.</strong> What the new publisher sent while it waited for the
-stream, up to 5 s, goes to the readers all at once. With about 100 readers at 10 Mbit/s,
+stream, up to 6 s, goes to the readers all at once. With about 100 readers at 10 Mbit/s,
 a burst of up to 2 s arrived whole or nearly so (at most 126 packets missing); of 4.5 s about 2 s was
 lost. The readers of another stream lost nothing. The burst also sets the memory: a
 reader&#39;s buffer keeps the size it reached, up to about 6 MB each in that case.</li>
@@ -282,7 +296,7 @@ setting the system clock (an NTP step at boot, a VM resuming) does not delay a r
 by the length of the step or make a flowing stream look stale. The timestamps in the
 <a href="/projects/goryu/docs/reference/status-api/">status API</a> (<code>startedAtMs</code>, <code>updatedAtMs</code>,
 <code>lastPacketAt</code> and the like) are wall clock, so they do step with it.</p>
-<p>Each session wakes from its receive every 100 ms (<code>SRTO_RCVTIMEO</code>) even
+<p>Each session wakes from waiting for its input every 100 ms even
 when the encoder sends nothing, then re-checks whether it was closed. Up to v3.2.1
 it blocked until data arrived, and that made takeover impossible for a <strong>bonded</strong>
 encoder: libsrt defers <code>srt_close()</code> on a group while another thread is receiving
@@ -292,12 +306,19 @@ legs stayed connected (reproduced on v3.2.1 with a bonded caller that stays
 connected and sends nothing). A plain socket was not affected. The wake-up also
 refreshes the stream&#39;s counters, so a silent stream still shows legs joining and
 leaving in the status API.</p>
-<p>The timeout also bounds a stall on a <strong>bonded</strong> input. libsrt 1.5.6 can miss that a
-group&#39;s next packet is due, and then looks again only when another packet arrives or
+<p>That limit also bounds a stall on a <strong>bonded</strong> input. libsrt 1.5.6 can miss that a
+group&#39;s next packet is due, and then says so only when another packet arrives or
 the receive is called again. While an encoder sends, that takes milliseconds. When it
-pauses or stops, up to its latency&#39;s worth of packets can wait for the timeout, about
+pauses or stops, up to its latency&#39;s worth of packets can wait for it, about
 100 ms. With the 1000 ms of v3.8.0 and earlier they came a second late, or were lost if
 the encoder disconnected first. A plain input is not affected.</p>
+<p>When a leg of a bonded input <strong>closes</strong>, Goryu still reads what that leg had brought, so a
+main/backup group loses nothing when its main leg closes. Those packets come in steps of up to
+100 ms, as above. Up to v4.0.0 they were lost, up to a second of them at 1000 ms of latency, and
+the session used a whole core until libsrt had removed the leg: about 2 s, or a minute if the
+encoder fell silent at that moment. The cause is libsrt&#39;s blocking receive, which skips a closed
+leg yet is woken by it over and over. So Goryu receives from a group without blocking and waits
+on an epoll of its own.</p>
 <h2 id="log-volume">Log volume</h2>
 <p>libsrt&#39;s own log level is set to errors only at startup, so its per-packet
 diagnostics (for example receive-queue pressure warnings under sustained loss)
@@ -313,22 +334,19 @@ failure impossible for libsrt&#39;s lines, whatever triggers the next burst. Gor
 own lines are not capped: they come once per connection or per downstream retry.
 Callers that fail the handshake (<a href="#rejected-handshakes">below</a>), publishers refused by
 the <a href="#publish-hook">publish hook</a>, a hook that fails before a reconnect, errors on the publisher,
-reader and status ports (3 lines a minute each) and <a href="#readers">readers</a> are the exceptions,
+reader and status ports (3 lines a minute each), publishers that left before they were accepted
+(3 a minute) and <a href="#readers">readers</a> are the exceptions,
 and have their own limits. Every limit counts what it left out in a line of that form, within
 about a second of the window&#39;s end, and at shutdown.</p>
 <h2 id="refused-srt-options">Refused SRT options</h2>
 <p>Every SRT option Goryu applies is checked, and a refusal stops the relay at
 startup. An earlier version ignored libsrt&#39;s refusal of a too-short passphrase, so
 a configured but invalid passphrase left the whole relay, input and output,
-running without encryption and accepting callers that sent none. The options of the
-<a href="/projects/goryu/docs/usage/configuration/#command-line">two-URI command line</a> are checked before
-libsrt sees them, for both URIs: a latency of <code>abc</code> used to be read as 0, which libsrt
-accepts.</p>
+running without encryption and accepting callers that sent none.</p>
 <p>The downstream connection&#39;s options are applied again on every connect, so a refusal
 there cannot stop the relay: that connect fails with <code>output socket: libsrt rejected option &lt;name&gt;</code> (the name, never the value), the stream&#39;s <code>lastError</code> says the same,
 and the connect is retried with the usual <a href="#downstream-retry">backoff</a>. This includes
-the streamid, which libsrt takes at 512 bytes at most: a longer one in the downstream
-URI, used for a publisher that sets none, used to be ignored and published to no stream.</p>
+the streamid.</p>
 <h2 id="status-endpoint">Status endpoint</h2>
 <p>The status HTTP server runs on its own thread and binds to <code>127.0.0.1</code> only.
 It never calls libsrt: it copies state that the session threads already
@@ -345,6 +363,8 @@ with <code>Status client sent no request within 2 s, dropped</code> (at most 3 s
 minute, then a count). Before that limit a single idle local connection stopped the
 endpoint, and <code>SIGTERM</code> did not stop the relay within 13 s, because shutdown joins
 the status thread.</p>
+<p>If the port is taken at startup, Goryu says <code>status bind :&lt;port&gt; failed: ...</code> and runs without
+the status API: the streams matter more.</p>
 <p>When the host leaves the relay no file descriptor for a client, the log and <code>lastError</code>
 say <code>status accept(): Too many open files</code>. The endpoint tries again every 100 ms and
 answers once one is free.</p>
@@ -356,7 +376,8 @@ so you can block the address:</p>
 </code></pre>
 <ul>
 <li><code>peer</code> is the caller&#39;s address and port, <code>streamid</code> what it asked for (empty if
-none, and cleaned of control characters like every log line).</li>
+none, and cleaned like every log line: a control character or a byte that is not UTF-8 is
+written as <code>?</code>).</li>
 <li><code>reason=passphrase</code>: the key exchange failed (a wrong passphrase).
 <code>reason=encryption</code>: one side encrypts and the other does not (a caller with no
 passphrase; also a caller that sends one to a Goryu whose <code>passphrase</code> is empty).
@@ -377,7 +398,7 @@ unlogged; the lines that are written still name distinct callers one at a time,
 and a rule that bans on the first line is not affected. Restrict who can reach
 the UDP port at the edge when guessing is a real concern.</li>
 <li>If libsrt cannot install the listen callback at startup, Goryu logs
-<code>srt_listen_callback: ...</code> and runs without these lines.</li>
+<code>srt_listen_callback: ...</code> and exits.</li>
 </ul>
 <p>A fail2ban filter for a systemd journal (<code>/etc/fail2ban/filter.d/goryu.conf</code>):</p>
 <pre><code>[Definition]

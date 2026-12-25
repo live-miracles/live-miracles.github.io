@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Status API — Goryu</title>
-    <meta name="description" content="Goryu serves a JSON snapshot of every active or recently active stream on 127.0.0.1:&lt;status_port&gt;. The port is loopback only and is not reachable from other hosts. Any request returns the snapshot. Th" />
+    <meta name="description" content="Goryu serves a JSON snapshot of every stream that has a publisher on 127.0.0.1:&lt;status_port&gt;. The port is loopback only and is not reachable from other hosts. Any request returns the snapshot. The fie" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/reference/status-api/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Status API — Goryu" />
-    <meta property="og:description" content="Goryu serves a JSON snapshot of every active or recently active stream on 127.0.0.1:&lt;status_port&gt;. The port is loopback only and is not reachable from other hosts. Any request returns the snapshot. Th" />
+    <meta property="og:description" content="Goryu serves a JSON snapshot of every stream that has a publisher on 127.0.0.1:&lt;status_port&gt;. The port is loopback only and is not reachable from other hosts. Any request returns the snapshot. The fie" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/reference/status-api/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -81,7 +81,12 @@
                 <ul class="caption"><li><a href="/projects/goryu/docs/reference/status-api/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Status API</a></li><li><a href="/projects/goryu/docs/reference/architecture/" class="link-quiet hover:text-ink block py-1 text-muted">Architecture</a></li><li><a href="/projects/goryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li></ul>
               </div>
             </nav></div>
-              <div class="min-w-0"><article class="readme min-w-0"><p>Goryu serves a JSON snapshot of every active or recently active stream on
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#rates">Rates</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#serve-mode">Serve mode</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>Goryu serves a JSON snapshot of every stream that has a publisher on
 <code>127.0.0.1:&lt;status_port&gt;</code>. The port is loopback only and is not reachable from
 other hosts. Any request returns the snapshot. The field names, their order and when each
 is <code>null</code> are pinned by <code>tests/unit/test_status_json.c</code>, because Bunryu mirrors them:</p>
@@ -91,20 +96,22 @@ is <code>null</code> are pinned by <code>tests/unit/test_status_json.c</code>, b
 thread) sample libsrt at most once per second and write the results into shared
 state; the status thread only copies that state (see
 <a href="/projects/goryu/docs/reference/architecture/">Architecture</a>).</p>
-<p>The response is compact (no pretty-printing). Pipe it through <code>jq</code> or
+<p>A byte that is not UTF-8, in a streamid say, appears as U+FFFD, so the response is always valid
+JSON. The response is compact (no pretty-printing). Pipe it through <code>jq</code> or
 <code>python3 -m json.tool</code> to read it by eye.</p>
 <p>Top-level fields:</p>
 <ul>
 <li><code>pid</code>, <code>startedAtMs</code>, <code>updatedAtMs</code>: process identity and snapshot timing</li>
 <li><code>lastError</code>: the most recent process-level error, if any</li>
 <li><code>activeStreamIds</code>: streamids with a currently connected input</li>
-<li><code>streamStates</code>: one entry per known stream (see below); entries can briefly
-outlive <code>activeStreamIds</code> while a session is tearing down</li>
+<li><code>streamStates</code>: one entry per stream in <code>activeStreamIds</code> (see below). It goes when its session
+ends. A publisher without a streamid is forwarded but not listed</li>
 <li><code>waitingReaders</code>: only in <a href="#serve-mode">serve mode</a></li>
 </ul>
 <p>Each <code>streamStates[]</code> entry:</p>
 <ul>
-<li><code>streamId</code>, <code>inputActive</code>, <code>outputConnected</code></li>
+<li><code>streamId</code>, <code>inputActive</code> (always <code>true</code>: a stream without a publisher has no entry),
+<code>outputConnected</code></li>
 <li><code>retryFailures</code>: failed downstream attempts (connect or send) since the downstream
 last stayed connected for 10 s; it can be above 0 while <code>outputConnected</code> is <code>true</code></li>
 <li><code>forwardedPackets</code>, <code>forwardedBytes</code>, <code>lastPacketAt</code>, <code>lastInputPacketAt</code>:
@@ -144,10 +151,10 @@ bonded group socket&#39;s own <code>srt_bstats</code> never fills that field in,
 real bonded input this is derived as the max <code>latencyMs</code> across <code>legs[]</code>
 instead (see below) — no extra libsrt call needed either way.</li>
 <li><code>bandwidthMbps</code>, <code>recvRateMbps</code>, <code>belatedTotal</code>, <code>belatedAvgMs</code>,
-<code>undecryptTotal</code>, <code>reorderDistance</code>, <code>rcvBufMs</code>: estimated capacity, actual
-receive rate, packets dropped for arriving past their delivery deadline
+<code>undecryptTotal</code>, <code>reorderDistance</code>, <code>rcvBufMs</code>: estimated capacity,
+<a href="#rates">receive rate</a>, packets dropped for arriving past their delivery deadline
 (count + average lateness), decryption failures, reordering, and
-receive-buffer occupancy (ms) — all read straight from the same
+receive-buffer occupancy (ms) — all from the same
 <code>srt_bstats</code> call as the fields above. <strong>Only populated for a non-bonded
 input</strong> (<code>null</code> otherwise): like <code>latencyMs</code>, a bonded group&#39;s own
 <code>srt_bstats</code> never fills these in, and there was no reasonable per-leg
@@ -197,10 +204,15 @@ Goryu makes to the output (from <code>srt_bstats</code>&#39; <code>msRcvTsbPdDel
 as <code>input.latencyMs</code>); Goryu with a config file requests
 <code>latency=200</code> here vs. <code>latency=240</code> on the bonded input listener</li>
 <li><code>bandwidthMbps</code>, <code>sendRateMbps</code>, <code>undecryptTotal</code>, <code>sndBufMs</code>: capacity,
-actual send rate, decryption failures, and send-buffer occupancy (ms) —
+<a href="#rates">send rate</a>, decryption failures, and send-buffer occupancy (ms) —
 the output socket is never a group, so these are populated after the first
 successful output stats sample while connected</li>
 </ul>
+<h3 id="rates">Rates</h3>
+<p><code>recvRateMbps</code> and <code>sendRateMbps</code> are the rate between the last two samples, about a second,
+with SRT, UDP and IP headers and retransmissions included. It is 0 for a link that carries nothing.
+The first sample of a connection has the average since it began. (Up to v4.0.0 every sample had
+that average, so after hours a dead link still showed nearly its full rate.)</p>
 <p>Example response for a stream bonded over two legs (reformatted here for
 readability — the actual response is one compact line):</p>
 <pre><code class="language-json">{

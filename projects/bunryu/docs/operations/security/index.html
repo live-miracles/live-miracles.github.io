@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#authentication">Authentication</a></li>
+                <li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-encoders-are-checked-at-the-srt-server">SRT encoders are checked at the SRT server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#authentication">Authentication</a></li>
               </ol>
             </details><article class="readme min-w-0"><p><strong>Dashboard/API auth is intentionally simple.</strong> It&#39;s a single shared password
 (see <a href="#authentication">Authentication</a>) behind a session cookie — no
@@ -189,29 +189,28 @@ keys removed (see <a href="/projects/bunryu/docs/operations/configuration/#key-v
 <li><strong>Hooks:</strong> <code>/api/srs/*</code> and <code>/api/goryu/*</code> are served only on <code>127.0.0.1:&lt;hook_port&gt;</code>;
 client IPs in hook bodies must be IP literals, so a request cannot forge log lines.</li>
 </ul>
-<p><strong>RTMP/SRT ingest ports (21935, 10080, 10081) are different</strong> — encoders
+<p><strong>RTMP/SRT ingest ports (21935, 10081) are different</strong> — encoders
 have to reach them. The recommended setup opens them only to the encoders&#39; IPs in the
 cloud firewall (see <a href="/projects/bunryu/docs/getting-started/install/#firewall-ports">Firewall ports</a>),
-and they&#39;re also hardened at the SRS/relay layer:</p>
+and they&#39;re also hardened at the SRS and Goryu layer:</p>
 <ul>
-<li>SRT (<code>10080</code>, <code>10081</code>) requires a passphrase, checked at the handshake
-before a connection is accepted at all. It can be replaced from Settings; see
-<a href="/projects/bunryu/docs/getting-started/install/#srs-and-srt-relay-config">SRS and SRT relay config</a>.</li>
-<li>Every publish attempt (RTMP or SRT) is checked against a per-pipeline
-stream key via SRS&#39;s <code>on_publish</code> hook; unknown keys (a typo, or the old key of a
+<li>SRT (<code>10081</code>) requires a passphrase, checked at the handshake
+before a connection is accepted at all. The port Goryu serves the inputs on (<code>10008</code>) needs
+none, and listens on <code>127.0.0.1</code> only. The passphrase can be replaced from Settings; see
+<a href="/projects/bunryu/docs/getting-started/install/#srs-and-srt-server-config">SRS and SRT server config</a>.</li>
+<li>Every publish attempt is checked against a per-pipeline
+stream key via SRS&#39;s <code>on_publish</code> hook (RTMP) or Goryu&#39;s <code>publish_hook</code> (SRT); unknown keys (a typo, or the old key of a
 regenerated or deleted pipeline), and any app other than
 <code>live</code>, are rejected before any restream starts. Regenerating a pipeline&#39;s key, or
-deleting the pipeline, also disconnects whoever still publishes on the old key. A pipeline
+deleting the pipeline, also disconnects whoever still publishes RTMP on the old key. A pipeline
 with backup on also takes <code>back_&lt;key&gt;</code>, with the same secret, and <code>swch_&lt;key&gt;</code>, the Switcher
 stream, only from this host (any local publisher, not only the Switcher: see the
 <a href="/projects/bunryu/docs/operations/security-review/#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">security review</a>);
 with backup off those two names are refused (see
 <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Backup input</a>).</li>
-<li>SRT through the relay (<code>10081</code>) is checked against the same keys at the relay, through
-Goryu&#39;s <code>publish_hook</code> (see <a href="#srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</a>).</li>
-<li><code>on_play</code> rejects any playback request not from loopback, so the public
-ports are ingest-only — nothing can pull a stream back out through SRS
-directly.</li>
+<li>SRS&#39;s <code>on_play</code> rejects any playback request not from loopback, and Goryu&#39;s public port
+takes publishers only, so the public ports are ingest-only: nothing can pull a stream back
+out through them.</li>
 <li>RTMP listens on a non-default port (<code>21935</code>, not <code>1935</code>) to cut down on
 generic scanner noise.</li>
 <li>Rejected publish/play attempts are logged with the attempted stream name, cut
@@ -223,13 +222,10 @@ but this app does not install fail2ban; see <a href="/projects/bunryu/docs/refer
 plus one aggregate &quot;Unrecognized&quot; row per protocol for empty or non-key
 stream names. The row shows how many distinct names it combines (counted by
 an in-memory hash, capped at 100); names are never shown or stored.
-Outside <code>on_play</code> rejections are listed too, marked &quot;Play request&quot;: a <code>#!::</code>
-SRT stream id without <code>m=publish</code> is a play request to SRS, so an encoder
-sending one to port 10080 lands there rather than in <code>on_publish</code>.</li>
+Outside <code>on_play</code> rejections are listed too, marked &quot;Play request&quot;.</li>
 </ul>
-<h3 id="srt-encoders-are-checked-at-the-relay">SRT encoders are checked at the relay</h3>
-<p>SRS sees every stream from Goryu only after the relay has accepted the encoder, and as
-coming from this host. So <code>goryu.json</code> sets <code>publish_hook</code>, and Goryu asks the app
+<h3 id="srt-encoders-are-checked-at-the-srt-server">SRT encoders are checked at the SRT server</h3>
+<p><code>goryu.json</code> sets <code>publish_hook</code>, and Goryu asks the app
 (<code>POST /api/goryu/on_publish</code>) with the encoder&#39;s stream id and address. The app takes the
 whole id as the stream name under <code>live</code>, applies the key rules of SRS&#39;s <code>on_publish</code> and
 also refuses an outside encoder on <code>swch_&lt;key&gt;</code>. A
@@ -238,16 +234,13 @@ refused encoder is disconnected and listed under &quot;Rejected publish attempts
 <code>publish_hook</code> back into <code>goryu.json</code>. Goryu reads that file itself, though: with the value
 emptied by hand, the check is off until one of those has restored it and Goryu has restarted.</p>
 <ul>
-<li>Goryu asks before it accepts an encoder, and again before it reconnects a stream to SRS.</li>
-<li>After a key is regenerated or a pipeline deleted, the app disconnects the stream from
-SRS; Goryu asks before reconnecting and disconnects the encoder.</li>
-<li>While the app is down, new SRT encoders are refused at the relay (SRS would refuse them
-too, as its own hook fails). Streams already live carry on as long as Goryu and SRS keep
-running; <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a> restarts them too.</li>
-<li>A Goryu without <code>publish_hook</code> support ignores the key with a warning at startup. Such an
-encoder then connects and can look healthy on its own side while SRS refuses the stream.</li>
+<li>Goryu asks once, when an encoder connects. After a key is regenerated or a pipeline
+deleted, an SRT encoder on the old key stays connected until it reconnects, and nothing
+reads it.</li>
+<li>While the app is down, new encoders are refused, by Goryu and by SRS. Streams already live
+carry on as long as Goryu and SRS keep running; <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a> restarts them too.</li>
 </ul>
-<p>Never expose <code>1985</code> (SRS HTTP API) or <code>8081</code> (relay status) — the app only
+<p>Never expose <code>1985</code> (SRS HTTP API), <code>8081</code> (Goryu status) or <code>10008</code> (Goryu&#39;s readers) — the app only
 talks to those over loopback.</p>
 <h2 id="authentication">Authentication</h2>
 <p>The dashboard is protected by a password, stored only as a salted scrypt hash in the database, never in a file. A fresh install asks for it (or takes <code>BUNRYU_DASHBOARD_PASSWORD</code> for an unattended install) and fails before changing anything if there is none; it never generates or prints a password, so none ends up in install logs. A reinstall that keeps the database needs none. The Docker image, meant for trying Bunryu, takes <code>BUNRYU_DASHBOARD_PASSWORD</code> on its first start or, when it is unset, generates a random password and prints it once in the container log; the app itself exits with status 78 (not restarted by systemd) if it finds an empty database and no password; there is no default password. Change it in <strong>Settings → Change Password</strong> after logging in.</p>

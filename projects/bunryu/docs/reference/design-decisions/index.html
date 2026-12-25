@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#current-architecture-in-one-paragraph">Current architecture in one paragraph</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#media-server">Media server</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#use-srs-for-ingest-from-the-official-release">Use SRS for ingest, from the official release</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-srss-srt_to_rtmp-off-ffmpeg-converts-srt-inputs">Keep SRS&#39;s srt_to_rtmp off; FFmpeg converts SRT inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-use-srss-built-in-forwarding-for-outputs">Don&#39;t use SRS&#39;s built-in forwarding for outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-use-mediamtx-for-srt-ingest-or-srtrtmp-conversion">Don&#39;t use MediaMTX for SRT ingest or SRT→RTMP conversion</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-build-on-datarhei-restreamer">Don&#39;t build on datarhei Restreamer</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-build-our-own-media-server">Don&#39;t build our own media server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-ingest">SRT ingest</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-separate-relay-accepts-bonded-srt-because-neither-ffmpeg-nor-srs-can">A separate relay accepts bonded SRT, because neither FFmpeg nor SRS can</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-dashboard-offers-srt-through-the-relay-only-srss-own-srt-port-stays-open">The dashboard offers SRT through the relay only; SRS&#39;s own SRT port stays open</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#link-stats-for-a-direct-srt-input-are-not-read-from-srss-log">Link stats for a direct SRT input are not read from SRS&#39;s log</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-lost-bonded-leg-is-found-by-counting-legs-because-the-relay-drops-it-instead-of-reporting-broken">A lost bonded leg is found by counting legs, because the relay drops it instead of reporting broken</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-loss-retransmit-and-drop-figures-cover-the-last-10-minutes-not-the-session">SRT loss, retransmit and drop figures cover the last 10 minutes, not the session</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#relay-stream-errors-go-to-the-pipeline-log-merged-while-they-repeat">Relay stream errors go to the pipeline log, merged while they repeat</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#outputs-pull-from-srs-not-from-the-relay">Outputs pull from SRS, not from the relay</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-goryu-in-its-own-repository">Keep goryu in its own repository</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#raise-the-kernel-udp-buffer-ceiling-but-dont-alert-on-it">Raise the kernel UDP buffer ceiling, but don&#39;t alert on it</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#outputs-and-preview">Outputs and preview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-ffmpeg-process-per-output">One FFmpeg process per output</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#outputs-with-the-same-encode-share-one-ffmpeg-shared-encodes">Outputs with the same encode share one FFmpeg (shared encodes)</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-audio-channel-can-be-sent-on-both-sides-chosen-by-number">One audio channel can be sent on both sides, chosen by number</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview-copies-the-video-only-audio-is-encoded">Preview copies the video; only audio is encoded</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#give-up-on-a-blocked-rtmprtmps-destination-with-an-output--rw_timeout">Give up on a blocked RTMP/RTMPS destination with an output -rw_timeout</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-output-that-never-connected-is-reported-as-waiting-for-input-and-restarts-record-the-input-source">An output that never connected is reported as waiting for input, and restarts record the input source</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">A stream SRS receives but does not serve is found from SRS&#39;s byte counts, and its publisher reconnected</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-repeated-crash-is-one-history-record-and-recovery-is-a-field-on-it">A repeated crash is one History record, and recovery is a field on it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-add-an-ss--ti-ack-progress-check--rw_timeout-is-the-knob">Don&#39;t add an ss -ti ack-progress check; -rw_timeout is the knob</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-destinations-need-no-output-timeout">SRT destinations need no output timeout</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#output-srt-link-statistics-are-not-shown">Output SRT link statistics are not shown</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#translation-outputs-were-removed">Translation outputs were removed</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-output-that-publishes-into-its-own-pipeline-directly-or-through-other-pipelines-is-saved-and-marked-not-refused">An output that publishes into its own pipeline, directly or through other pipelines, is saved and marked, not refused</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-vertical-encodes-are-7201280-at-half-the-frame-rate">The vertical encodes are 720×1280 at half the frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#sizing">Sizing</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#sizing-guidance-is-a-measured-table-not-a-calculator">Sizing guidance is a measured table, not a calculator</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#no-hard-cap-on-inputs-or-outputs">No hard cap on inputs or outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#dashboard">Dashboard</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#installable-as-an-app-with-a-manifest-only-no-service-worker">Installable as an app with a manifest only, no service worker</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#every-two-half-status-dot-has-the-same-hover">Every two-half status dot has the same hover</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-overview-filters-in-the-browser-and-searches-names-keys-and-urls">The Overview filters in the browser, and searches names, keys and URLs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-outputs-list-has-a-filter-bar-and-a-pipelines-issues-filter-means-what-the-card-shows">The Outputs list has a filter bar, and a pipeline&#39;s Issues filter means what the card shows</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-outputs-figures-are-shown-only-when-they-are-off">An output&#39;s figures are shown only when they are off</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound-beeps-for-new-problems-only-in-the-browser">Alert sound beeps for new problems only, in the browser</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-status-view-is-one-page-without-the-sidebar-drawn-in-parts">The Status view is one page without the sidebar, drawn in parts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-events-table-is-built-on-request-from-what-is-already-stored">The Events table is built on request from what is already stored</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-probe-platform-hosts-from-the-server">Don&#39;t probe platform hosts from the server</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-server-decides-the-status-of-an-input-or-output-the-dashboard-shows-it">The server decides the status of an input or output; the dashboard shows it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-dashboard-module-decides-what-is-a-problem-and-what-a-pipelines-dot-shows">One dashboard module decides what is a Problem and what a pipeline&#39;s dot shows</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-dashboard-keeps-its-own-copy-of-the-shared-encode-recipe-rule">The dashboard keeps its own copy of the shared-encode recipe rule</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-dashboard-has-its-own-small-design-system-instead-of-daisyui">The dashboard has its own small design system instead of daisyUI</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-link">Key Vault link</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#bunryu-pushes-a-status-report-to-key-vault-with-hashed-destinations-and-redacted-text">Bunryu pushes a status report to Key Vault, with hashed destinations and redacted text</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#tooling">Tooling</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#oxlint-checks-promise-handling">oxlint checks promise handling</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#typescript-7-the-native-compiler-type-checks-and-builds">TypeScript 7 (the native compiler) type-checks and builds</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#biome-formats-and-lints-shfmt-formats-the-shell-scripts">Biome formats and lints, shfmt formats the shell scripts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#shellcheck-lints-the-shell-scripts">ShellCheck lints the shell scripts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#logging-and-diagnostics">Logging and diagnostics</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-the-process-running-after-an-uncaught-error">Keep the process running after an uncaught error</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#diagnostics-ideas-taken-from-srs-mediamtx-and-restream-krsna">Diagnostics ideas taken from SRS, MediaMTX and restream-krsna</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#warn-when-an-output-falls-behind-realtime-measured-from-its-media-clock">Warn when an output falls behind realtime, measured from its media clock</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#host-resource-alerts-cpu-memory-and-disk">Host resource alerts: CPU, memory and disk</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#failures-that-need-an-operator-exit-with-status-78-which-systemd-does-not-restart">Failures that need an operator exit with status 78, which systemd does not restart</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-a-fixed-2-s-systemd-restart-delay-with-no-back-off">Keep a fixed 2 s systemd restart delay, with no back-off</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#hints-are-a-dashboard-lookup-not-an-api-field">Hints are a dashboard lookup, not an API field</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#restart-outputs-when-a-reconnecting-encoder-changes-format-not-when-it-merely-reconnects">Restart outputs when a reconnecting encoder changes format, not when it merely reconnects</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#measure-the-keyframe-interval-once-per-publisher-in-a-second-ffprobe-and-only-report-it">Measure the keyframe interval once per publisher, in a second ffprobe, and only report it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#re-probe-an-input-when-an-outputs-watchdog-finds-it-stuck-not-on-a-timer">Re-probe an input when an output&#39;s watchdog finds it stuck, not on a timer</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#warn-about-interlaced-input-do-not-convert-or-refuse-it">Warn about interlaced input, do not convert or refuse it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#copying-a-configuration-to-another-server-matches-by-pipeline-name-so-names-are-unique">Copying a configuration to another server matches by pipeline name, so names are unique</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-backup-input-settings-and-the-two-input-names-the-main-input-and-the-backup-input">The backup input settings and the two input names (the main input and the backup input)</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs-by-republishing-onto-one-name">Switching inputs by republishing onto one name</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch-from-the-health-poll-on-a-missing-publisher-only">Automatic switch from the health poll, on a missing publisher only</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ingest-protection">Ingest protection</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#limit-rtmp-connections-per-source-address-with-nftables">Limit RTMP connections per source address with nftables</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-ban-abusive-ingest-clients-with-fail2ban">Don&#39;t ban abusive ingest clients with fail2ban</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#install-and-secrets">Install and secrets</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-initial-dashboard-password-is-supplied-never-kept-in-a-file-the-docker-image-generates-one-the-app-config-lives-in-etcbunryu">The initial dashboard password is supplied, never kept in a file (the Docker image generates one); the app config lives in /etc/bunryu</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srs-and-goryu-run-as-their-own-user-in-a-locked-down-unit">SRS and Goryu run as their own user in a locked-down unit</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-srt-passphrase-is-reset-from-settings-by-rewriting-both-files-the-app-does-not-restart-srs-or-goryu">The SRT passphrase is reset from Settings by rewriting both files; the app does not restart SRS or Goryu</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-docker-image-is-x86_64-only-arm-hosts-run-it-emulated-for-development">The Docker image is x86_64 only; ARM hosts run it emulated, for development</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#current-architecture-in-one-paragraph">Current architecture in one paragraph</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#media-server">Media server</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#use-srs-for-ingest-from-the-official-release">Use SRS for ingest, from the official release</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-srss-srt_to_rtmp-off-ffmpeg-converts-srt-inputs">Keep SRS&#39;s srt_to_rtmp off; FFmpeg converts SRT inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-use-srss-built-in-forwarding-for-outputs">Don&#39;t use SRS&#39;s built-in forwarding for outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-use-mediamtx-for-srt-ingest-or-srtrtmp-conversion">Don&#39;t use MediaMTX for SRT ingest or SRT→RTMP conversion</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-build-on-datarhei-restreamer">Don&#39;t build on datarhei Restreamer</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-build-our-own-media-server">Don&#39;t build our own media server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srt-ingest">SRT ingest</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#goryu-accepts-srt-because-neither-ffmpeg-nor-srs-can-take-bonded-groups">Goryu accepts SRT, because neither FFmpeg nor SRS can take bonded groups</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#goryu-is-the-only-srt-server-and-serves-the-outputs">Goryu is the only SRT server and serves the outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#link-stats-are-not-read-from-srss-log">Link stats are not read from SRS&#39;s log</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-lost-bonded-leg-is-found-by-counting-legs-because-goryu-drops-it-instead-of-reporting-broken">A lost bonded leg is found by counting legs, because Goryu drops it instead of reporting broken</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-loss-retransmit-and-drop-figures-cover-the-last-10-minutes-not-the-session">SRT loss, retransmit and drop figures cover the last 10 minutes, not the session</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-stream-errors-go-to-the-pipeline-log-merged-while-they-repeat">SRT stream errors go to the pipeline log, merged while they repeat</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-goryu-in-its-own-repository">Keep goryu in its own repository</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#raise-the-kernel-udp-buffer-ceiling-but-dont-alert-on-it">Raise the kernel UDP buffer ceiling, but don&#39;t alert on it</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#outputs-and-preview">Outputs and preview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-ffmpeg-process-per-output">One FFmpeg process per output</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#outputs-with-the-same-encode-share-one-ffmpeg-shared-encodes">Outputs with the same encode share one FFmpeg (shared encodes)</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-audio-channel-can-be-sent-on-both-sides-chosen-by-number">One audio channel can be sent on both sides, chosen by number</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview-copies-the-video-only-audio-is-encoded">Preview copies the video; only audio is encoded</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#give-up-on-a-blocked-rtmprtmps-destination-with-an-output--rw_timeout">Give up on a blocked RTMP/RTMPS destination with an output -rw_timeout</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-output-is-restarted-for-being-out-of-sync-only-when-a-gap-in-one-stream-proves-it">An output is restarted for being out of sync only when a gap in one stream proves it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-output-that-never-connected-is-reported-as-waiting-for-input-and-restarts-record-the-input-source">An output that never connected is reported as waiting for input, and restarts record the input source</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-stuck-stream-check-was-removed-srs-70-fixes-the-race">The stuck-stream check was removed: SRS 7.0 fixes the race</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-repeated-crash-is-one-history-record-and-recovery-is-a-field-on-it">A repeated crash is one History record, and recovery is a field on it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-add-an-ss--ti-ack-progress-check--rw_timeout-is-the-knob">Don&#39;t add an ss -ti ack-progress check; -rw_timeout is the knob</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srt-destinations-need-no-output-timeout">SRT destinations need no output timeout</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#output-srt-link-statistics-are-not-shown">Output SRT link statistics are not shown</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#translation-outputs-were-removed">Translation outputs were removed</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-output-that-publishes-into-its-own-pipeline-directly-or-through-other-pipelines-is-saved-and-marked-not-refused">An output that publishes into its own pipeline, directly or through other pipelines, is saved and marked, not refused</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-vertical-encodes-are-7201280-at-half-the-frame-rate">The vertical encodes are 720×1280 at half the frame rate</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#sizing">Sizing</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#sizing-guidance-is-a-measured-table-not-a-calculator">Sizing guidance is a measured table, not a calculator</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#no-hard-cap-on-inputs-or-outputs">No hard cap on inputs or outputs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#dashboard">Dashboard</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#installable-as-an-app-with-a-manifest-only-no-service-worker">Installable as an app with a manifest only, no service worker</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#every-two-half-status-dot-has-the-same-hover">Every two-half status dot has the same hover</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-overview-filters-in-the-browser-and-searches-names-keys-and-urls">The Overview filters in the browser, and searches names, keys and URLs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-outputs-list-has-a-filter-bar-and-a-pipelines-issues-filter-means-what-the-card-shows">The Outputs list has a filter bar, and a pipeline&#39;s Issues filter means what the card shows</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#an-outputs-figures-are-shown-only-when-they-are-off">An output&#39;s figures are shown only when they are off</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound-beeps-for-new-problems-only-in-the-browser">Alert sound beeps for new problems only, in the browser</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-status-view-is-one-page-without-the-sidebar-drawn-in-parts">The Status view is one page without the sidebar, drawn in parts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-events-table-is-built-on-request-from-what-is-already-stored">The Events table is built on request from what is already stored</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-probe-platform-hosts-from-the-server">Don&#39;t probe platform hosts from the server</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-server-decides-the-status-of-an-input-or-output-the-dashboard-shows-it">The server decides the status of an input or output; the dashboard shows it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-dashboard-module-decides-what-is-a-problem-and-what-a-pipelines-dot-shows">One dashboard module decides what is a Problem and what a pipeline&#39;s dot shows</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-dashboard-keeps-its-own-copy-of-the-shared-encode-recipe-rule">The dashboard keeps its own copy of the shared-encode recipe rule</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-dashboard-has-its-own-small-design-system-instead-of-daisyui">The dashboard has its own small design system instead of daisyUI</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#key-vault-link">Key Vault link</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#bunryu-pushes-a-status-report-to-key-vault-with-hashed-destinations-and-redacted-text">Bunryu pushes a status report to Key Vault, with hashed destinations and redacted text</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#tooling">Tooling</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#oxlint-checks-promise-handling">oxlint checks promise handling</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#typescript-7-the-native-compiler-type-checks-and-builds">TypeScript 7 (the native compiler) type-checks and builds</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#biome-formats-and-lints-shfmt-formats-the-shell-scripts">Biome formats and lints, shfmt formats the shell scripts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#shellcheck-lints-the-shell-scripts">ShellCheck lints the shell scripts</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#logging-and-diagnostics">Logging and diagnostics</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-the-process-running-after-an-uncaught-error">Keep the process running after an uncaught error</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#diagnostics-ideas-taken-from-srs-mediamtx-and-restream-krsna">Diagnostics ideas taken from SRS, MediaMTX and restream-krsna</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#warn-when-an-output-falls-behind-realtime-measured-from-its-media-clock">Warn when an output falls behind realtime, measured from its media clock</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#host-resource-alerts-cpu-memory-and-disk">Host resource alerts: CPU, memory and disk</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#failures-that-need-an-operator-exit-with-status-78-which-systemd-does-not-restart">Failures that need an operator exit with status 78, which systemd does not restart</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#keep-a-fixed-2-s-systemd-restart-delay-with-no-back-off">Keep a fixed 2 s systemd restart delay, with no back-off</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#hints-are-a-dashboard-lookup-not-an-api-field">Hints are a dashboard lookup, not an API field</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#restart-outputs-when-a-reconnecting-encoder-changes-format-not-when-it-merely-reconnects">Restart outputs when a reconnecting encoder changes format, not when it merely reconnects</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#measure-the-keyframe-interval-once-per-publisher-in-a-second-ffprobe-and-only-report-it">Measure the keyframe interval once per publisher, in a second ffprobe, and only report it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#re-probe-an-input-when-an-outputs-watchdog-finds-it-stuck-not-on-a-timer">Re-probe an input when an output&#39;s watchdog finds it stuck, not on a timer</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#warn-about-interlaced-input-do-not-convert-or-refuse-it">Warn about interlaced input, do not convert or refuse it</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#copying-a-configuration-to-another-server-matches-by-pipeline-name-so-names-are-unique">Copying a configuration to another server matches by pipeline name, so names are unique</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-backup-input-settings-and-the-two-input-names-the-main-input-and-the-backup-input">The backup input settings and the two input names (the main input and the backup input)</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs-by-republishing-onto-one-name">Switching inputs by republishing onto one name</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch-from-the-health-poll-on-a-missing-publisher-only">Automatic switch from the health poll, on a missing publisher only</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#ingest-protection">Ingest protection</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#limit-rtmp-connections-per-source-address-with-nftables">Limit RTMP connections per source address with nftables</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#dont-ban-abusive-ingest-clients-with-fail2ban">Don&#39;t ban abusive ingest clients with fail2ban</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#install-and-secrets">Install and secrets</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-initial-dashboard-password-is-supplied-never-kept-in-a-file-the-docker-image-generates-one-the-app-config-lives-in-etcbunryu">The initial dashboard password is supplied, never kept in a file (the Docker image generates one); the app config lives in /etc/bunryu</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#srs-and-goryu-run-as-their-own-user-in-a-locked-down-unit">SRS and Goryu run as their own user in a locked-down unit</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-srt-passphrase-is-reset-from-settings-by-rewriting-goryus-config-the-app-does-not-restart-goryu">The SRT passphrase is reset from Settings by rewriting Goryu&#39;s config; the app does not restart Goryu</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#the-docker-image-is-x86_64-only-arm-hosts-run-it-emulated-for-development">The Docker image is x86_64 only; ARM hosts run it emulated, for development</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Why Bunryu is built the way it is, and why some obvious alternatives are not
 used. Each entry gives the decision, the reasons, the evidence behind them, and
@@ -92,25 +92,25 @@ what would make it worth revisiting. Most of the evidence comes from tests run
 in October 2026 against SRS 6.0-r2, MediaMTX v1.21.2 and the pinned FFmpeg 7.1.
 The short decision records (rules and rejected refactors) are in the <a href="/projects/bunryu/docs/#decision-records">decision records</a>.</p>
 <h2 id="current-architecture-in-one-paragraph">Current architecture in one paragraph</h2>
-<p>SRS accepts RTMP and plain SRT publishes and authorizes them through its HTTP
-hooks. Bonded SRT goes through <code>goryu</code>, which merges the legs and
-forwards one SRT stream to SRS. Every output is its own FFmpeg process that
-pulls its input from SRS over loopback, in the input&#39;s own protocol, and pushes
-to one destination (outputs that need the same encode pull one shared encode
-instead). The diagram is in the
+<p>Each protocol has one server. SRS accepts RTMP publishes and <code>goryu</code> SRT ones,
+bonded (legs merged) or plain, and both ask the app&#39;s hooks whether to accept an
+encoder. Every output is its own FFmpeg process that pulls its input over
+loopback from the input&#39;s server, in the input&#39;s own protocol, and pushes to one
+destination (outputs that need the same encode pull one shared encode from SRS
+over RTMP instead). The diagram is in the
 <a href="/projects/bunryu/docs/getting-started/introduction/#how-it-works">Introduction</a>.</p>
 <h2 id="media-server">Media server</h2>
 <h3 id="use-srs-for-ingest-from-the-official-release">Use SRS for ingest, from the official release</h3>
-<p><strong>Decision:</strong> SRS handles RTMP ingest, plain SRT ingest, the publish/play hooks,
-the stream API and the local fan-out to outputs. The installer pins the official
+<p><strong>Decision:</strong> SRS handles RTMP ingest, the publish/play hooks, the stream API and
+the local fan-out of RTMP inputs and shared encodes; its SRT server is not used
+(<a href="#goryu-is-the-only-srt-server-and-serves-the-outputs">below</a>). The installer pins the official
 release binary (currently v7.0-r0) by SHA-256.</p>
 <p><strong>Why:</strong></p>
 <ul>
 <li>These are SRS&#39;s core features: widely deployed, and stable in production here on 6.0.</li>
 <li>v7.0-r0 fixes, for RTMP, the race that leaves a stream publishing while its players
 get nothing (ossrs/srs#4449); see
-<a href="#a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">the stuck-stream check</a>.</li>
-<li>It bundles libsrt 1.5.6, which fixes CVE-2026-55868/55869.</li>
+<a href="#the-stuck-stream-check-was-removed-srs-70-fixes-the-race">the stuck-stream check</a>.</li>
 <li>In its stats API <code>frames</code> counts video and audio; Bunryu reads <code>video_frames</code>, which
 6.0 does not have, so going back to 6.0 means changing that too.</li>
 <li>A custom build was tried (a 6.0 branch with one patch, built by CI). It was
@@ -121,8 +121,9 @@ dropped once its only patch turned out to be in a feature Bunryu doesn&#39;t use
 example per-client SRT stats (ossrs/srs#4769). The release pipeline for a
 patched build still exists (<code>bunryu/6.0</code> in <code>live-miracles/srs</code>).</p>
 <h3 id="keep-srss-srt_to_rtmp-off-ffmpeg-converts-srt-inputs">Keep SRS&#39;s <code>srt_to_rtmp</code> off; FFmpeg converts SRT inputs</h3>
-<p><strong>Decision:</strong> SRT inputs stay native MPEG-TS inside SRS. Anything that needs RTMP
-from an SRT input gets it from FFmpeg, not from SRS&#39;s built-in bridge.</p>
+<p><strong>Decision:</strong> anything that needs RTMP from an SRT input gets it from FFmpeg, not
+from SRS&#39;s built-in bridge. SRT no longer reaches SRS at all; the findings below
+are why SRS is not used to convert it either.</p>
 <p><strong>Why:</strong> the bridge failed in several independent ways (tested on the official
 v6.0-r2, not again on 7.0):</p>
 <ul>
@@ -166,9 +167,9 @@ An FFmpeg output can only fail on its own.</li>
 <p><strong>Why:</strong></p>
 <ul>
 <li><strong>Its SRT stack is gosrt,</strong> which is much less used and maintained than
-Haivision&#39;s libsrt (used by SRS, FFmpeg and the relay). On public ingest, SRT&#39;s
+Haivision&#39;s libsrt (used by FFmpeg and Goryu). On public ingest, SRT&#39;s
 loss recovery is the part that matters most.</li>
-<li><strong>Its SRT→RTMP conversion was tested behind the libsrt relay</strong>, so MediaMTX
+<li><strong>Its SRT→RTMP conversion was tested behind Goryu</strong>, so MediaMTX
 only ever saw a clean loopback connection. Results:<ul>
 <li><strong>Readers are disconnected under realistic loss.</strong> With 80 ms one-way delay
 and 5–10% loss, MediaMTX closed the RTMP reader within seconds (<code>too many reordered frames</code>). It rebuilds DTS from the H.264 bitstream for RTMP output,
@@ -219,24 +220,22 @@ compatibility (RTMP handshake and command variants, chunking, extended
 timestamps, enhanced RTMP) and behavior on bad networks, which only show up in
 real use. A new server carries every input at once, so its bugs reach every
 stream.</p>
-<p><strong>Growing <code>goryu</code> into that server was considered (October 2026)</strong> to drop SRS,
-have one fewer process and remove the loopback SRT hop on bonded inputs. It was
-rejected:</p>
+<p><strong>Growing <code>goryu</code> into that server for RTMP too was considered (October 2026)</strong> to
+drop SRS and have one fewer process. It was rejected:</p>
 <ul>
 <li><strong>It moves code in-house rather than removing it.</strong> Goryu would grow from about
-2,000 to an estimated 9,000 to 12,000 lines of C: SRT fan-out, an RTMP server,
-publish authorization, kick and stream stats. The control plane would barely
+2,000 to an estimated 9,000 to 12,000 lines of C: an RTMP server, publish
+authorization, kick and stream stats. The control plane would barely
 shrink, because it still needs the same stream registry, stats, hooks and kick
 from goryu instead of SRS.</li>
 <li><strong>SRS&#39;s code can&#39;t be lifted into goryu.</strong> The RTMP stack, AMF0, handshake,
 FLV and SRT connection code in SRS 8.0 is about 13,000 lines of C++ built on
 SRS&#39;s own classes and its state-threads coroutines. Goryu is C with a thread per
 session, so reusing it means a rewrite or a fork of SRS.</li>
-<li><strong>The hop it removes isn&#39;t where bonded inputs fail.</strong> goryu to SRS is loopback;
-bonded inputs fail on the public legs. The hop costs about 200 ms (see
-<a href="#outputs-pull-from-srs-not-from-the-relay">Outputs pull from SRS, not from the relay</a>),
-which doesn&#39;t matter for the platform outputs Bunryu serves.</li>
 </ul>
+<p>Goryu does serve SRT readers since December 2026
+(<a href="#goryu-is-the-only-srt-server-and-serves-the-outputs">below</a>), which is a far
+smaller part.</p>
 <p><strong>Tradeoffs:</strong> every output is an FFmpeg process, so a copy output costs about 65 to
 90 MB of RAM, where a MediaMTX forwarding hub used about 10x less (and about 1.5x more
 CPU; see <a href="#one-ffmpeg-process-per-output">One FFmpeg process per output</a>). That is
@@ -244,74 +243,66 @@ acceptable at the tested 500 outputs. In return the control plane stays small
 (about 11,000 lines of TypeScript) and FFmpeg and libsrt handle the damaged-input
 cases.</p>
 <h2 id="srt-ingest">SRT ingest</h2>
-<h3 id="a-separate-relay-accepts-bonded-srt-because-neither-ffmpeg-nor-srs-can">A separate relay accepts bonded SRT, because neither FFmpeg nor SRS can</h3>
-<p><strong>Decision:</strong> bonded SRT (several network links carrying one stream, as cellular
-bonding units and AJA Bridge Live send it) goes to <code>goryu</code>, its own service on
-<code>10081</code>. It listens with <code>SRTO_GROUPCONNECT=1</code>, accepts each bonded session, reads
-its <code>streamid</code> and publishes a normal SRT stream to SRS with the same <code>streamid</code>.
-It connects to SRS only after an encoder has connected, so SRS&#39;s idle-publisher
-timeout is not triggered by an empty publisher at boot.</p>
-<p><strong>Why a relay at all:</strong></p>
+<h3 id="goryu-accepts-srt-because-neither-ffmpeg-nor-srs-can-take-bonded-groups">Goryu accepts SRT, because neither FFmpeg nor SRS can take bonded groups</h3>
+<p><strong>Decision:</strong> SRT, bonded or plain (bonded is several network links carrying one
+stream, as cellular bonding units and AJA Bridge Live send it), goes to <code>goryu</code>,
+its own service on <code>10081</code>. It listens with <code>SRTO_GROUPCONNECT=1</code>, asks the app&#39;s
+publish hook and reads the stream name from <code>streamid</code>.</p>
+<p><strong>Why not FFmpeg or SRS:</strong></p>
 <ul>
 <li>FFmpeg&#39;s SRT handler does not set <code>SRTO_GROUPCONNECT=1</code> on its listener socket,
 so bonded connection attempts are rejected at the handshake.</li>
 <li>SRS accepts normal SRT publishers but not bonded groups.</li>
 </ul>
-<p><strong>Revisit when:</strong> SRS accepts SRT groups natively (filed upstream as ossrs/srs#4771),
-which would make the relay unnecessary.</p>
-<h3 id="the-dashboard-offers-srt-through-the-relay-only-srss-own-srt-port-stays-open">The dashboard offers SRT through the relay only; SRS&#39;s own SRT port stays open</h3>
-<p><strong>Decision (November 2026):</strong> the Publish card has two modes, <strong>RTMP</strong> and <strong>SRT</strong>, and
-SRT is the relay&#39;s port (<code>10081</code>) with a single-link and a bonded URL. The direct
-SRT port of SRS (<code>10080</code>) is no longer offered in the dashboard. It is still open
-and accepts publishers (an encoder already pointed at it keeps working, and its input
-card says it has no link statistics and which mode to use for them); nothing in SRS&#39;s
-or the control plane&#39;s configuration changed. It stays open because it is the fallback
-when Goryu is down: it takes the same passphrase and stream ID, as a single link. Closing
-it would protect nothing, since both ports check the same passphrase. Before this, the card offered three modes
-and direct SRT was the default.</p>
-<p>The relay&#39;s listener accepts a plain single-link SRT caller as well as a bonded
-group, and the dashboard shows such an input as a single link with the encoder&#39;s address
-(<code>input.peer</code> in the relay&#39;s <code>/status</code>), without the bonded-leg redundancy warnings.</p>
-<p><strong>Why the relay is the one offered:</strong> only through it does an SRT input have loss,
-retransmit and drop statistics, per-leg health and the link alerts (SRS exposes none for
-an SRT publisher; see the next decision), and offering both left operators choosing
-between a stream they can watch and one they cannot.</p>
-<p><strong>What choosing the relay costs, accepted:</strong></p>
+<p><strong>Revisit when:</strong> SRS accepts SRT groups natively (filed upstream as ossrs/srs#4771)
+and exposes per-publisher SRT statistics (ossrs/srs#4769).</p>
+<h3 id="goryu-is-the-only-srt-server-and-serves-the-outputs">Goryu is the only SRT server and serves the outputs</h3>
+<p><strong>Decision (December 2026,</strong> <a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0014-goryu-is-the-only-srt-server.md">ADR 0014</a><strong>):</strong>
+Goryu serves each SRT stream to this host&#39;s readers on a loopback port (<code>reader_port</code>,
+<code>10008</code>, no passphrase). SRS has no SRT server, and port <code>10080</code> is gone. This reverses
+the earlier decision that outputs pull from SRS and the relay stays a byte-level pipe
+with one downstream.</p>
+<p><strong>Why it changed:</strong></p>
 <ul>
-<li>SRS&#39;s SRT is also libsrt, so a bad network is handled by the same retransmission
-code either way.</li>
-<li>Through the relay, SRS only sees <code>127.0.0.1</code>. That hides the encoder&#39;s IP
-from the publish hook, the dashboard&#39;s SRS-side views and rejected-publish tracking, and
-turns SRS&#39;s per-client SRT stats into stats of the loopback hop. The relay&#39;s own status
-carries the encoder&#39;s address, which is what the dashboard shows.</li>
-<li>It adds ~200 ms of latency and a second process every SRT input depends on;
-a relay restart drops all SRT inputs instead of only the bonded ones.</li>
+<li>The hop into SRS cost about 200 ms and CPU in SRS on every SRT input. With SRS serving,
+one 3 Mbps stream with 50 copy readers measured 17% CPU and 68 MB for SRT readers,
+against 5% and 30 MB for RTMP readers. Goryu&#39;s own figures are in
+<a href="/projects/bunryu/docs/getting-started/sizing/">Sizing</a>.</li>
+<li>It added failure modes: SRS refusing a stream Goryu held, Goryu retrying SRS, and SRS
+accepting an SRT stream and serving it to nobody (the
+<a href="#the-stuck-stream-check-was-removed-srs-70-fixes-the-race">stuck-stream check</a>).</li>
+<li>Two public SRT ports, of which only Goryu&#39;s had link statistics.</li>
 </ul>
-<p><strong>Revisit when:</strong> the relay&#39;s extra hop or its being a single point of failure for every
-SRT input causes an incident, or SRS exposes SRT link statistics (ossrs/srs#4769), which
-would make the direct port as visible as the relay.</p>
-<h3 id="link-stats-for-a-direct-srt-input-are-not-read-from-srss-log">Link stats for a direct SRT input are not read from SRS&#39;s log</h3>
-<p><strong>Decision:</strong> not implemented. A direct SRT input (port 10080) has no loss, retransmit
-or drop stats or alerts, and its card says to use the SRT mode of the Publish card for them. The
-only source in SRS (6.0 and 7.0) is its log, which would need <code>srs_log_level trace</code>, and that
-is too risky for the journal.</p>
-<p><strong>What was tried:</strong> SRS logs <code>&lt;- SRT_CPB Transport Stats # pktRecv, pktRcvLoss, pktRcvRetrans, pktRcvDrop</code> for each SRT publisher. A prototype followed
-<code>journalctl -u srs.service -f -g ...</code>, matched the line&#39;s <code>[cid]</code> to <code>publish.cid</code>
-(also the hook&#39;s <code>client_id</code>; verified on SRS 6.0-r2) and fed the input card and the
-relay&#39;s <code>srt-packet-loss</code>, <code>srt-retransmissions</code> and <code>srt-packets-dropped</code> alerts. It
-worked end to end, including a reader that could not affect a stream (bounded buffers,
-a malformed line only counted, a dead <code>journalctl</code> restarted with backoff).</p>
+<p><strong>What it costs:</strong> the earlier objection stands. Goryu is now a media server: it fans out
+to many readers and drops a slow one instead of letting it hold the others back. All
+readers share one libsrt sending thread
+(<a href="/projects/bunryu/docs/getting-started/sizing/#srt-readers-have-a-ceiling">ceiling</a>). The control
+plane follows streams on two servers, by these rules:</p>
+<ul>
+<li>The input&#39;s type, a setting, decides which server is asked whether it is live and who reads
+it: SRS for RTMP, Goryu for SRT (<a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0015-the-input-type-decides-which-stream-is-read.md">ADR 0015</a>,
+which replaced working it out from the live encoder). A shared encode of an SRT input needs both, since it publishes its
+result to SRS.</li>
+<li>A server whose status cannot be read changes nothing: the last known state stands and
+nothing is restarted.</li>
+</ul>
+<p><strong>Not adopted:</strong> SRS&#39;s SRT port as a fallback while Goryu is down (a second path to keep
+working, without statistics; a backup input of type RTMP covers it), and a setting to choose the old path.</p>
+<p><strong>Revisit when:</strong> the SRT readers reach the sending thread&#39;s ceiling, or Goryu being the
+one SRT server causes an incident.</p>
+<h3 id="link-stats-are-not-read-from-srss-log">Link stats are not read from SRS&#39;s log</h3>
+<p><strong>Decision (October 2026):</strong> not implemented, and moot since every SRT input goes through
+Goryu, which reports its link statistics. When SRS still took SRT on <code>10080</code>, its only
+source for them (6.0 and 7.0) was the log at <code>srs_log_level trace</code>. That is kept here
+because the log volume matters for any future wish to run SRS at <code>trace</code>.</p>
+<p><strong>What was tried:</strong> a prototype followed <code>journalctl -u srs.service</code> for SRS&#39;s
+<code>SRT_CPB Transport Stats</code> lines and matched them to the publisher. It worked end to end
+on 6.0-r2.</p>
 <p><strong>Why it was dropped:</strong></p>
 <ul>
-<li><strong>Needs <code>trace</code>.</strong> At <code>srs_log_level warn</code>, the setting since 2026-06-14, there are
-no such lines (0 in 60 s with an SRT input connected). The setting came with the log
-rotation commit and records no reason; log volume is the likely one.</li>
 <li><strong>Steady state is acceptable</strong> (measured on the test stack with one input and four
 outputs, the rest from SRS&#39;s source). About 4 lines/s (~40-60 MB/day) at idle, mostly
-SRS logging each of the app&#39;s own API polls (about 5 lines per request). SRS&#39;s
-periodic lines are limited to about one per stage per 10 s however many clients
-share the stage, so 50 inputs and 500 outputs should not change it. That was not
-run at that scale.</li>
+SRS logging each of the app&#39;s own API polls (about 5 lines per request).</li>
 <li><strong>Failure storms are the problem.</strong> Measured per rejected publish on the test
 stack (10 attempts each): <code>warn</code> already logs 9 lines (1.4 KB) for RTMP and 5.7
 (1.2 KB) for SRT; <code>trace</code> logs 30 (4.3 KB) and 19 (2.8 KB), about 3 times as much.
@@ -321,38 +312,29 @@ attempts/s. Either mode can then reach journald&#39;s default rate limit (about 
 lines/s per service, which the installer does not change), after which it drops
 lines, warnings and errors included, and can fill the 1 GB journal in about 6 hours
 and push out the history of an earlier incident. <code>warn</code> reaches that limit at about
-37 attempts/s, <code>trace</code> at about 11, and below it <code>trace</code> fills the journal about 3
-times faster.</li>
-<li><strong>No safe mitigation verified.</strong> A journald <code>LogFilterPatterns</code> rule could drop
-the <code>INFO</code> lines and keep warnings, errors and the stats lines, but it needs
-systemd 253 or newer (Debian 12 has 252), and a test with a user unit did not filter
-anything; a system unit could not be tested without root. Docker would also need
-<code>warn</code> pinned: it has no journal and <code>docker logs</code> is not rotated by default.</li>
-<li><strong>Little gained.</strong> Counters only (no RTT, bandwidth or latency), one sample per input
-about every 10 s times the number of SRT inputs (50 inputs: ~8 min), and a stalled
-connection logs nothing.</li>
+37 attempts/s, <code>trace</code> at about 11.</li>
+<li><strong>No safe mitigation verified.</strong> A journald <code>LogFilterPatterns</code> rule needs systemd
+253 or newer (Debian 12 has 252), and a test with a user unit did not filter anything.</li>
+<li><strong>Little gained.</strong> Counters only, one sample per input about every 10 s times the
+number of inputs, and a stalled connection logs nothing.</li>
 </ul>
-<p><strong>Revisit when:</strong> SRS 8 with per-client SRT stats in its API (ossrs/srs#4769, PR #4770)
-is deployed: read the API, which needs no log level. Or when a journald filter is
-verified on the production OS, if a stats line is wanted sooner. Meanwhile an operator
-who needs link stats for an input sends it through the relay port.</p>
-<h3 id="a-lost-bonded-leg-is-found-by-counting-legs-because-the-relay-drops-it-instead-of-reporting-broken">A lost bonded leg is found by counting legs, because the relay drops it instead of reporting <code>broken</code></h3>
+<h3 id="a-lost-bonded-leg-is-found-by-counting-legs-because-goryu-drops-it-instead-of-reporting-broken">A lost bonded leg is found by counting legs, because Goryu drops it instead of reporting <code>broken</code></h3>
 <p><strong>Decision:</strong> the health poll remembers the most legs a bonded input has had since it
 connected (<code>expectedLegs</code>). Fewer legs than that is a down leg: a <code>bonded-leg-down</code>
 alert, a warning on the input, and &quot;N of M bonded legs down&quot; in the dashboard. A leg
 count only raises that figure once it has held for 15 s, and the figure resets when the
 input goes away or the group has no legs left.</p>
 <p><strong>Why the hold and the reset:</strong> on 2026-11-18, restarting a two-leg encoder within one
-poll left the relay listing the old connection&#39;s leg beside the two new ones (three legs,
+poll left Goryu listing the old connection&#39;s leg beside the two new ones (three legs,
 two from one encoder address) for one poll. The figure became 3 and the alert
 &quot;1 of 3 bonded legs is down&quot; stayed, through a later full disconnect and reconnect,
-because the relay still called the input active and nothing reset it. A stale leg lasted
+because Goryu still called the input active and nothing reset it. A stale leg lasted
 about one 5 s poll; a real leg that stays is counted after three. A leg that dies within
 15 s of joining raises no alert (the pipeline log still records it joining and leaving).
-<strong>Revisit when</strong> the relay&#39;s status says which connection a leg belongs to.</p>
-<p><strong>Why:</strong> the relay&#39;s <code>/status</code> documented a <code>broken</code> leg state but never sent it. It
+<strong>Revisit when</strong> Goryu&#39;s status says which connection a leg belongs to.</p>
+<p><strong>Why:</strong> Goryu&#39;s <code>/status</code> documented a <code>broken</code> leg state but never sent it. It
 skips broken group members, and with that filter removed a pulled LAN cable still
-never showed <code>broken</code>: libsrt dropped the leg from the group within the relay&#39;s
+never showed <code>broken</code>: libsrt dropped the leg from the group within Goryu&#39;s
 one-second sample (2026-10-21, bonded stream over two legs, polled every 0.25 s). The
 dashboard&#39;s broken-leg checks therefore never fired, and only a group down to one leg
 raised a warning, so a three-leg group that lost one showed nothing.</p>
@@ -368,7 +350,7 @@ joined; that is accurate, and it does not touch the alert. The pipeline log keep
 gets 4 lines a minute and one &quot;N more changes not shown&quot; line afterwards, while every
 change still goes to the diagnostics (one per 5 s poll at most). A bonded input that
 disconnects resets the remembered legs, so reconnecting is &quot;connected with N legs&quot;, not
-a run of lost legs. The relay logs the same changes itself with one-second timing
+a run of lost legs. Goryu logs the same changes itself with one-second timing
 (<code>Bonded leg joined|left</code> in its journal); this view is the 5 s sample of it.</p>
 <p><strong>A leg&#39;s health changes are logged too, because the alert is gone once it clears.</strong>
 The quality alerts (<code>bonded-leg-quality</code>, <code>bonded-leg-no-flow</code>) last as long as the
@@ -390,30 +372,27 @@ logged. Plain SRT inputs are covered the same way (they are one link). The thres
 are unchanged; this only records them.</p>
 <p><strong>Plain inputs log their address too.</strong> Each new publisher writes one pipeline-log line
 (<code>Publisher: rtmp from 198.51.100.4</code>) and a <code>publisher-source</code> diagnostics event, so the
-history says who connected, not only that someone did. SRS reports the address for RTMP
-and for SRT sent to port 10080, but an SRT input through Goryu reaches SRS over loopback
-(SRS sees 127.0.0.1), so its address is taken from the relay&#39;s <code>peer</code>
-(<code>srt via relay from 203.0.113.9:40123</code>). The relay status can lag SRS by a poll or two,
-so the line waits up to 15 s for the peer and then logs the loopback address (an encoder
-on the same host). It is one line per publisher, the same rate as the online/offline
-lines, so it needs no throttle of its own.</p>
-<p><strong>An idle leg is not a fault while another leg runs.</strong> In a main/backup group the relay
+history says who connected, not only that someone did. The address is the one the server that
+carries the input reports: SRS for RTMP, Goryu&#39;s <code>peer</code> for SRT
+(<code>srt from 203.0.113.9:40123</code>). It is one line per publisher, the same rate as the
+online/offline lines, so it needs no throttle of its own.</p>
+<p><strong>An idle leg is not a fault while another leg runs.</strong> In a main/backup group Goryu
 reports the standby leg as <code>idle</code> (carrying nothing) and the main leg as <code>running</code>; when
-the main leg fails the standby becomes <code>running</code> (checked 2026-10-22 against the relay with
+the main leg fails the standby becomes <code>running</code> (checked 2026-10-22 against Goryu with
 a 4 Mbps stream: main 4.4 Mbps, standby 0.000 Mbps, and no gap when the main leg was
 closed). The leg health used to mark every idle leg as a warning, which turned a healthy
 backup group&#39;s pipeline status to warn permanently. An idle leg is now a warning only when
 no other leg is running, and <code>pending</code> still is one.</p>
 <p><strong>Cost, and when to revisit:</strong> an encoder deliberately run with fewer legs keeps the
-warning until the input reconnects. Revisit if the relay starts reporting lost legs
+warning until the input reconnects. Revisit if Goryu starts reporting lost legs
 itself.</p>
 <h3 id="srt-loss-retransmit-and-drop-figures-cover-the-last-10-minutes-not-the-session">SRT loss, retransmit and drop figures cover the last 10 minutes, not the session</h3>
-<p><strong>Decision:</strong> the SRT Relay card and the Overview table show loss / retransmit / drop
+<p><strong>Decision:</strong> the SRT input card and the Overview table show loss / retransmit / drop
 as growth over the last 10 minutes (<code>recent</code> in <code>/api/health</code>, computed from the 5 s
 poll&#39;s cumulative counters). The totals since connect stay in the
 details dialog. A bonded group fills in only its Drop (L and R show a dash), marked when above zero; per-leg
 drops are not marked.</p>
-<p><strong>Why:</strong> the relay&#39;s counters only grow, so on a long event they say nothing about the
+<p><strong>Why:</strong> Goryu&#39;s counters only grow, so on a long event they say nothing about the
 link now. The bonded stream on the production VM (2026-10-25, two legs, about 9 Mbit/s,
 10.4 h of per-minute snapshots) showed 10.1 k lost and 3 k dropped packets on one leg,
 which reads as a bad link, while most minutes had no loss at all and the rest came in
@@ -430,7 +409,7 @@ minutes but the group&#39;s only in 2 (286 packets in total), and only those rea
 stream.</p>
 <p><strong>Revisit when:</strong> operators ask for another window (the window is <code>SRT_RECENT_WINDOW_MS</code>
 in <code>src/utils/srtRecent.ts</code>), or the dialog&#39;s cumulative graphs are changed to rates.</p>
-<h3 id="relay-stream-errors-go-to-the-pipeline-log-merged-while-they-repeat">Relay stream errors go to the pipeline log, merged while they repeat</h3>
+<h3 id="srt-stream-errors-go-to-the-pipeline-log-merged-while-they-repeat">SRT stream errors go to the pipeline log, merged while they repeat</h3>
 <p><strong>Decision:</strong> the health poll writes the error Goryu holds for a stream (<code>lastError</code>)
 to the pipeline log as a <code>relay_error</code> line and to the diagnostics (<code>relay-stream-error</code>).
 A repeat of the same error within 10 minutes of its last occurrence updates that one
@@ -438,7 +417,7 @@ line to &quot;(seen N times over …)&quot; and sends diagnostics at most once a
 already held when the dashboard starts is not logged again unless it is under 30 s old.</p>
 <p><strong>Why:</strong> Goryu keeps one error per stream and zeroes it when the session ends
 (<code>remove_stream_state</code>) or a new one starts, so after an incident nothing shows what
-the relay had said. Its journal has it, but not next to the pipeline&#39;s other events.</p>
+Goryu had said. Its journal has it, but not next to the pipeline&#39;s other events.</p>
 <p><strong>Why merge:</strong> read in Goryu (<code>session.c</code>, <code>backoff.c</code>): a stream that cannot publish
 downstream retries on a 1, 2, 4, 8, 16 s backoff, then every 16 s without end, and sets
 the error each time. A rejected stream key is the realistic case, and it would add
@@ -446,43 +425,26 @@ about 225 lines an hour to a log that keeps 100. The text also differs between
 occurrences (&quot;retrying in 4000 ms&quot;, the input peer&#39;s port, which changes on every
 reconnect), so the merge compares the text without the delay and with ports masked.
 The stream id (it holds the key) is dropped from the logged line.</p>
-<p><strong>Not done:</strong> a separate persisted History list or API route for relay errors. They
+<p><strong>Not done:</strong> a separate persisted History list or API route for these errors. They
 are rare and one-off in practice, and the pipeline log already is the history; the
-relay card&#39;s History button shows the one error the relay holds now.</p>
-<p><strong>Revisit when:</strong> the log shows a relay error merged many times a day, which would
+SRT input card&#39;s History button shows the one error Goryu holds now.</p>
+<p><strong>Revisit when:</strong> the log shows such an error merged many times a day, which would
 point at a cause worth an alert of its own.</p>
-<h3 id="outputs-pull-from-srs-not-from-the-relay">Outputs pull from SRS, not from the relay</h3>
-<p><strong>Decision:</strong> the relay stays a byte-level pipe (one input, one downstream SRT
-connection) and doesn&#39;t serve readers.</p>
-<p><strong>Why:</strong></p>
-<ul>
-<li>Serving pulls would make the relay a media server. It would need fan-out with
-isolation for slow readers, play authorization, a stream registry for health
-checks, and the ability to kick publishers.</li>
-<li>RTMP inputs would still be on SRS, so the control plane would track streams in
-two places.</li>
-</ul>
-<p><strong>Cost of the SRS hop:</strong> about 200 ms per SRT hop, and CPU in SRS. One 3 Mbps
-stream with 50 copy readers measured 17% CPU and 68 MB for SRT readers, against
-5% and 30 MB for RTMP readers.</p>
-<p><strong>Revisit when:</strong> SRT fan-out in SRS becomes a measured bottleneck. The cheaper
-fix is then one FFmpeg remux per SRT input published back into SRS as RTMP, not a
-relay fan-out.</p>
 <h3 id="keep-goryu-in-its-own-repository">Keep <code>goryu</code> in its own repository</h3>
-<p><strong>Decision:</strong> the relay stays a separate repository with its own releases, and
+<p><strong>Decision:</strong> Goryu stays a separate repository with its own releases, and
 Bunryu pins a release binary like it pins SRS and FFmpeg.</p>
 <p><strong>Why:</strong></p>
 <ul>
 <li>It&#39;s a different toolchain (C, libsrt, a Docker build) from Bunryu&#39;s Node.js
 and TypeScript.</li>
-<li>It&#39;s useful on its own as a standalone SRT relay.</li>
+<li>It&#39;s useful on its own, forwarding SRT to another server.</li>
 <li>It changes much less often than Bunryu.</li>
 <li>Each release bundles its own libsrt (v3.0.6 and later have 1.5.6, which fixes
-CVE-2026-55868/55869), so a libsrt security fix needs a relay release and a
+CVE-2026-55868/55869), so a libsrt security fix needs a Goryu release and a
 pin bump here.</li>
 </ul>
-<p>The coupling is the relay&#39;s config file and its <code>/status</code> JSON. Treat <code>/status</code>
-as a contract: add fields, and bump the relay&#39;s major version for anything
+<p>The coupling is Goryu&#39;s config file and its <code>/status</code> JSON. Treat <code>/status</code>
+as a contract: add fields, and bump Goryu&#39;s major version for anything
 else.</p>
 <h3 id="raise-the-kernel-udp-buffer-ceiling-but-dont-alert-on-it">Raise the kernel UDP buffer ceiling, but don&#39;t alert on it</h3>
 <p><strong>Decision:</strong> the installer sets <code>net.core.rmem_max</code> and <code>wmem_max</code> to 16 MB. There is
@@ -490,7 +452,7 @@ no health alert or startup check for the value.</p>
 <p><strong>Why:</strong></p>
 <ul>
 <li>libsrt requests a 12 MB UDP buffer per socket. Prod had the Linux default
-ceiling of 212992, so SRS (10080) and goryu (10081) ingest sockets ran with
+ceiling of 212992, so the SRT ingest sockets of SRS (then on 10080) and goryu (10081) ran with
 <code>rb425984</code> (the kernel doubles the capped value), about 70 ms of a 50 Mbps feed.
 A stall longer than that, such as an encode starving the ingest thread, drops
 packets and costs SRT retransmits.</li>
@@ -764,6 +726,68 @@ default does not verify).</p>
 <p><strong>Revisit when:</strong> outputs restart with &quot;Connection timed out&quot; against a healthy
 platform (raise the value), or FFmpeg is upgraded (the regression test checks the
 mechanism).</p>
+<h3 id="an-output-is-restarted-for-being-out-of-sync-only-when-a-gap-in-one-stream-proves-it">An output is restarted for being out of sync only when a gap in one stream proves it</h3>
+<p><strong>Decision (December 2026):</strong> outputs that copy the video run with <code>-max_interleave_delta 1000000</code>
+(1 s), and the watchdog restarts an FFmpeg stuck with audio and video out of sync
+(<code>utils/avDesync.ts</code>). Any other flood of <code>timestamp discontinuity</code> warnings only shows a warning.</p>
+<p>An input&#39;s video can stop for seconds while its audio goes on
+(<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-12-19-video-gap-av-desync-shared-encode.md">fail report</a>). FFmpeg&#39;s
+defaults then fail twice. The muxer holds the audio for up to 10 s, longer than the 5 s after which
+SRS drops a silent publisher; the option cuts that to 1 s. And a jump over 10 s is corrected with one
+offset that audio and video share, so FFmpeg corrects back and forth on every packet, out of sync
+until it is restarted.</p>
+<p>The same flood also appears when the output is fine, so the warning alone proves nothing. The
+<code>-progress</code> reports tell the cases apart: while only one stream is stopped, <code>out_time</code> (the stream
+furthest behind) stands still and <code>total_size</code> grows.</p>
+<p><strong>Evidence</strong> (FFmpeg 7.1.4, the command <code>buildFfmpegArgs</code> builds, fed in real time):</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Warnings</th>
+<th>Output</th>
+<th><code>out_time</code> still, size growing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Video (or audio) stops for 11.5 to 21 s</td>
+<td>flood</td>
+<td>apart by the gap</td>
+<td>for about the gap</td>
+</tr>
+<tr>
+<td>One stream&#39;s timestamps jump 15 s, nothing missing</td>
+<td>flood</td>
+<td>in sync</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Whole input stops 15 s, one stream&#39;s timestamps then jump</td>
+<td>flood</td>
+<td>in sync</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Video stops for less than 10 s</td>
+<td>none</td>
+<td>in sync</td>
+<td>for about the gap</td>
+</tr>
+</tbody></table>
+<p>A restart needs all of: a gap in one stream, ending where the flood starts, about as long as the
+timestamp jump, and a flood of 15 s. In 40 runs, 24 of them with random faults, no output that was
+in sync was restarted.</p>
+<p><strong>Costs.</strong> A desync that does not fit the rule only warns: a jump that differs from the gap, or a
+gap in a video encode or Switcher, whose muxer still holds the other stream for 10 s. An output is
+restarted for this at most once per 10 minutes, so an input whose video keeps stopping cannot keep
+its outputs restarting; a second desync within that time waits.</p>
+<p><strong>Not for video encodes:</strong> with 1 s, a 720p encode failed at start (&quot;Error submitting a packet to
+the muxer: Invalid argument&quot;), most likely because x264&#39;s own delay is longer.</p>
+<p><strong>Rejected:</strong> <code>-dts_delta_threshold 30</code> keeps an output in sync through a gap of up to 30 s, but
+breaks the harmless case: a 15 s jump with nothing missing gave 15 s of silence and an output 15 s
+out of sync. <code>-copyts</code>: after a timestamp reset the output&#39;s timeline stays stuck. Restarting on
+every flood: it interrupts healthy outputs.</p>
+<p><strong>Revisit when:</strong> FFmpeg is upgraded (<code>test/videoGap.test.ts</code> checks that a gap is still recognised).</p>
 <h3 id="an-output-that-never-connected-is-reported-as-waiting-for-input-and-restarts-record-the-input-source">An output that never connected is reported as waiting for input, and restarts record the input source</h3>
 <p><strong>Decision (October 2026):</strong> when the socket watchdog finds no destination socket on
 an output that has written nothing, it reports &quot;No input data&quot; instead of &quot;Destination
@@ -797,31 +821,21 @@ a brief gap in the input would restart outputs and eat their 5-attempt budget. T
 above); the watchdogs end a stuck open after about 45-50 s anyway.</p>
 <p><strong>Later (2026-11-30):</strong> the fault was reproduced and its cause found in SRS 6.0; it is
 not specific to shared encodes, and a plain disconnect of the publisher cures it, with no
-gap and no reader restarted. The automatic recovery is the next entry.</p>
-<h3 id="a-stream-srs-receives-but-does-not-serve-is-found-from-srss-byte-counts-and-its-publisher-reconnected">A stream SRS receives but does not serve is found from SRS&#39;s byte counts, and its publisher reconnected</h3>
-<p><strong>Decision (November 2026):</strong> every 5 s poll checks each live input and each running
-shared encode&#39;s internal stream against SRS&#39;s clients list (<code>utils/streamServing.ts</code>), and with
-backup on the Switcher stream too (its publisher is replaced by restarting the Switcher). A
-reader that joined during the current publisher session, is at least 10 s old and has been
-sent under 64 KB is starved. Two different starved readers, none fed, and a publisher
-sending at least 100 kbps make the stream not served: an input gets a <code>stream-not-served</code>
-error alert, and the publisher (RTMP or SRT) is disconnected through SRS&#39;s API so that it
-publishes again. At most one reconnect per stream per 10 minutes, at most 3 in a row for sessions
-stuck again.</p>
-<p><strong>The fault:</strong> SRS creates a source with <code>stream_die_at_ = 0</code>, so its 3 s cleanup tick can
-remove a new source before the publisher reaches <code>on_publish</code>; the publisher keeps it, and
-every player gets an empty one. Fixed for RTMP in SRS 7.0.127 (ossrs/srs#4449), never in
-6.0. The fix is partial for SRT: 7.0-r0 gives a new RTMP source the same delayed cleanup as
-an idle one, but still removes a new SRT source after 3 s (<code>SRS_SRT_SOURCE_CLEANUP</code>), so an
-SRT publish whose <code>on_publish</code> hook takes longer than that still loses the race. The hook
-normally answers in 1-2 ms. Only a publish that finds no source is at risk (after their
-publisher and players leave, SRS keeps an RTMP source about 132 s and an SRT one 3 s): every
-stream after an SRS restart, an encoder going live or coming back after a break, a shared
-encode starting. On the production VM, on 6.0, about one of ten loopback inputs was stuck
-after each of 4 full restarts (<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-11-30-srs-accepts-publisher-but-serves-no-media.md">fail
-report</a>).</p>
+gap and no reader restarted. The automatic recovery it led to is the next entry.</p>
+<h3 id="the-stuck-stream-check-was-removed-srs-70-fixes-the-race">The stuck-stream check was removed: SRS 7.0 fixes the race</h3>
+<p><strong>Decision (December 2026):</strong> the health poll no longer looks for a stream that SRS receives
+but serves to no reader, and never reconnects a publisher or restarts a Switcher for it.</p>
+<p><strong>Why it existed (from November 2026):</strong> SRS created a source with <code>stream_die_at_ = 0</code>, so its
+3 s cleanup tick could remove a new source before the publisher reached <code>on_publish</code>. The
+publisher kept it, was listed as publishing at its normal rate, and every player got an empty
+one until a new publisher session. Fixed for RTMP in SRS 7.0.127 (ossrs/srs#4449), never in
+6.0. It was seen in production on 6.0: about one of ten loopback inputs was stuck after each of
+4 full restarts
+(<a href="https://github.com/live-miracles/bunryu/blob/master/fail-reports/2026-11-30-srs-accepts-publisher-but-serves-no-media.md">fail report</a>),
+and with the hook slowed to 2.5 s the SRT input was stuck after 3 of 3, until its publisher
+was disconnected.</p>
 <p><strong>Measured on 2026-12-23</strong> on a private SRS with the <code>on_publish</code> hook delayed, streams stuck
-out of 20 per run:</p>
+out of 20 per run (the hook normally answers in 1-2 ms):</p>
 <table>
 <thead>
 <tr>
@@ -861,49 +875,22 @@ out of 20 per run:</p>
 <td align="right">6-8</td>
 </tr>
 </tbody></table>
-<p>On 7.0-r0, RTMP also had none at 6 s, and SRT had none up to 2.9 s and 2 at 3.3 s.</p>
-<p>An earlier run on a private SRS 6.0 (2026-11-30) stuck 1 of 20 streams at 0 ms and 20 of 20
-at 4 s, and 0 of 80 with the fix.</p>
-<p><strong>Why SRS&#39;s byte counts and not ffprobe:</strong> a probe timeout says only that ffprobe gave up,
-which a stream with data it cannot use also causes. SRS&#39;s <code>send_bytes</code> for each reader says
-whether anything was sent: 4,438 bytes (the handshake) for a stuck reader, megabytes for a
-healthy one. SRS refreshes it every 3 s for RTMP and SRT players alike, hence the 10 s age.
-It is cumulative per connection and a player outlives a publisher session, so a reader older
-than the publisher is ignored: its bytes may be the last session&#39;s. Two readers, not one, so
-one odd client cannot trigger a reconnect. Every reader counts (outputs, the input probe, a
-shared encode, a preview), so no probe was added: an input with no outputs is judged from
-its own probe in about a minute, a shared encode from its outputs in seconds.</p>
-<p><strong>Why reconnect the publisher:</strong> it is what cured every occurrence, it needs no output
-restart (readers waiting on the stream were served by the next session: 4,438 bytes to
-11.6 MB in 20 s), and a shared encode&#39;s FFmpeg then exits and the existing path restarts it
-with its outputs. The output start path and readiness gate are unchanged: a gate on the
-shared encode was considered and left out, as it adds a state to the start path.</p>
-<p><strong>Why RTMP and SRT alike:</strong> the first version reconnected RTMP publishers only, because the
-fault had been seen only there. On the production VM, with the <code>on_publish</code> hook slowed to
-2.5 s (<code>tc netem</code> on loopback port 8082), the SRT input of a pipeline (the relay&#39;s publish
-into SRS, with a bonded encoder behind it) was stuck after 3 of 3 full restarts: SRS listed
-it as publishing at 12 Mbps and sent its ten readers nothing. Detection fired about 25 s
-after the publisher went live. The outputs&#39; stall watchdog then restarted every output twice
-and the stream stayed stuck for the whole 200 s, with every Track input fed by it down.
-Disconnecting that publisher through SRS&#39;s API cured it: the relay published again within
-about 6 s and the new session was served. With the shipped reconnect, and the delay removed
-as soon as the kick was logged, 3 of 3 full restarts recovered the same way: detection 25 s
-after the publisher went live, the relay publishing again 6 s later. The outputs that had
-been waiting on the stuck SRT stream did not resume by themselves (unlike RTMP readers), so
-the Track inputs came back when their stall watchdog restarted them, 95 s after they
-started (about 75 s after the kick). With the delay left on, the new session was stuck
-again (each publish loses the race about 2.5 s in 3 s) and the 10-minute interval applied;
-a hook that stays slow is not the case this covers. Without any delay, 8 further full
-restarts (hook round trip 1-2 ms, 15 ms at most) stuck nothing, so the SRT case is the same
-race and only the window differs. No separate rule for SRT.</p>
-<p><strong>Why not patch SRS:</strong> carrying the fix means a fork release instead of the official one.
-The check is generic (any SRS fault where a publisher and its players end up apart looks
-the same), reads data the poll already fetches, and stays silent while SRS serves every
-stream.</p>
-<p><strong>Why keep the check with the 7.0 fix:</strong> it still covers SRT under a slow hook, and it is a
-safety net for any other fault with the same symptom.</p>
-<p><strong>Revisit when:</strong> it reconnects a stream that was being served (raise the age or the byte
-threshold), or it gets in the way.</p>
+<p>On 7.0-r0, RTMP also had none at 6 s, and SRT had none up to 2.9 s and 2 at 3.3 s. An earlier
+run on a private SRS 6.0 (2026-11-30) stuck 1 of 20 streams at 0 ms and 20 of 20 at 4 s, and
+0 of 80 with the fix.</p>
+<p><strong>Why removed:</strong> the pinned SRS 7.0-r0 does not show the fault for RTMP, and SRT, which it
+could still hit, no longer goes through SRS. What was left was a safety net for an unknown
+fault, at the price of a poll rule that disconnects live publishers.</p>
+<p><strong>If a stream is stuck again:</strong> the input shows as live at its normal bitrate, while the
+outputs reading it get no data and are restarted by their watchdogs, and its media probe may
+fail. In SRS&#39;s clients list (<code>GET /api/v1/clients</code> on its loopback API) the publisher receives
+at the stream&#39;s rate and each reader that joined after it has a <code>send_bytes</code> of about 4.4 KB
+(the handshake); a healthy reader has megabytes. A failed output&#39;s History records the same
+reader counts. Ending the publisher&#39;s session cures it, and readers already waiting are then
+served: restart the encoder, or <code>DELETE /api/v1/clients/&lt;publisher id&gt;</code>; for a Switcher,
+restart it from the dashboard; for a shared encode, stop every output of the pipeline, wait
+about 20 s and start them again. Then check the SRS version and how long the <code>on_publish</code>
+hook takes. The check itself (<code>utils/streamServing.ts</code>) is in the git history.</p>
 <h3 id="a-repeated-crash-is-one-history-record-and-recovery-is-a-field-on-it">A repeated crash is one History record, and recovery is a field on it</h3>
 <p><strong>Decision (October 2026):</strong> an output&#39;s History keeps at most 10 records. A crash
 with the same signature as the previous crash record (first and last line, numbers and
@@ -1046,7 +1033,7 @@ only), and a libsrt version other than the one built into the pinned FFmpeg.</p>
 <p><strong>Revisit when:</strong> SRT outputs hang or restart late against a real destination.</p>
 <h3 id="output-srt-link-statistics-are-not-shown">Output SRT link statistics are not shown</h3>
 <p><strong>Decision (December 2026):</strong> an output to an SRT destination has no loss, retransmit,
-drop, RTT or send-buffer figures, unlike a relay input. SRT destinations are rare and
+drop, RTT or send-buffer figures, unlike an SRT input. SRT destinations are rare and
 the figures would be for completeness, not for an incident we could not explain; the
 card&#39;s bitrate and speed badge and the progress watchdog already cover an SRT
 destination that stops taking the stream
@@ -1060,10 +1047,8 @@ the output&#39;s FFmpeg, and nothing outside it can read them.</p>
 to a destination; the send queue stays at 0 because libsrt buffers in user space; and the
 drop counter counts only control packets the kernel discarded on receive, which stays at
 0 even on a lossy link. Showing it would read as a health figure that always says fine.</li>
-<li><strong>SRS</strong> is not on the path: an output reads from SRS on loopback and connects to the
-destination itself. SRS has no per-client SRT stats (ossrs/srs#4769), which would in
-any case cover the loopback read, and its own forwarding is RTMP only.</li>
-<li><strong>The relay</strong> forwards only to its one configured downstream (SRS), not to destinations.</li>
+<li><strong>SRS and Goryu</strong> are not on the path: an output reads its input from them on loopback
+and connects to the destination itself.</li>
 </ul>
 <p><strong>Rejected ways to get them:</strong></p>
 <ul>
@@ -1151,7 +1136,7 @@ before they start it.</p>
 that reaches the server through a NAT-ed public address that is not on one of its
 interfaces, or through another machine, looks like a remote host and is not
 recognised.</p>
-<p><strong>Revisit when:</strong> a loop shows up that the check misses (for example through a relay
+<p><strong>Revisit when:</strong> a loop shows up that the check misses (for example through a relay server
 on another host) or SRS starts letting a second publisher take over a live stream,
 which would turn a failing output into a feedback loop.</p>
 <h3 id="the-vertical-encodes-are-7201280-at-half-the-frame-rate">The vertical encodes are 720×1280 at half the frame rate</h3>
@@ -1203,7 +1188,8 @@ FFmpeg 7.1.4). The benchmark ran on 2026-10-18 in an idle window. A private SRS 
 the production binaries was fed a generated 1080p30 ~6 Mbps stream. FFmpeg ran with
 the application&#39;s own arguments, each case 15 s warm-up and 45 s measured, CPU from
 <code>/proc/&lt;pid&gt;/stat</code>, <code>nice 19</code>, aborting if production FFmpeg or a live stream
-appeared. It ran as two per-origin scripts, now merged into
+appeared. The SRT figures were measured with the outputs reading from an SRS SRT server, as they did
+then. It ran as two per-origin scripts, now merged into
 <code>skills/benchmark-sizing/sizing-benchmark.py</code> (the <code>benchmark-sizing</code> skill), which
 is how to repeat it.</p>
 <ul>
@@ -1226,10 +1212,10 @@ the observations to within about 0.04 vCPU.</li>
 0.167 on a 4K feed (about 20 Mbps); 47–61 MB. These come from
 <code>skills/benchmark-sizing/observe-prod.py</code>.</li>
 <li>Ingest: a 4K (19.9 Mbps) and a 1080p (9.1 Mbps) SRT feed cost SRS 0.10 and the
-relay 0.20 vCPU, about 0.01 vCPU per Mbps; Node 1% and 217 MB.</li>
+Goryu 0.20 vCPU, about 0.01 vCPU per Mbps; Node 1% and 217 MB.</li>
 <li>A dry run on 2026-10-19 sent the 4K feed to YouTube primary and backup (copy video,
 audio track re-encoded): 0.181 and 0.185 vCPU, 56 MB (129 MB at start), 19.95 Mbps
-at 1.0x for 4 minutes; SRS rose 0.058 vCPU for the two readers and the relay did
+at 1.0x for 4 minutes; SRS rose 0.058 vCPU for the two readers and Goryu did
 not change. Two 4K encodes were run for memory on a development machine (FFmpeg 8,
 synthetic 20 Mbps input): <code>vertical_rotate</code> 472 MB and <code>720p</code> 608 MB. With the
 production figures for copy and for <code>1080p</code> (940 MB, below) they confirmed the 4K
@@ -1314,17 +1300,17 @@ service worker and a cache policy that keeps deploys from going stale.</p>
 or one muted line, &quot;OK&quot; or why it is off. A switched-off encode shows a single &quot;Idle&quot;
 line. The gradient comes from one helper too. The hover says what is wrong and has no
 advice: the advice is an info icon on the line where the problem is listed on the pipeline
-page (the output card, the input&#39;s stats, the SRT Relay card) and in the Overview&#39;s Issues column. The SRT Relay card has
+page (the output card, the input&#39;s stats, the SRT input card) and in the Overview&#39;s Issues column. The SRT input card has
 no hover: it lists its problems in the card, as the input does, and its circle is only
 the colour.</p>
 <p><strong>Why:</strong> the three had grown apart: the pipeline dot listed problems in one mixed list
-and showed nothing when healthy, the relay dot listed problems or one sentence, and the
+and showed nothing when healthy, the SRT dot listed problems or one sentence, and the
 shared encode dot had headed halves. With the same dot shape on all three, a reader
 expects the same hover, and a mixed list does not say which half to look at. The advice
 left the hover (November 2026) because it made it long and the line it belongs to is
 where somebody acts on it.</p>
-<p><strong>In the pipeline&#39;s hover</strong> the relay&#39;s problems sit under Input, because the dot&#39;s left
-half already takes the relay&#39;s colour; the outputs sit under Outputs.</p>
+<p><strong>In the pipeline&#39;s hover</strong> the SRT link&#39;s problems sit under Input, because the dot&#39;s left
+half already takes its colour; the outputs sit under Outputs.</p>
 <h3 id="the-overview-filters-in-the-browser-and-searches-names-keys-and-urls">The Overview filters in the browser, and searches names, keys and URLs</h3>
 <p><strong>Decision:</strong> each Overview table has its own search box on its heading line, matching
 as plain, case-insensitive text: an input&#39;s name, stream key and publish URLs, an output&#39;s
@@ -1359,7 +1345,7 @@ read the same URL. The match is local to the browser; nothing is sent.</p>
 </li>
 </ul>
 <p><strong>Not adopted:</strong> matching statuses, regular expressions, and a search that also covers
-the SRT Relay table.</p>
+the SRT links table.</p>
 <p><strong>Tested:</strong> 50 pipelines and 500 outputs on the test stack, typing during the 5 s
 refresh (focus, text and caret survive it).</p>
 <p><strong>Revisit when:</strong> operators ask to search by status, or the output limit rises.</p>
@@ -1431,7 +1417,7 @@ hides a real fault.</p>
 <p><strong>Decision:</strong> the dashboard beeps once a second for 5 s when a problem appears that was
 not there at the previous 5 s poll:</p>
 <ul>
-<li>the server, SRS or the SRT relay becoming unreachable;</li>
+<li>the server, SRS or the SRT server becoming unreachable;</li>
 <li>an error-level pipeline alert;</li>
 <li>the host&#39;s memory or disk reaching 90% (an error in <code>hostAlerts</code>; a warning is silent);</li>
 <li>an input going offline while its outputs are meant to run;</li>
@@ -1611,7 +1597,7 @@ unknown.</li>
 (the <code>start</code> script, the systemd unit, <code>docker/entrypoint.sh</code>, the install docs); a copy step
 that generates a second copy at build time avoids that but still leaves the join twin.</p>
 <p><strong>Tradeoffs:</strong> a dashboard tab left open across a server upgrade shows each status as unknown
-until it is reloaded. The relay path&#39;s verdict (<code>relayHealth</code>) is still worked out in the
+until it is reloaded. The SRT link&#39;s verdict (<code>relayHealth</code>) is still worked out in the
 browser. So is the advice about how an output or pipeline is configured (a destination
 another output uses, audio settings that do not suit the input): it is not a status, only the dashboard shows it, and its wording is the dashboard&#39;s to
 change, so it is a pure dashboard module (<code>public/ts/core/output-advice.ts</code>) and a change to
@@ -1634,8 +1620,8 @@ when an output is saved), or tabs left open across upgrades turn out to matter.<
 <p><strong>Decision (November 2026):</strong> <code>public/ts/core/problems.ts</code> works out, once per render, each
 pipeline&#39;s input half, each output&#39;s Problem and the group roll-up, and the sidebar, the Status
 view, the Overview and the Outputs list draw its answer. The input half is the server&#39;s input
-verdict raised to the relay&#39;s warning or error, so an unstable or lost leg, or a relay that
-cannot reach SRS, shows on the dot even while the input is off; the relay never turns an input
+verdict raised to the SRT link&#39;s warning or error, so an unstable or lost leg shows on the
+dot even while the input is off; the link never turns an input
 that is off into a healthy one. <strong>Status</strong> (dot colour, the counts beside it) and <strong>Problem</strong>
 (lists, filters, &quot;has issues&quot;) stay separate in the code, though both now follow the verdict.
 An output stopped after repeated failures (status off, error kept) is neither: its card shows
@@ -1644,17 +1630,15 @@ error Problem that put a red outline on the pipeline&#39;s Status card). There a
 broken outputs, and one a person has stopped is not a reason to flag the whole pipeline; Key
 Vault still reports it as an error, so an outside monitor learns the output gave up.</p>
 <p><strong>Why:</strong> the rules had been written out in four places and had drifted. A verdict of warn with a
-relay error was yellow in the sidebar (it folded the relay in only for a good verdict) and red in
-the Status view; the Status view skipped the relay for an off input, which hid a relay that could
-not reach SRS; the group header ignored the relay; the sidebar&#39;s output counts, the Overview and
+SRT link error was yellow in the sidebar (it folded the SRT link in only for a good verdict) and red in
+the Status view; the Status view skipped the link for an off input, which hid a relay that could
+not reach SRS; the group header ignored it; the sidebar&#39;s output counts, the Overview and
 the Outputs filter each had their own idea of a Problem, and only the filter counted a stop after
 repeated failures (since dropped, see above). Six commits had moved or patched this rule before it had one home.</p>
-<p><strong>Not changed:</strong> a relay connected to SRS that SRS has not yet listed as the input stays a
-warning (the gap after a new publisher connects is normal, and an error would flash on every
-connect; <code>relay-forwarding-stalled</code> catches one that never starts). The Overview&#39;s input rows
-stay on the server&#39;s verdict, because the relay has its own table there. The sidebar&#39;s output
+<p>The Overview&#39;s input rows
+stay on the server&#39;s verdict, because SRT links have their own table there. The sidebar&#39;s output
 badges stay status-only so they match the dots.</p>
-<p><strong>Revisit when:</strong> a second client needs the roll-up, or the server takes over the relay path&#39;s
+<p><strong>Revisit when:</strong> a second client needs the roll-up, or the server takes over the SRT link&#39;s
 verdict.</p>
 <h3 id="the-dashboard-keeps-its-own-copy-of-the-shared-encode-recipe-rule">The dashboard keeps its own copy of the shared-encode recipe rule</h3>
 <p><strong>Decision (October 2026):</strong> <code>public/ts/core/renditions.ts</code> stays a hand-kept twin of
@@ -1757,7 +1741,7 @@ key and must not differ by spelling; both sides check the vectors in
 </li>
 <li><p><strong>Redaction, because the text is FFmpeg&#39;s.</strong> An output&#39;s error line is stderr, which
 names the destination (<code>Failed to open rtmp://…/&lt;key&gt;</code>), and the SRT streamid and
-passphrase appear in relay errors. Logs here are private and unredacted; a report
+passphrase appear in Goryu&#39;s errors. Logs here are private and unredacted; a report
 leaves the machine, so it is cleaned at the point of sending, after the text is chosen
 and before it is cut, so a secret cannot be left half-cut. It errs towards removing:
 any 16-character run with a digit goes.</p>
@@ -1788,7 +1772,7 @@ that is what makes the feature useful, since an input nobody is sending to would
 otherwise read as a problem. The cost is that before an event, with outputs set to run
 and no encoder connected yet, every input reads &quot;Not arriving&quot;; Bunryu runs during events
 and this is the state somebody wants to know about, so it was accepted. Alerts count only
-when they are about the input (<code>INPUT_ALERT_CODES</code>); the SRT relay link alerts do not. The report carries no <code>hint</code>: Key Vault writes its own advice for the media team
+when they are about the input (<code>INPUT_ALERT_CODES</code>); the SRT link alerts do not. The report carries no <code>hint</code>: Key Vault writes its own advice for the media team
 (see <a href="#hints-are-a-dashboard-lookup-not-an-api-field">Hints are a dashboard lookup, not an API field</a>).</p>
 </li>
 </ul>
@@ -2137,14 +2121,14 @@ app print why and exit with status 78 (<code>EX_CONFIG</code>). <code>bunryu.ser
 back, and that would turn an error only a person can fix into a restart every 2 s,
 filling the 1 GB journal with the same message and pushing out older, useful logs.
 Verified on systemd 259 with throwaway units: exit 78 stays <code>failed</code> with no
-restarts, and any other exit keeps restarting. SRS and the relay <code>Require</code> the app,
+restarts, and any other exit keeps restarting. SRS and Goryu <code>Require</code> the app,
 so they stay down too, and nothing accepts a publish it cannot authorize.</p>
 <p>The installer reads the database&#39;s stamp (byte 60 of the SQLite header, so it needs
 neither <code>sqlite3</code> nor the node modules an update has not rebuilt yet, see
 <code>scripts/db-schema-version.sh</code>) after pulling the new code and refuses to continue on a
 mismatch unless <code>WIPE_DB=y</code> (or Enter at its default-yes prompt) agrees to the wipe, so the failure
 shows up at deploy time with the running service untouched. The Docker supervisor
-treats 78 the same way: it does not restart the app, does not start SRS or the relay,
+treats 78 the same way: it does not restart the app, does not start SRS or Goryu,
 and keeps the container up (unhealthy, with the message in <code>docker logs</code>) rather than
 exiting into the restart policy, which would repeat the message.</p>
 <p><strong>Config files.</strong> The three files are read once at startup and kept until the next
@@ -2152,14 +2136,14 @@ restart, so a wrong one has to be found at that moment, before any module uses i
 Before this, a broken <code>bunryu.json</code> crashed and restarted every 2 s forever, a
 missing <code>srs.conf</code> left the dashboard half working (<code>/api/config</code> answered 500), and
 a missing or malformed <code>goryu.json</code> silently fell back to the defaults: an empty
-passphrase and the default relay ports, with nothing in the log. Only a missing file
+passphrase and the default Goryu ports, with nothing in the log. Only a missing file
 or invalid JSON exits 78, because the next attempt would fail the same way. Any
 other read error, such as an I/O error, crashes the process and is restarted after 2 s,
 so a transient fault cannot leave the server down. Checked on the built app: each of
 the three files missing, and an invalid <code>bunryu.json</code>, exits 78 with a timestamped
 message naming the file.</p>
-<p>The judgment call is <code>goryu.json</code>: it only affects bonded SRT, yet a typo in it
-now stops RTMP and plain SRT too, because SRS and the relay require the app.
+<p>The judgment call is <code>goryu.json</code>: it only affects SRT, yet a typo in it
+stops RTMP too, because SRS and Goryu require the app.
 Accepted because the files change only between events, when a restart shows the
 error at once, and one rule for the three files is simpler than a fallback that
 hides the fault. The call to read the files has to be the first import of
@@ -2173,13 +2157,13 @@ confusing failure into a clear one.</li>
 <li>A dashboard alert with the app running on the wrong database: login, sessions and
 the SRS publish hook all read that database, so it would need a special mode
 guarding every route, and an app that is up but cannot work passes liveness checks
-and lets SRS and the relay start.</li>
+and lets SRS and Goryu start.</li>
 <li>Wiping automatically under <code>-y</code> or without a terminal: it discards the pipelines
 and outputs (a backup copy is kept), so it needs <code>WIPE_DB=y</code> or an interactive
 answer. The prompt defaults to yes because declining only ends the install, but
 only a person at a terminal can accept it.</li>
 </ul>
-<p><strong>Revisit when:</strong> a mistyped <code>goryu.json</code> takes down ingest that did not need the relay
+<p><strong>Revisit when:</strong> a mistyped <code>goryu.json</code> takes down ingest that did not need Goryu
 (the fallback, with an error logged once, would be the alternative), or another failure
 class needs the same treatment.</p>
 <h3 id="keep-a-fixed-2-s-systemd-restart-delay-with-no-back-off">Keep a fixed 2 s systemd restart delay, with no back-off</h3>
@@ -2319,10 +2303,10 @@ with nothing decodable in it. On 2026-11-24 the Tamil input stayed green (<code>
 from the probe made when it connected) for over 30 minutes while its YouTube output failed
 34 times with &quot;No input data&quot;. SRS read 50 MB in 48 s into that output&#39;s FFmpeg, which
 found streams with no codec parameters; a manual ffprobe pull returned nothing in 20 s.</p>
-<p><strong>Evidence:</strong> on a test pipeline through the SRT relay, the minutes before and after the
+<p><strong>Evidence:</strong> on a test SRT pipeline, the minutes before and after the
 source was removed were identical at the SRT level: 51.76k to 51.77k packets per minute
 before, 51.76k after, 1316 bytes each, a 9.3 Mbps receive rate, leg health <code>ok</code>. So
-neither the input bitrate nor the relay&#39;s statistics (SRT counters only; it does not read
+neither the input bitrate nor Goryu&#39;s statistics (SRT counters only; it does not read
 the TS) can tell. SRS&#39;s stats are no better founded: 7.0 reports frames and codecs for an SRT
 input from the packets, without decoding them (not tried against this fault). The
 three outputs of that pipeline were killed by the watchdogs, two for no input data and one
@@ -2331,8 +2315,8 @@ that a fault is taken once and dropped after 30 s, the 5 minute limit, a probe t
 is running, failing or not done yet, and the poll&#39;s call.</p>
 <p><strong>Not adopted:</strong> a periodic ffprobe of every input (removed in July for its CPU and SRT
 play churn; a period short enough to be useful costs the most on the many healthy
-inputs, and a long one detects late); counting TS packets per PID in the relay (cheap in C,
-and it would detect within seconds, but only for relay inputs, and what this encoder sends on
+inputs, and a long one detects late); counting TS packets per PID in Goryu (cheap in C,
+and it would detect within seconds, but only for SRT inputs, and what this encoder sends on
 signal loss is not known yet); gating output starts on the probe (a probe that fails on a
 good input would leave an output that should be running down).</p>
 <p><strong>Limits:</strong> it needs a running output, so an input with none stays green; a stall caused by
@@ -2384,7 +2368,8 @@ copy of one pipeline&#39;s outputs.</p>
 through shows up in practice.</p>
 <h3 id="the-backup-input-settings-and-the-two-input-names-the-main-input-and-the-backup-input">The backup input settings and the two input names (the main input and the backup input)</h3>
 <p><strong>Decision (December 2026):</strong> a pipeline stores <code>backup</code>, <code>auto_switch</code> and <code>on_air</code> as
-columns (schema version 7). The main encoder publishes to the plain <code>&lt;key&gt;</code> with backup on or off;
+columns, and since schema version 11 <code>main_type</code> and <code>backup_type</code>
+(<a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0015-the-input-type-decides-which-stream-is-read.md">ADR 0015</a>). The main encoder publishes to the plain <code>&lt;key&gt;</code> with backup on or off;
 with it on the hook also takes <code>back_&lt;key&gt;</code>, and <code>swch_&lt;key&gt;</code> from loopback. The setting alone
 decides, so what the hook does never depends on which input is live. The settings change only while
 no output is in use (the rule behind regenerating a key), because the stream the outputs read and
@@ -2399,26 +2384,37 @@ the input alerts, and a change there would touch what every running event depend
 module has no path to an output. The cost is a second small set of probe schedulers (no keyframe
 check, no pipeline log, only for pipelines with backup on, so the poll&#39;s ffprobe cost does not grow
 for pipelines without it).</p>
-<p><strong>Known limit:</strong> loopback is not an identity: the relay&#39;s forwards and a local restream also
-arrive from loopback, so SRS&#39;s hook cannot tell the Switcher from them on <code>swch_&lt;key&gt;</code>. The
-relay&#39;s forwards are covered by Goryu&#39;s <code>publish_hook</code>, which gives the app the encoder&#39;s own
-address; a publisher on this host is not. The
+<p><strong>Known limit:</strong> loopback is not an identity: a local restream also arrives from loopback,
+so a publish hook cannot tell the Switcher from it on <code>swch_&lt;key&gt;</code>. An outside encoder is
+refused, because both hooks get the encoder&#39;s own address; a publisher on this host is not. The
 <a href="/projects/bunryu/docs/operations/security-review/#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">security review</a>
 has the reasoning; a credential of the Switcher&#39;s own is the way out if that is ever not enough.</p>
 <p><strong>Revisit when:</strong> a second publisher on a Switcher stream shows up in practice.</p>
 <h3 id="switching-inputs-by-republishing-onto-one-name">Switching inputs by republishing onto one name</h3>
 <p><strong>Decision (December 2026,</strong> <a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0012-a-backup-pipelines-outputs-read-the-switcher-stream.md">ADR 0012</a><strong>):</strong>
 each pipeline with backup on has one Switcher, a copy-mode FFmpeg
-(<code>-map 0 -c copy -output_ts_offset &lt;seconds since the pipeline&#39;s first Switcher start&gt;</code>) that
-reads <code>&lt;key&gt;</code> or <code>back_&lt;key&gt;</code> from SRS on loopback and publishes it onto <code>swch_&lt;key&gt;</code>
-over the same protocol (<code>-f flv</code> for RTMP; <code>-f mpegts</code> with <code>-analyzeduration 1000000 -probesize 500000</code> for SRT, because the default probing delays the publish by 5 s or more and
+(<code>-map 0 -c copy -output_ts_offset &lt;seconds&gt;</code>, see the timestamp offset below) that
+reads <code>&lt;key&gt;</code> or <code>back_&lt;key&gt;</code> from the input&#39;s server on loopback and publishes it onto
+<code>swch_&lt;key&gt;</code> over the same protocol (<code>-f flv</code> for RTMP; <code>-f mpegts</code> with <code>-analyzeduration 1000000 -probesize 500000</code> for SRT, because the default probing delays the publish by 5 s or more and
 the outputs gave up). Outputs, shared encodes and the default preview read <code>swch_&lt;key&gt;</code>; one module
 (<code>services/pipelineSource.ts</code>) answers what a pipeline&#39;s readers read and whether it is ready, so none
 of them looks at the backup setting. A switch stops the Switcher, waits for it to exit
 (SRS refuses a second publisher on a busy name; a new publish succeeds at once after the old
 one exits), then starts the next. <code>-rw_timeout</code> is 10 s, so a dead input ends the process
-instead of hanging it. The epoch of the timestamp offset restarts after 60 s with no
-Switcher process (FLV timestamps wrap at 49 days).</p>
+instead of hanging it.</p>
+<p><strong>The timestamp offset</strong> is the later of the seconds since the pipeline&#39;s first Switcher start
+(its epoch) and the point where the last process&#39;s timestamps ended: its own offset, plus the
+<code>out_time</code> of its last <code>-progress</code> report, plus the time since that report. Between switches the
+timestamps follow the encoder&#39;s clock, so the server&#39;s clock alone stepped them back once a fast
+encoder had drifted further than the gap of the switch (about 1 s; at 50 ppm, some 5 hours on one
+process). Measured over SRT with an encoder 3% fast: steps back of 1.21 s and 0.58 s, and
+discontinuity and out-of-order warnings in every reader; with the later of the two, none. RTMP
+readers saw no step either way (SRS corrects timestamp jumps for them by default). A fixed
+margin added at every switch was rejected: an SRT to RTMP output (<code>-readrate 1</code>) would wait out
+each jump and add it to its delay. An end more than 60 s ahead of the clock is no drift but an
+input&#39;s broken timestamps: the next process returns to the clock and a <code>switcher-timeline-reset</code>
+diagnostics event says so. The epoch restarts after 60 s with no Switcher process (FLV
+timestamps wrap at 49 days).</p>
 <p>This supersedes <a href="https://github.com/live-miracles/bunryu/blob/master/docs/adr/0009-switch-inputs-by-republishing-onto-the-pipelines-own-key.md">ADR 0009</a>,
 which republished onto the pipeline&#39;s plain key and moved the main encoder to a second name: an
 encoder left on the plain key was then refused, a mistake that shows up just before an event.</p>
@@ -2449,7 +2445,7 @@ readers (found on the test stack: after an SRT swap its stats still said rtmp), 
 the Switcher stream is taken from what the Switcher was started with, not from SRS. Either restart
 waits until the Switcher carries the changed input, then restarts only the outputs older than that
 process: an earlier restart would read the old input and need a second one. The API refuses a
-mismatched switch with <code>409 needs-confirmation</code> until the request says <code>confirmRestart: true</code>, and
+mismatched manual switch with <code>409 needs-confirmation</code> until the request says <code>confirmRestart: true</code>, and
 health carries the same fact as <code>inputMismatch</code>, computed on the server from the two inputs&#39;
 protocol and probes (while the other input publishes, against the on-air input as it last looked
 while it published, so a switch away from a dead input asks too; advice, not a problem, so it is in
@@ -2468,10 +2464,7 @@ switch, restart and failure is also written to the diagnostics and the persisted
 that comes with the on-air input going away is not a failure: FFmpeg ends when its input does, so
 the next health poll decides between that and a crash, and the Switcher idles until the input
 publishes again. A Switcher that fails while its input is live is shown as the pipeline&#39;s
-<code>switcher-failing</code> error, not as a disconnected input. When SRS receives <code>swch_&lt;key&gt;</code> but serves
-nothing the Switcher is restarted; a stuck encoder stream has the encoder reconnected. The publish
-hook&#39;s cross-protocol check does not apply to <code>swch_&lt;key&gt;</code>, which would otherwise refuse the
-Switcher&#39;s own swap. The Switcher&#39;s FFmpeg is started with piped stdio and <code>-progress pipe:1</code>, so a
+<code>switcher-failing</code> error, not as a disconnected input. The Switcher&#39;s FFmpeg is started with piped stdio and <code>-progress pipe:1</code>, so a
 dead server ends it by SIGPIPE, and a startup sweep kills one left behind. Redaction removes the key
 and the passphrase from everything it writes.</p>
 <p><strong>Measured on the test stack</strong> (2026-12-23, real FFmpeg, <code>scripts/test-switch.mjs</code>; one pipeline
@@ -2499,8 +2492,8 @@ Switcher&#39;s History should record the switches too (it holds crashes only).</
 pipeline with <code>autoSwitch</code> on switches to its other input when the on-air input has been seen
 down at two health polls in a row and the other is publishing with a passing probe. The
 decision is <code>services/autoSwitch.ts</code>, called once per pipeline per poll before the input
-lifecycle looks at the pipeline (which then follows the new on-air input); it asks the Switcher for <code>requestAutoSwitch</code>, the manual
-switch marked as automatic and never allowed to confirm a restart of the outputs.</p>
+lifecycle looks at the pipeline (which then follows the new on-air input); it asks the Switcher for <code>requestAutoSwitch</code>, the
+confirmed manual switch marked as automatic.</p>
 <ul>
 <li><strong>The wait is 4 s.</strong> The poll runs every 5 s, so the first poll that sees the input down
 starts the wait and the next one ends it: 5 to 10 s after the drop, with a 5 s SRS publish
@@ -2527,23 +2520,29 @@ of the server restarting the wait is safe. The 5 s poll interval is fixed; the o
 bound and the 5-minute alert window are chosen, not measured: no incident or benchmark sits
 behind them. Revisit if operators see a switch held back too long or a warning that outlives
 its use.</li>
-<li><strong>Never to the other input only because it came back, and never across a mismatch.</strong> The
-first is the rule&#39;s own shape (only an on-air input that is down acts). The second: a switch
-to an input of another protocol or format restarts the running outputs, and an automatic
-action that interrupts every destination is worse than the input being down, so an operator
-confirms it. The reference is the last on-air input as seen while it was up (the comparison
-is <code>PipelineInputs.mismatch</code>, the one a manual switch asks too); with nothing known, as after
-a restart, the outputs are waiting on the input anyway and the switch is made. The refusal is one <code>auto_switch_held</code> line, so
-the operator knows the backup was ready.</li>
+<li><strong>Never to the other input only because it came back.</strong> That is the rule&#39;s own shape: only an
+on-air input that is down acts.</li>
+<li><strong>Across a difference in protocol or format too</strong>
+(<a href="https://github.com/live-miracles/bunryu/issues/69">#69</a>). Such a switch restarts the running
+outputs, and was at first held for an operator to confirm, on the view that interrupting every
+destination is worse than the input being down. But an automatic switch only happens once the
+on-air input has been gone for 5 to 10 s: the destinations already receive nothing, and an
+output without input ends by itself after about 10 s. The hold was also inconsistent: after a
+restart of the server the old input&#39;s format is not known, and the switch was made. So the
+switch is made and the outputs restart once, by the same path as a confirmed manual switch.
+<strong>Accepted cost:</strong> an on-air input that returns shortly after finds the outputs restarted on the
+other input, until an operator switches back. A manual switch still asks, since the on-air
+input may be fine then.</li>
 <li><strong>The alert is a timestamp.</strong> <code>input-auto-switched</code> is a warning for 5 minutes after the
 switch (the flapping alert&#39;s window), derived from the time of the last switch rather than
 held by an alert hold: nothing to clear and nothing sticky. It is an input alert, so it
 turns the pipeline&#39;s input to a warning.</li>
 </ul>
 <p><strong>Evidence:</strong> unit tests drive the decision with a clock and fakes (both directions, the wait,
-the bound, an unusable other input, both down, a mismatch, a refused and a throwing switch,
-manual switches not counted); <code>test/health.test.ts</code> runs it through the poll. Not run on the
-real stack.</p>
+the bound, an unusable other input, both down, a refused and a throwing switch,
+manual switches not counted); <code>test/switcher.test.ts</code> covers a switch between inputs that differ,
+and <code>test/health.test.ts</code> runs it through the poll. <code>scripts/test-switch.mjs auto</code> runs it on the
+test stack with real FFmpeg.</p>
 <h2 id="ingest-protection">Ingest protection</h2>
 <h3 id="limit-rtmp-connections-per-source-address-with-nftables">Limit RTMP connections per source address with nftables</h3>
 <p><strong>Decision (December 2026):</strong> the native install allows one source address at most <strong>200
@@ -2596,8 +2595,8 @@ better, keeping everyone else off the ports.</li>
 never reaches the <code>on_publish</code> hook, so nothing is logged for a jail to match until SRS&#39;s
 connection cap is already full. The per-source cap stops this without reading logs.</li>
 <li><strong>The log lines are an awkward interface.</strong> Rejected publishes are logged once a minute
-per key, so a jail would count far fewer attempts than happen. SRS&#39;s SRT server (port
-<code>10080</code>) rejects a bad passphrase inside the SRT handshake and never logs the peer&#39;s IP.
+per key, so a jail would count far fewer attempts than happen. For a rejected
+passphrase,
 Goryu (port <code>10081</code>) logs one, as <code>Rejected handshake peer=&lt;ip&gt;:&lt;port&gt; reason=…</code>, from
 v3.7.0, but a filter depends on that exact format and on how journald prefixes it. A
 jail&#39;s own nftables rules would also be wiped by a <code>flush ruleset</code> in
@@ -2695,7 +2694,7 @@ namespace and personality protections. SRS writes its pid file to a runtime dire
 The dashboard and FFmpeg stay as <code>bunryu</code>.</p>
 <p><strong>Why:</strong></p>
 <ul>
-<li><strong>They are the code reached first from the internet.</strong> SRS parses RTMP and SRT, and
+<li><strong>They are the code reached first from the internet.</strong> SRS parses RTMP, and
 Goryu SRT, before any stream key is checked. As the service user, a flaw in either
 could read the database (every destination&#39;s stream key) and the dashboard&#39;s files.</li>
 <li><strong>Hiding files from one user is not enough.</strong> A process may read <code>/proc/&lt;pid&gt;/root</code> of
@@ -2705,7 +2704,7 @@ database through the dashboard&#39;s process. A second user closes that.</li>
 world-readable <code>/proc</code> files and the rest from their local HTTP APIs.</li>
 </ul>
 <p><strong>Evidence:</strong> a systemd container on Ubuntu 24.04 with the installer&#39;s units, the pinned
-SRS 6.0-r3 and Goryu, and again with SRS 7.0-r0 and Goryu 3.8.0: RTMP, direct SRT and plain
+SRS 6.0-r3 and Goryu, and again with SRS 7.0-r0 and Goryu 3.8.0: RTMP, SRS&#39;s SRT (used then) and plain
 and bonded SRT through Goryu publish and go live, and all of it comes back after a restart of
 the three services and after SRS is killed. With 6.0-r3 it was also checked that SRS&#39;s
 summaries and Goryu&#39;s status still answer, and that <code>bunryu-media</code> cannot read the database,
@@ -2713,8 +2712,8 @@ summaries and Goryu&#39;s status still answer, and that <code>bunryu-media</code
 <p><strong>Not adopted:</strong></p>
 <ul>
 <li><strong><code>ProcSubset=pid</code>:</strong> SRS reads <code>/proc/stat</code> and <code>/proc/meminfo</code> for the summaries.</li>
-<li><strong>A separate user for each of SRS and Goryu:</strong> they read the same SRT passphrase, so
-splitting them would protect nothing more.</li>
+<li><strong>A separate user for each of SRS and Goryu:</strong> neither needs anything of the other&#39;s, but each would still
+read only its own config, so splitting them would protect little more.</li>
 </ul>
 <p><strong><code>MemoryDenyWriteExecute</code>:</strong> on for both units. The 7.0-r0 binary does not mark its stack
 executable (<code>readelf -lW</code> shows <code>GNU_STACK</code> as <code>RW</code>), and RTMP and SRT publish and play
@@ -2724,63 +2723,56 @@ SRT failed to listen.</p>
 <p><strong>At every SRS upgrade,</strong> check SRT publish and play under the real unit: a build that asks
 for an executable stack again leaves SRS running with SRT dead, so neither systemd nor
 RTMP shows the fault.</p>
-<h3 id="the-srt-passphrase-is-reset-from-settings-by-rewriting-both-files-the-app-does-not-restart-srs-or-goryu">The SRT passphrase is reset from Settings by rewriting both files; the app does not restart SRS or Goryu</h3>
+<h3 id="the-srt-passphrase-is-reset-from-settings-by-rewriting-goryus-config-the-app-does-not-restart-goryu">The SRT passphrase is reset from Settings by rewriting Goryu&#39;s config; the app does not restart Goryu</h3>
 <p><strong>Decision (October 2026):</strong> Settings has a <strong>Reset</strong> button, like the stream-key
-one, that writes a new random passphrase to <code>srs.conf</code> and <code>goryu.json</code> and shows a
-banner until the restart. It is refused (<code>409</code>) while an input is live or an output is not stopped.
-It changes files only: SRS and Goryu pick the value up at their next start, which
-the operator causes by rebooting the server or restarting the container.</p>
+one, that writes a new random passphrase to <code>goryu.json</code> and shows a banner until the
+restart. It is refused (<code>409</code>) while an input is live or an output is not stopped. It
+changes the file only: Goryu picks the value up at its next start, which the operator
+causes by restarting Bunryu (which takes Goryu along), rebooting the server or restarting
+the container. SRS takes no SRT, so it holds no passphrase.</p>
 <p><strong>Why:</strong></p>
 <ul>
-<li><strong>Restarting from the app is the riskier code.</strong> It would mean signalling SRS and
-Goryu, waiting for both to answer with a new PID and handling one not returning:
-about 150 to 250 lines of new process supervision, in the area this project
-treats as high-risk, for something done between events a few times a year.</li>
-<li><strong>The reset happens between events anyway.</strong> With no stream running, a reboot
-straight afterwards restarts SRS, Goryu and the app together, so the three agree
-again and nothing needs to be signalled.</li>
-<li><strong>The two files are written together or not at all.</strong> Both new contents are built
-first, so a file the app cannot parse changes nothing. Each is written to a temp
-file in its own directory and renamed, and <code>srs.conf</code> is put back if the second
-rename fails, so a crash or full disk cannot leave SRS and Goryu with different
-passphrases (bonded SRT would stop working). The installer already makes
-<code>/etc/bunryu</code> writable for the service user, so no unit change was needed.</li>
-<li><strong>The dashboard keeps the old value until the restart.</strong> The app caches both files
-at startup, so the publish URLs match what SRS and Goryu enforce rather than a file
-they have not read yet. An open dashboard picks the new value up by itself after the
-restart, because the app&#39;s config revision starts from the clock on every start.</li>
-<li><strong>The restart reminder is a banner, derived from the files.</strong> A note on the Settings
+<li><strong>Restarting from the app is the riskier code.</strong> It would mean signalling Goryu,
+waiting for it to answer with a new PID and handling it not returning: new process
+supervision, in the area this project treats as high-risk, for something done between
+events a few times a year.</li>
+<li><strong>The reset happens between events anyway.</strong> With no stream running, a restart straight
+afterwards brings Goryu and the app up together, so the two agree again.</li>
+<li><strong>The file is never half written.</strong> The new content is built first, so a file the app
+cannot parse changes nothing, then written to a temp file in the same directory and
+renamed. The installer already makes <code>/etc/bunryu</code> writable for the service user.</li>
+<li><strong>The dashboard keeps the old value until the restart.</strong> The app caches the file at
+startup, so the publish URLs match what Goryu enforces rather than a file it has not
+read yet. An open dashboard picks the new value up by itself after the restart, because
+the app&#39;s config revision starts from the clock on every start.</li>
+<li><strong>The restart reminder is a banner, derived from the file.</strong> A note on the Settings
 page was gone after a reload and invisible from every other view, and the restart is
-the step that matters. <code>/api/config</code> compares the passphrases now in the files with
-those read at startup (<code>srtPassphrasePending</code>), so the banner survives reloads, shows
-on every open dashboard and clears by itself when the app starts again. It stores no
-flag that could go stale. If only the app restarts, SRS keeps the old value and the
-banner still clears, which is why it says to restart the server or container.</li>
+the step that matters. <code>/api/config</code> compares the passphrase now in the file with the one
+read at startup (<code>srtPassphrasePending</code>), so the banner survives reloads, shows on every
+open dashboard and clears by itself when the app starts again. It stores no flag that
+could go stale.</li>
 <li><strong>The new value is not shown or returned.</strong> It could not be used before the restart
 anyway, so showing it would only put the secret on screen and in a response. The
 dashboard&#39;s copy buttons give it after the restart.</li>
 </ul>
 <p><strong>Not adopted:</strong></p>
 <ul>
-<li><strong>Restarting SRS and Goryu from the app:</strong> see above. Resets are not needed
-during an event today.</li>
-<li><strong>Clearing the cache so the dashboard shows the new value at once:</strong> the direct
-and bonded URLs would then show a passphrase nothing enforces yet, and a stray
-SRS crash or watchdog restart would silently apply it in the middle of an event.</li>
+<li><strong>Restarting Goryu from the app:</strong> see above. Resets are not needed during an event today.</li>
+<li><strong>Clearing the cache so the dashboard shows the new value at once:</strong> the publish URLs
+would then show a passphrase nothing enforces yet.</li>
 </ul>
-<p><strong>Tradeoffs:</strong> a reset that is not followed by a restart leaves the new value armed
-on disk: any unplanned restart of SRS or Goryu applies it, and every encoder with the
-old URL then fails at the SRT handshake. The dialog and the Settings text say to
-restart straight away. If only one of the two services restarts, it and the other
-disagree until the second does too.</p>
+<p><strong>Tradeoffs:</strong> a reset that is not followed by a restart leaves the new value armed on
+disk. If Goryu restarts alone (a crash, or by hand) it runs the new passphrase while the
+app keeps the old one: SRT Switchers fail with <code>Input/output error</code>, publish URLs are
+stale and encoders with the old URL fail at the SRT handshake, until Bunryu is restarted.
+The dialog and the Settings text say to restart straight away.</p>
 <p><strong>Revisit when:</strong> a reset is needed while streams are running.</p>
-<p><strong>Checked on the isolated test stack:</strong> a reset with a live input and four running
-outputs returned <code>409</code> and left both files byte-identical; after stopping them it
-returned <code>200</code>, both files held the same 32-character value and no temp file
-remained, the API still showed the old value with <code>srtPassphrasePending</code> changed from
-<code>false</code> to <code>true</code>, the banner showed on the Overview, and the log and diagnostics
-recorded <code>srt-passphrase-reset</code> without the value. That the flag clears after a restart
-follows from the comparison, which unit tests cover; it was not run through a restart.</p>
+<p><strong>Checked on the isolated test stack (before Goryu became the only SRT server, when the
+reset also rewrote <code>srs.conf</code>):</strong> a reset with a live input and four running outputs
+returned <code>409</code> and changed nothing; after stopping them it returned <code>200</code>, the API still
+showed the old value with <code>srtPassphrasePending</code> <code>true</code>, the banner showed on the
+Overview, and the log and diagnostics recorded <code>srt-passphrase-reset</code> without the value.
+That the flag clears after a restart follows from the comparison, which unit tests cover.</p>
 <h3 id="the-docker-image-is-x86_64-only-arm-hosts-run-it-emulated-for-development">The Docker image is x86_64 only; ARM hosts run it emulated, for development</h3>
 <p><strong>Decision (October 2026):</strong> no native arm64 image. Production is Linux x86_64, and
 <code>compose.yaml</code> sets <code>platform: linux/amd64</code>, so Docker on an Apple Silicon Mac or

@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#threads">Threads</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#modules">Modules</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#listener">Listener</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streamid-routing-and-dedup">Streamid routing and dedup</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#forwarding-and-retry">Forwarding and retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#stats-collection">Stats collection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#logging">Logging</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#threads">Threads</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#modules">Modules</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publisher-port">Publisher port</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#streamid-routing-and-dedup">Streamid routing and dedup</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#forwarding-and-retry">Forwarding and retry</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#stats-collection">Stats collection</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#logging">Logging</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Goryu is one C process on top of libsrt, split into the
 small modules listed <a href="#modules">below</a>. It has three kinds of thread, and a fourth when it
@@ -92,11 +92,13 @@ serves readers.</p>
 <h2 id="threads">Threads</h2>
 <ul>
 <li><strong>Main (accept loop).</strong> Polls the listener with <code>srt_epoll_uwait</code>. Each
-accepted connection, whether the first leg of a new group or a later leg
-joining an existing group in the background, spawns a session thread tracked
-in a fixed-size session table (256 entries).</li>
+accepted connection, a plain one or a group when its first leg connects, spawns a session
+thread tracked in a fixed-size session table (256 entries). A later leg joins its group
+inside libsrt and starts no session. A publisher that left while it was queued gets no
+session, so it cannot claim a streamid: <code>Publisher left before it was accepted peer=...</code>.</li>
 <li><strong>Session threads.</strong> One per accepted stream. Each reads the deduplicated
-payload off the group socket with <code>srt_recvmsg2</code>, writes it downstream, or to each of its
+payload off the group socket with <code>srt_recvmsg2</code> (which blocks for a plain input, while a group
+is waited on with an epoll: <code>srt_input.c</code> says why), writes it downstream, or to each of its
 readers, with <code>srt_sendmsg2</code>, and samples SRT statistics (below).</li>
 <li><strong>Status HTTP thread.</strong> Serves the <a href="/projects/goryu/docs/reference/status-api/">status API</a>, one client at a time with a 2 s limit for each, on a
 loopback-only port.</li>
@@ -118,11 +120,11 @@ Goryu can serve.</p>
 </thead>
 <tbody><tr>
 <td><code>goryu.c</code></td>
-<td>Entry point: the listener, the accept loop, shutdown order</td>
+<td>Entry point: the publisher port, what becomes of a connection to it, shutdown order</td>
 </tr>
 <tr>
-<td><code>relay_options.c</code></td>
-<td>The command line (a config file or two URIs) and the status port variable, turned into one options struct, with each side&#39;s SRT options as checked values. Pure</td>
+<td><code>srt_listener.c</code></td>
+<td>A port that accepts SRT callers, used by the publisher port and the reader port: opening it, accepting without blocking, and what an error that stays costs (a pause, a few log lines). Each port brings its own options and handshake hook</td>
 </tr>
 <tr>
 <td><code>session.c</code></td>
@@ -130,7 +132,7 @@ Goryu can serve.</p>
 </tr>
 <tr>
 <td><code>input.c</code>, <code>srt_input.c</code></td>
-<td>A session&#39;s connection to the publisher: its streamid (the connection&#39;s, else the downstream URI&#39;s), bonded or plain, the receive and what it comes to (data, idle, closed, failed), and where a failure is told. <code>input.c</code> runs without libsrt through a small transport; <code>srt_input.c</code> is the libsrt one, where libsrt&#39;s error codes are sorted (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0017-the-input-owns-the-publisher-connection.md">ADR 0017</a>)</td>
+<td>A session&#39;s connection to the publisher: its streamid, bonded or plain, the receive and what it comes to (data, idle, closed, failed), and where a failure is told. <code>input.c</code> runs without libsrt through a small transport; <code>srt_input.c</code> is the libsrt one, where libsrt&#39;s error codes are sorted (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0017-the-input-owns-the-publisher-connection.md">ADR 0017</a>)</td>
 </tr>
 <tr>
 <td><code>output.c</code>, <code>srt_output.c</code></td>
@@ -138,7 +140,7 @@ Goryu can serve.</p>
 </tr>
 <tr>
 <td><code>publish_hook.c</code></td>
-<td>Asks the operator&#39;s <a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a> over HTTP whether a new publisher may go on, and whether a running session may reconnect, under one deadline for connect, send and reply, and logs a refusal or a failure. Runs without libsrt (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0020-ask-a-publish-hook-before-a-new-publisher-claims-its-stream.md">ADR 0020</a>)</td>
+<td>Asks the operator&#39;s <a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a> over HTTP whether a new publisher may go on, and whether a running session may reconnect, under one deadline for connect, send and reply, and logs a refusal or a failure. Looks up its address once, at startup. Runs without libsrt (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0020-ask-a-publish-hook-before-a-new-publisher-claims-its-stream.md">ADR 0020</a>)</td>
 </tr>
 <tr>
 <td><code>readers.c</code></td>
@@ -146,7 +148,7 @@ Goryu can serve.</p>
 </tr>
 <tr>
 <td><code>reader_server.c</code></td>
-<td>The libsrt side of it: the loopback listener, the reader thread and the transport</td>
+<td>The libsrt side of it: the reader port, the reader thread and the transport</td>
 </tr>
 <tr>
 <td><code>tracker.c</code></td>
@@ -174,15 +176,7 @@ Goryu can serve.</p>
 </tr>
 <tr>
 <td><code>relay_config.c</code></td>
-<td><code>goryu.json</code>: a strict scanner for a flat object (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0012-goryu-json-is-read-by-a-strict-scanner.md">ADR 0012</a>), and the publish hook&#39;s URL. Pure</td>
-</tr>
-<tr>
-<td><code>srt_uri.c</code></td>
-<td>The SRT URIs of the two-URI command line: reads one into a host, a port and checked options, or refuses it without showing it; redacts one for the log and scrubs one on the command line, malformed or not. Pure</td>
-</tr>
-<tr>
-<td><code>srt_settings.c</code>, <code>parse_number.c</code></td>
-<td>What both forms of the command line share: the SRT options of one side and the passphrase rules; reading a number from text</td>
+<td><code>goryu.json</code> turned into what the relay runs with, or the reason it is refused: a strict scanner for a flat object (<a href="https://github.com/live-miracles/goryu/blob/master/docs/adr/0012-goryu-json-is-read-by-a-strict-scanner.md">ADR 0012</a>), the passphrase rules, each side&#39;s SRT options and the publish hook&#39;s URL. Pure</td>
 </tr>
 <tr>
 <td><code>srt_log.c</code></td>
@@ -227,8 +221,8 @@ takes a reader out of its slot with both held and closes the socket after releas
 send never meets a closed socket and never waits for a close. When a send fails, the session
 only marks the reader. The status thread copies the table under the table lock alone.
 <code>readers.h</code> has the details.</p>
-<h2 id="listener">Listener</h2>
-<p>A single SRT socket is bound with <code>SRTO_GROUPCONNECT=1</code> (<code>mode=listener</code>,
+<h2 id="publisher-port">Publisher port</h2>
+<p>One SRT socket is bound with <code>SRTO_GROUPCONNECT=1</code> (<code>mode=listener</code>,
 <code>transtype=live</code>, <code>latency=240</code> ms). That lets an encoder connect several
 redundant legs as one socket group. libsrt merges and deduplicates packets
 across legs before Goryu sees them, so Goryu reads one MPEG-TS stream per

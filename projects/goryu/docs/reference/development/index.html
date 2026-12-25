@@ -101,6 +101,7 @@ bash scripts/check-calls.sh  # no atoi, perror or direct stderr in src/
 bash scripts/test-unit.sh    # unit tests (gcc with sanitizers; no Docker)
 bash scripts/smoke-test.sh   # build, start with goryu.json, check /status
 bash scripts/test-e2e.sh     # end-to-end scenarios against ./objs/goryu
+bash scripts/test-links.sh   # bonded input over links with loss, jitter and an outage
 bash scripts/test-load.sh    # 100 readers in serve mode; long, not in CI
 bash scripts/test-docker.sh  # the image and compose file in docker/ (DEMO=1 adds a bonded stream)
 </code></pre>
@@ -151,9 +152,22 @@ is idle and takes over when the main leg is closed) and a flapping leg (<code>bo
 its join and leave log lines are limited, then summarised); <code>churn</code> repeats connect/disconnect
 and checks that file descriptors and threads do not grow. The caller is built
 into <code>objs/bonded-caller</code>, and again when its source changes, with the Docker image <code>scripts/build-local.sh</code> makes;
-<code>E2E_SKIP_BONDED=1</code> skips these scenarios. What it cannot do is real network
-conditions: loss, jitter, latency or a physical link failing, so the per-leg loss
-and retransmission counters are only checked for presence, not for values.</li>
+<code>E2E_SKIP_BONDED=1</code> skips these scenarios. Loopback loses and delays nothing; the bad-link
+tests below are for that.</li>
+<li><strong>Bad links</strong> (<code>scripts/test-links.sh</code>) are the <code>bonded_link_*</code> scenarios of <code>test-e2e.sh</code>. Each
+runs in a container of its own (<code>scripts/links.Dockerfile</code>) that has no network but loopback and
+the <code>NET_ADMIN</code> capability, so <code>tc netem</code> can impair the legs in both directions and touches
+neither the machine&#39;s network nor the readers&#39; or downstream&#39;s connection. The publisher sends the
+numbered stream, and the reader has to get every message once and in order: with heavy loss on one
+leg (a plain publisher on the same link is the control, and has to lose messages), with loss on both
+legs, with a link that goes dead and comes back (<code>--reconnect</code> makes the caller connect a broken
+leg again), and with jitter within the latency. With delays beyond the latency messages are lost,
+so what the status reports is compared with what the reader misses, and the loss has to end when
+the links improve. The impairment is checked too, in netem&#39;s counters or in the legs&#39; own. They need
+the kernel module <code>sch_netem</code> and fail without it. What they do not
+show: the loss is random and even, not the bursts of a cellular uplink, no link is short of
+bandwidth, and nothing is routed over real interfaces, so a change to loss or latency handling
+still deserves a run on real links.</li>
 <li><strong>A downstream that accepts and then drops</strong> is <code>tests/e2e/closing_sink.c</code>: a libsrt
 listener that accepts the handshake and closes the connection 50 ms later, as a
 downstream does when its own publish hook refuses the stream key. ffmpeg as a listener
@@ -164,7 +178,7 @@ built into <code>objs/closing-sink</code> like the bonded caller.</li>
 <li><strong>A port that fails</strong> is made with <code>tests/e2e/accept_faults.c</code>, a library preloaded into the
 relay: <code>*accept_fails</code> and <code>*accept_poll_fails</code> check that an error that stays neither spins nor
 floods the log, and <code>*accept_departed</code> that a caller that left before it was accepted cannot hold
-up shutdown. <code>status_no_fds</code> takes away the relay&#39;s file descriptors instead, and <code>status_requests</code>
+up shutdown and gets no session. <code>status_no_fds</code> takes away the relay&#39;s file descriptors instead, and <code>status_requests</code>
 sends the status port long, split and endless requests.</li>
 <li><strong>A publish hook</strong> is <code>tests/e2e/hook_server.c</code>: an HTTP server that logs each request
 and answers with the status in a file, or never (<code>hang</code>), so a scenario changes the
@@ -172,7 +186,7 @@ answer while the relay runs. The <code>*hook*</code> scenarios cover plain and b
 a hook that is down or hangs beside a live stream, a refused publisher on a stale
 stream, SIGTERM with a request pending, a key revoked while its stream is up, a downstream
 restart with the hook down, and a duplicate that waits while the hook hangs and the
-downstream does not answer (<code>*hook_stall</code>: it starts just after the stall does, or its 5 s
+downstream does not answer (<code>*hook_stall</code>: it starts just after the stall does, or its 6 s
 would end before a stall that is too long showed). To check that a refused publisher causes no
 downstream connection they use the closing sink, which logs every connection.</li>
 <li><strong>Readers</strong> in the <code>*serve*</code> scenarios are <code>tests/e2e/reader_client.c</code>: any number of SRT
@@ -229,6 +243,7 @@ It runs:</p>
 <li><strong>Unit tests:</strong> <code>scripts/test-unit.sh</code>.</li>
 <li><strong>Build, smoke and end-to-end tests:</strong> the Docker build, <code>scripts/smoke-test.sh</code>,
 then <code>scripts/test-e2e.sh</code> with three scenarios at a time.</li>
+<li><strong>Bad links:</strong> the Docker build, then <code>scripts/test-links.sh</code>; a failed run uploads the <code>links-logs</code> artifact.</li>
 <li><strong>Docker image:</strong> <code>scripts/test-docker.sh</code>.</li>
 </ul>
 <p>The release workflow (<code>release.yml</code>) runs that CI, builds and attests the archive,

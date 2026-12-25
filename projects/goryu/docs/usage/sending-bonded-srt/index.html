@@ -140,6 +140,8 @@ forwards one stream. They differ in what the sender puts on each link.</p>
 <td>The switchover: packets sent while the main link was failing but not yet declared unstable can be late or lost, so give it latency headroom</td>
 </tr>
 </tbody></table>
+<p><strong>Use broadcast if the links can carry it.</strong> It has no switchover, and libsrt&#39;s sender copes
+badly with a main/backup group whose main link keeps coming and going.</p>
 <p>In Goryu&#39;s status API the difference shows in each leg&#39;s <code>state</code>: every leg of a
 broadcast group is <code>running</code>, while the standby of a main/backup group is <code>idle</code>
 (and <code>recvRateMbps</code> is about 0) until it takes over.</p>
@@ -168,7 +170,7 @@ switchover loses on a link that degrades before it dies, because loopback legs n
 </tr>
 <tr>
 <td>Your own libsrt program</td>
-<td><code>srt_create_group(SRT_GTYPE_BROADCAST)</code>, then <code>srt_connect_group()</code> with one <code>srt_prepare_endpoint()</code> per link (<code>SRT_GTYPE_BACKUP</code> and a weight per link for main/backup); the whole test caller is 196 lines, mostly option parsing. Haivision&#39;s <a href="https://github.com/Haivision/srt/blob/master/docs/features/bonding-quick-start.md">bonding quick start</a> is the reference.</td>
+<td><code>srt_create_group(SRT_GTYPE_BROADCAST)</code>, then <code>srt_connect_group()</code> with one <code>srt_prepare_endpoint()</code> per link (<code>SRT_GTYPE_BACKUP</code> and a weight per link for main/backup); <code>tests/e2e/bonded_caller.c</code> is an example. Haivision&#39;s <a href="https://github.com/Haivision/srt/blob/master/docs/features/bonding-quick-start.md">bonding quick start</a> is the reference.</td>
 </tr>
 <tr>
 <td>Nimble Streamer</td>
@@ -212,9 +214,11 @@ growing, and <code>outputConnected</code> stays <code>true</code>: the downstrea
 run on loopback, <code>forwardedBytes</code> read 472,444, 708,008 and 933,044 at 8, 12
 and 16 seconds, with the leg dropped at 9.</p>
 <p>Loopback legs do not lose packets or add jitter. This shows leg handling and
-deduplication, not how bonding behaves on a failing real link.</p>
+deduplication; <code>scripts/test-links.sh</code> runs the same sender over links with loss, jitter and
+an outage.</p>
 <h2 id="real-links">Real links</h2>
-<p>Bind each member to the address of its own interface (<code>--locals &lt;ip1&gt;,&lt;ip2&gt;</code>).
+<p>Point the sender at Goryu (<code>--host &lt;goryu-ip&gt;</code> for the test caller, which sends to <code>127.0.0.1</code>
+by default) and bind each member to the address of its own interface (<code>--locals &lt;ip1&gt;,&lt;ip2&gt;</code>).
 On Linux a socket bound to a source address still leaves by whatever route the
 destination matches, so two uplinks on different subnets usually need
 source-based routing (<code>ip rule</code> per source address) for each leg to leave through

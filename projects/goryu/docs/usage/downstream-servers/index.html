@@ -181,8 +181,9 @@ with the port and streamid from the table.</p>
 <h2 id="things-that-differ-from-a-direct-publish">Things that differ from a direct publish</h2>
 <ul>
 <li><p><strong>The passphrase carries over.</strong> <code>passphrase</code> is applied to the input and, unless
-<code>output_passphrase</code> is set, to the output, so the server must use the same one (or
-none). Set <code>output_passphrase</code> to give the downstream its own. See
+<code>output_passphrase</code> is set, to the output, so the server must use the same one. Set
+<code>output_passphrase</code> to give the downstream its own, or to <code>&quot;&quot;</code> for a server without a
+passphrase. See
 <a href="/projects/goryu/docs/usage/configuration/#passphrase">Passphrase</a>.</p>
 </li>
 <li><p><strong>Latency starts at</strong> 240 ms on the input and 200 ms downstream; see
@@ -192,10 +193,16 @@ value. <code>output.latencyMs</code> in the status API is what was negotiated.</
 </li>
 <li><p><strong>A rejected publish is retried</strong>, with the reason in the stream&#39;s <code>lastError</code>,
 so a wrong streamid or token shows in the <a href="/projects/goryu/docs/reference/status-api/">status API</a>
-and the log rather than as a silent drop. See
+and the log rather than as a silent drop. A server that accepts the connection and then
+closes it, as SRS does when its own hook says no, gives no reason: <code>lastError</code> then says only
+that the connection was closed or broken, and the server&#39;s log has the rest. See
 <a href="/projects/goryu/docs/operations/reliability/#downstream-retry">Downstream retry</a>.
 To refuse such a publisher at Goryu instead, use a
 <a href="/projects/goryu/docs/usage/configuration/#publish-hook">publish hook</a>.</p>
+</li>
+<li><p><strong>Packet size:</strong> packets are passed on as the encoder made them. SRS takes only whole
+188-byte TS packets, so an encoder that sends 1456-byte packets needs another server (1316
+bytes, seven TS packets, is the usual size).</p>
 </li>
 <li><p><strong>Same host:</strong> <code>input_port</code> must differ from the server&#39;s SRT port.</p>
 </li>
