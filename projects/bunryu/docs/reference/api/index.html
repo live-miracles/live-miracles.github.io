@@ -329,7 +329,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <tr>
 <td>POST</td>
 <td><code>/api/settings/reset-srt-passphrase</code></td>
-<td>Write a new random SRT passphrase to <code>goryu.json</code> and answer <code>{ ok: true }</code> (the value is not returned). <code>409</code> while an input is live or an output is not stopped; <code>500</code> if the file can&#39;t be edited. Goryu enforces it after it restarts, and the app shows it after its own restart</td>
+<td>Write a new random SRT passphrase to <code>goryu.json</code> and answer <code>{ ok: true }</code> (the value is not returned). <code>409</code> while an output is not stopped; <code>500</code> if the file can&#39;t be edited. Goryu enforces it after it restarts, and the app shows it after its own restart</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -363,11 +363,10 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 </tr>
 </tbody></table>
 <h2 id="outputs-in-use">Outputs in use</h2>
-<p>Changing a pipeline&#39;s key or its input settings, deleting it or its group, clearing its outputs, changing an
-output&#39;s destination or encoding, and resetting the SRT passphrase are refused (<code>409</code>) while
-an output is in use: wanted running, still exiting after a stop, or waiting to retry. Shared
-encodes count too, and one stops 15 s after its last output, so these succeed about 15 s
-after Stop all; until then the error says a shared encode is still stopping.</p>
+<p>Changing a pipeline&#39;s key or its input settings, deleting it or its group, clearing its
+outputs, and resetting the SRT passphrase are refused (<code>409</code>) while an output is in use:
+wanted running, still exiting after a stop, or waiting to retry. Shared encodes count too, and one takes a few seconds to stop after its last output, so these
+succeed a few seconds after Stop all; until then the error says a shared encode is still stopping.</p>
 <h2 id="using-the-api-from-a-script">Using the API from a script</h2>
 <p>There is no CLI or API token: a script logs in with the dashboard password and
 sends the session cookie (valid 7 days) on every call. Five wrong passwords in a
@@ -435,7 +434,7 @@ stats (status, uptime, bitrate, CPU, RAM).</li>
 <li><strong>The server starts and stops it</strong> while a pipeline has at least two outputs
 with the same recipe and one of them is running (a single output encodes on its
 own). It starts within about a second of the second output starting and stops
-15 s after the last reader or wanting output went away.</li>
+once the last reader and wanting output are gone.</li>
 <li><strong>You cannot create, edit, delete, start or stop it.</strong> Its History is read, and
 it is restarted, through its recipe key (the encode id after the colon):
 <code>GET /api/pipelines/:id/shared-encodes/:encodeKey/errors</code> and

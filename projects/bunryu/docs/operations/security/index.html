@@ -238,7 +238,7 @@ emptied by hand, the check is off until one of those has restored it and Goryu h
 deleted, an SRT encoder on the old key stays connected until it reconnects, and nothing
 reads it.</li>
 <li>While the app is down, new encoders are refused, by Goryu and by SRS. Streams already live
-carry on as long as Goryu and SRS keep running; <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a> restarts them too.</li>
+carry on, also through <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a>.</li>
 </ul>
 <p>Never expose <code>1985</code> (SRS HTTP API), <code>8081</code> (Goryu status) or <code>10008</code> (Goryu&#39;s readers) — the app only
 talks to those over loopback.</p>

@@ -239,7 +239,7 @@ interrupt a live stream.</p>
 </tr>
 <tr>
 <td>Supply chain</td>
-<td>SRS, Goryu and FFmpeg pinned with SHA-256 checks; <code>npm ci</code> with integrity hashes; Dependabot for npm, GitHub Actions and the Docker base images; CodeQL; every GitHub Action pinned to a commit</td>
+<td>SRS, Goryu and FFmpeg pinned with SHA-256 checks; FFmpeg is <a href="/projects/bunryu/docs/reference/design-decisions/#our-own-ffmpeg-build-sends-youtube-larger-rtmp-chunks">our own build</a> of the upstream source with one small patch; <code>npm ci</code> with integrity hashes; Dependabot for npm, GitHub Actions and the Docker base images; CodeQL; every GitHub Action pinned to a commit</td>
 <td><code>.github/</code></td>
 </tr>
 <tr>
@@ -307,7 +307,7 @@ reads the old key from then on, and new connections with it are refused as an un
 listed in the rejected publishers. Whoever still publishes with it over RTMP is disconnected at
 once. An SRT publisher stays connected, using incoming bandwidth, until it drops by itself, because
 Goryu cannot be told to disconnect it (<a href="/projects/bunryu/docs/operations/known-issues/">known issues</a>); restarting
-<code>bunryu.service</code> ends it, and every other live stream with it. A key belongs
+<code>goryu.service</code> ends it, and every other live SRT stream with it. A key belongs
 to one pipeline and goes away with it; a pipeline created later gets a new random key, never
 a deleted one&#39;s. Regenerating is refused while the pipeline&#39;s outputs run, so the operator
 chooses the moment, and the encoder has to be given the new key. The recommended setup also
