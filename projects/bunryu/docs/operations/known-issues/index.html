@@ -152,11 +152,10 @@ succeeded (a few seconds) shows the server no format change, so nothing is resta
 that happened to start in between has the other input&#39;s codec headers. Workaround: restart that
 output, or wait for the first switch to settle before switching back.</p>
 <h2 id="a-standby-input-of-a-pipeline-with-backup-on-is-checked-less-than-the-on-air-one">A standby input of a pipeline with backup on is checked less than the on-air one</h2>
-<p>The Main and Backup tabs show each input&#39;s own probe, bitrate and health verdict, but the SRT per-link health, SRT link alerts and leg history are kept per pipeline, not per input:
-they follow the on-air input, so they describe it only, and the SRT details modal
-shows the on-air one. A standby input has no keyframe check and no re-probe button, and a
-standby input that stops or weakens is shown on its tab only, never as a pipeline alert.
-Workaround: switch to the input to see its SRT links, or watch its tab&#39;s dot.</p>
+<p>A standby input has no keyframe check and no re-probe button. What is wrong with it, a lost or weak
+SRT link included, <a href="/projects/bunryu/docs/usage/publishing/#a-standby-input-in-trouble">is a warning of the pipeline</a>,
+but a burst of loss or drops that lasts only seconds is not, and the SRT details window shows
+the on-air input&#39;s figures. Workaround: watch the input&#39;s own tab, which has its SRT links.</p>
 <h2 id="a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</h2>
 <p>SRS can list a stream as publishing at its normal rate while sending <strong>no media to
 anything that plays it</strong>: a player gets the handshake and the play status, then

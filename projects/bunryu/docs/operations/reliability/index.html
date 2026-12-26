@@ -677,10 +677,11 @@ many times. It is reporting only, like the other alerts, and it clears once fewe
 than 3 disconnects remain inside the window. Each disconnect is still its own line in
 the pipeline log; the alert is what makes a pattern visible without reading it.</p>
 <p>Input alerts (<code>input-flapping</code>, <code>input-low-framerate</code>, <code>input-high-framerate</code>,
-<code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>input-auto-switched</code>, <code>switcher-failing</code>) belong
+<code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>input-auto-switched</code>, <code>switcher-failing</code>,
+<code>standby-input-dropped</code>, <code>standby-input-failing</code>) belong
 to the input itself, so they show on every input, RTMP included: the pipeline&#39;s
 status icon and the Inputs table&#39;s status and Issues column turn to warning (error for
-<code>switcher-failing</code>), with the time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
+<code>switcher-failing</code>, and for <code>standby-input-dropped</code> in its first minute), with the time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
 belated packets, latency, a bitrate collapse) stay with the SRT input views, and
 they set its status too: it turns to a warning, or an error for 5% or 1000 dropped packets in one 5 s interval, 10% loss, or
 a bitrate down to a fifth. They come from one interval, so each stays in the payload for 30 s
@@ -767,7 +768,8 @@ Outputs, shared encodes and the default preview read the Switcher stream; they a
 on-air input is live and the Switcher has published data, after a server restart too. The input&#39;s
 state, probes, keyframe check and alerts follow the on-air encoder&#39;s own stream. A switch therefore
 looks to the readers like an encoder reconnecting and <strong>outputs are not restarted</strong>, and to the input
-it is neither a disconnect nor a reconnect. The standby input dropping or returning touches nothing.</p>
+it is neither a disconnect nor a reconnect. The standby input dropping or returning
+touches no output; it raises <a href="/projects/bunryu/docs/usage/publishing/#a-standby-input-in-trouble">an alert</a>.</p>
 <ul>
 <li><strong>A different format or protocol restarts the outputs once.</strong> A switch between inputs
 that differ in probed format restarts the running outputs by the

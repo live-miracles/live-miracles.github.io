@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-stream-key">The stream key</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-type">Input type</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#backup-input">Backup input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs">Switching inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-urls">Publish URLs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-stream-key">The stream key</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-type">Input type</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#backup-input">Backup input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-standby-input-in-trouble">A standby input in trouble</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs">Switching inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-urls">Publish URLs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. The <strong>+</strong> at the top of the sidebar opens a form for its
 name, group, <a href="#input-type">input type</a> and <a href="#backup-input">backup input</a>, and saving it creates the pipeline with a stream key of its own.
@@ -143,7 +143,7 @@ starts, stops or restarts an output. The dashboard shows it with its protocol an
 </tbody></table>
 <p>While the server of the input&#39;s own type cannot be read, its last known state stands: an input that
 was live keeps the warning, and otherwise nothing is said.</p>
-<p>For a standby input this shows on that input only, never as a Problem of the pipeline. The pipeline
+<p>For a standby input it is a warning of the pipeline while the on-air input is live. The pipeline
 log has one line when an ignored publisher appears and one when it is gone.</p>
 <p>There is no fallback to the other protocol. To survive losing one of the two servers, use a backup
 input of the other type; switching between the two restarts the outputs (see
@@ -181,9 +181,8 @@ one name; the <strong>Input</strong> column marks the one that is <strong>On air
 without backup), and Status, Issues, Uptime, Bitrate, Type and Stream Specification are each
 input&#39;s own. <strong>Type</strong> is the input&#39;s type, shown before an encoder connects, and reads <strong>Bonded</strong>
 while a bonded group feeds an SRT input. An input&#39;s own issues are on its row; the advice
-about the pipeline (below) is on the on-air row. Only the on-air input counts
-toward the pipeline&#39;s status: a standby input that is down or weak is shown on its tab and never
-makes the pipeline a Problem. The &quot;switch in the Backup tab&quot; line and the format difference are
+about the pipeline (below) is on the on-air row. The pipeline&#39;s
+status follows the on-air input, and a <a href="#a-standby-input-in-trouble">standby input in trouble</a> adds to it. The &quot;switch in the Backup tab&quot; line and the format difference are
 advice, listed in the hover text and the Overview&#39;s Issues column but not counted as problems.</p>
 <p>With backup on, the main encoder publishes to <code>&lt;stream-key&gt;</code> as before and the backup encoder to
 <code>back_&lt;stream-key&gt;</code> (the URLs in the table below with that name in place of the key), each over its
@@ -195,6 +194,33 @@ encoder used. A refused attempt is listed under <strong>Rejected publishers</str
 off for this pipeline&quot; or &quot;this name is the Switcher&#39;s&quot;. Turning backup on or off never disconnects
 the main encoder; turning it off disconnects an RTMP backup encoder, while an SRT one stays connected, unread. Turning it either way also stops a
 running preview. Regenerating the key or deleting the pipeline does the same to all three names.</p>
+<h3 id="a-standby-input-in-trouble">A standby input in trouble</h3>
+<p>While the on-air input is live, the pipeline also shows what is wrong with the other one, so that a
+backup you cannot switch to is seen before you need it:</p>
+<table>
+<thead>
+<tr>
+<th>Standby input</th>
+<th>Pipeline status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Has not published since backup was turned on or the server started</td>
+<td>No change: a setup or dry run can start with one encoder</td>
+</tr>
+<tr>
+<td>Stopped publishing</td>
+<td>Error for 1 minute, with the <a href="/projects/bunryu/docs/usage/outputs/#alert-sound">alert sound</a>, then a warning until 15 minutes, then nothing</td>
+</tr>
+<tr>
+<td>Publishes but fails a check, has a lost or weak SRT link, or its encoder uses the other protocol</td>
+<td>Warning while it lasts</td>
+</tr>
+</tbody></table>
+<p>It names the input (&quot;Backup input stopped publishing: there is nothing to switch to.&quot;) and ends as
+soon as the input is back. It restarts no output and switches nothing. An encoder you stop on
+purpose shows the same. After a switch away from an input that died, that input is the standby one,
+so the error is about it.</p>
 <h3 id="switching-inputs">Switching inputs</h3>
 <p>In the dashboard, <strong>Switch to Backup</strong> (or <strong>Main</strong>) asks first: &quot;Outputs stay connected; viewers
 see a short freeze.&quot; When Main and Backup differ in format and an output is wanted running, the dialog says
@@ -320,7 +346,8 @@ At the top of the dialog each leg has its own loss and drop charts, each with it
 leg with far larger counts does not flatten the others. The axis spans the counts in the
 window, not zero up, so a new drop stands out even after hours of accumulated ones. A leg&#39;s two
 charts sit side by side when the dialog is wide enough. They cover up to 24 hours, with the
-same range buttons, arrows and zoom as the <a href="/projects/bunryu/docs/usage/outputs/#overview">Overview&#39;s charts</a>.
+same range buttons, arrows and zoom as the <a href="/projects/bunryu/docs/usage/outputs/#overview">Overview&#39;s charts</a>. With backup on
+they show the legs of both inputs, each named by its input.
 What is wrong with the link (a leg down, dropped packets) is listed in the card under the legs, with an info icon for the advice, as
 the input&#39;s problems are above; a healthy link lists nothing. The card&#39;s circle only shows the colour.</p>
 <p>The card&#39;s <strong>L / R / D</strong> figures (packets lost, retransmitted and dropped) count the
@@ -338,7 +365,7 @@ and turns the button red only while it is unresolved: the stream is up and has n
 forwarded a packet since the error. Once packets flow again, or the stream is idle,
 the line goes away and the error stays in History.</p>
 <p>Because the SRT server forgets that error when the session ends, each new one is also
-written to the pipeline log as &quot;SRT input error: …&quot;. A stream that keeps failing the same
+written to the pipeline log as &quot;SRT input error: …&quot; (with backup on, after the name of the input). A stream that keeps failing the same
 way (a rejected key retries every few seconds) stays one line, updated to &quot;(seen N
 times over 3 min)&quot; instead of filling the log; N counts the errors a 5 s poll saw, so
 it can be lower than the SRT server&#39;s own retries.</p>

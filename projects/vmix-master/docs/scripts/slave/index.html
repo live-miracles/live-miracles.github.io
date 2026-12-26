@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Slave: make one vMix follow another — vMix Master</title>
+    <meta name="description" content="Slave makes a vMix follow another one, the master. When the master puts an input on program, the slave takes the same input to program. Its preview matches the master&#39;s, and when both are playing the " />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/vmix-master/docs/scripts/slave/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Slave: make one vMix follow another — vMix Master" />
+    <meta property="og:description" content="Slave makes a vMix follow another one, the master. When the master puts an input on program, the slave takes the same input to program. Its preview matches the master&#39;s, and when both are playing the " />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/vmix-master/docs/scripts/slave/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/vmix-master.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 12%; --gx2: 75%; --gx3: 46%; --gy1: -137px; --gy2: -72px; --gy1p: 15%; --gy2p: 7%; --px: 84%; --glow-1: var(--glow-b); --glow-2: var(--glow-a); --tint: #d9694f; --glow-a: color-mix(in srgb, #d9694f 30%, transparent); --pattern: url('/assets/patterns/asanoha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/vmix-master/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="https://live-miracles.github.io/vmix-master/logo.svg" alt="" class="logo size-5 " /><span>vMix Master</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/vmix-master/docs/">Documentation</a><span aria-hidden="true">›</span><span>Scripts</span>
+            </nav>
+            <h1 class="display display-lg mt-4">Slave: make one vMix follow another</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="vMix Master sections">
+              <a href="/projects/vmix-master/" class="tab">Overview</a><a href="/projects/vmix-master/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-muted">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-muted">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-muted">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-muted">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#requirements">Requirements</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#set-up">Set up</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#settings">Settings</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#how-it-works">How it works</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#good-to-know">Good to know</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-messages">Log messages</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#troubleshooting">Troubleshooting</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>Slave makes a vMix follow another one, the <strong>master</strong>. When the master puts an input on
+program, the slave takes the same input to program. Its preview matches the master&#39;s, and
+when both are playing the same video, the slave pulls its playback back into time if it
+drifts.</p>
+<p>Use it for multi-language streams, a hot backup, or several rooms that need the same
+program, as long as the inputs have the <strong>same numbers</strong> on every system. If they are named
+alike but numbered differently, use <a href="/projects/vmix-master/docs/scripts/name-slave/">NameSlave</a>.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Input <code>N</code> on the slave is the matching input of input <code>N</code> on the master.</li>
+<li>The slave machine can reach the master&#39;s Web Controller, for example
+<code>http://192.168.1.20:8088/api</code>.</li>
+<li>The transition set in <code>TRANSITION</code> is available on the slave. The default is <code>Stinger1</code>.</li>
+</ul>
+<h2 id="set-up">Set up</h2>
+<ol>
+<li><p>Add the script to the <strong>slave</strong> vMix, see <a href="/projects/vmix-master/docs/scripts/overview/#add-a-script-to-vmix">adding a script</a>.</p>
+</li>
+<li><p>Set <code>masterAPI</code> at the top to the master&#39;s API address:</p>
+<pre><code class="language-vb">Dim masterAPI As String = &quot;http://192.168.1.20:8088/api&quot;
+</code></pre>
+<p> While it still has the placeholder <code>http://192.168.x.x:8088/api</code>, the script prints
+ <code>Please update the masterAPI ... Exiting...</code> and stops.</p>
+</li>
+<li><p>Change the settings below if you need to, and start the script.</p>
+</li>
+</ol>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LOOP_TIME</code></td>
+<td><code>300</code></td>
+<td>How often, in milliseconds, the slave asks the master for its status</td>
+</tr>
+<tr>
+<td><code>TRANSITION</code></td>
+<td><code>&quot;Stinger1&quot;</code></td>
+<td>The vMix transition used when the program changes. Use <code>&quot;Cut&quot;</code> or <code>&quot;Fade&quot;</code> for a plain transition</td>
+</tr>
+<tr>
+<td><code>TRANSITION_BUFFER</code></td>
+<td><code>3000</code></td>
+<td>How long to wait, in milliseconds, after a transition or a position jump before syncing again, so the transition can finish</td>
+</tr>
+<tr>
+<td><code>POSITION_THRESHOLD</code></td>
+<td><code>30000</code></td>
+<td>The smallest difference between the two positions, in milliseconds, that triggers a correction</td>
+</tr>
+</tbody></table>
+<h2 id="how-it-works">How it works</h2>
+<p>Every <code>LOOP_TIME</code> the script reads its own vMix and the master&#39;s status, and then compares
+three things in order.</p>
+<ol>
+<li><p><strong>Program.</strong> If the master&#39;s active input differs from the slave&#39;s, the slave runs
+<code>TRANSITION</code> with the master&#39;s input number and waits <code>TRANSITION_BUFFER</code>.</p>
+</li>
+<li><p><strong>Preview.</strong> If the master&#39;s preview differs, the slave sends <code>PreviewInput</code> with the
+master&#39;s preview.</p>
+</li>
+<li><p><strong>Playback position.</strong> The position is corrected only when all of these hold:</p>
+<ul>
+<li>both are on the same program input,</li>
+<li>the master&#39;s position is not zero,</li>
+<li>the difference is bigger than <code>POSITION_THRESHOLD</code>,</li>
+<li>the master is <strong>Running</strong>,</li>
+<li>the slave&#39;s copy of the input is longer than the master&#39;s position.</li>
+</ul>
+<p> The slave then sets the input to the master&#39;s position, starts it with <code>Play</code> if it was
+ not running, and waits <code>TRANSITION_BUFFER</code>.</p>
+</li>
+</ol>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Position sync is about not letting two machines drift apart by minutes, not about frame
+accuracy. With the default threshold, a difference of up to 30 seconds is left alone,
+because every correction is a visible jump. Lower <code>POSITION_THRESHOLD</code> for a tighter match.</li>
+<li>A paused master is not followed. The position is only corrected while the master runs.</li>
+<li>If the master cannot be reached, the request times out after five seconds, the script
+prints an error, and it tries again on the next pass.</li>
+<li>In vMix Master you can <a href="/projects/vmix-master/docs/getting-started/introduction/#terms">group</a> the master and
+the slaves so clicks reach all of them at once. The script then acts as the safety net
+that keeps them together when the master is operated from vMix itself.</li>
+</ul>
+<h2 id="log-messages">Log messages</h2>
+<ul>
+<li><code>Slave | New active: 5</code>: the slave took input 5 to program.</li>
+<li><code>Slave | New preview: 9</code>: the slave put input 9 in preview.</li>
+<li><code>Slave | Position sync: 00:02:10 (diff: 41s, state: Paused)</code>: the slave jumped to 2:10. The
+difference and the state are the ones from before the correction.</li>
+<li><code>Slave | Unexpected error: ...</code>: a request or an input read failed, and the script retries.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Nothing happens.</strong> Check that the script is started, that <code>masterAPI</code> is correct, and that
+you can open the master&#39;s API address in a browser on the slave machine.</li>
+<li><strong>The wrong input is taken.</strong> The numbering differs between the systems. Fix the numbering,
+or use <a href="/projects/vmix-master/docs/scripts/name-slave/">NameSlave</a>.</li>
+<li><strong>The program does not change.</strong> vMix may not run <code>TRANSITION</code> if it is not set up on the
+slave. Try <code>&quot;Cut&quot;</code> or <code>&quot;Fade&quot;</code> to check.</li>
+<li><strong>A video keeps jumping.</strong> The two systems have different files behind the same input
+number, so the positions do not line up. A slave whose input is shorter than the master&#39;s
+position is skipped on purpose.</li>
+</ul>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/vmix-master/blob/master/docs/2-scripts/2-slave.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/vmix-master/docs/scripts/overview/"><div class="text-muted caption">Previous</div><div class="font-semibold">vMix scripts: sync, ducking, auto gain</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/vmix-master/docs/scripts/name-slave/"><div class="text-muted caption">Next</div><div class="font-semibold">NameSlave: follow a vMix by input name</div></a>
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

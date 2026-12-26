@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>AutoGain: automatic microphone gain — vMix Master</title>
+    <meta name="description" content="AutoGain watches a microphone, or a call, and adjusts its gain by itself. It keeps the top peaks of the voice in a range you set: it looks at the highest peak of the last few seconds, lowers the gain " />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/vmix-master/docs/scripts/auto-gain/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AutoGain: automatic microphone gain — vMix Master" />
+    <meta property="og:description" content="AutoGain watches a microphone, or a call, and adjusts its gain by itself. It keeps the top peaks of the voice in a range you set: it looks at the highest peak of the last few seconds, lowers the gain " />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/vmix-master/docs/scripts/auto-gain/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/vmix-master.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 12%; --gx2: 75%; --gx3: 46%; --gy1: -137px; --gy2: -72px; --gy1p: 15%; --gy2p: 7%; --px: 84%; --glow-1: var(--glow-b); --glow-2: var(--glow-a); --tint: #d9694f; --glow-a: color-mix(in srgb, #d9694f 30%, transparent); --pattern: url('/assets/patterns/asanoha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/vmix-master/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="https://live-miracles.github.io/vmix-master/logo.svg" alt="" class="logo size-5 " /><span>vMix Master</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/vmix-master/docs/">Documentation</a><span aria-hidden="true">›</span><span>Scripts</span>
+            </nav>
+            <h1 class="display display-lg mt-4">AutoGain: automatic microphone gain</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="vMix Master sections">
+              <a href="/projects/vmix-master/" class="tab">Overview</a><a href="/projects/vmix-master/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-muted">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-muted">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-muted">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-muted">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#set-up">Set up</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#settings">Settings</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#how-it-works">How it works</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#good-to-know">Good to know</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#log-messages">Log messages</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>AutoGain watches a microphone, or a call, and adjusts its <strong>gain</strong> by itself. It keeps the
+<strong>top peaks</strong> of the voice in a range you set: it looks at the highest peak of the last few
+seconds, lowers the gain when that peak is above the range and raises it when it is below. A clip
+lowers the gain at once. A speaker who moves closer or further away stays at a usable level
+without anyone touching the input.</p>
+<h2 id="set-up">Set up</h2>
+<ol>
+<li>Add the script to the vMix that has the microphone, see
+<a href="/projects/vmix-master/docs/scripts/overview/#add-a-script-to-vmix">adding a script</a>.</li>
+<li>Start the script. The defaults suit most voices.</li>
+</ol>
+<p>The input it adjusts is the first of these that exists:</p>
+<ol>
+<li>An input with <code>AutoGain</code> in its title.</li>
+<li>The first input of type <strong>Audio</strong>.</li>
+<li>The first input of type <strong>VideoCall</strong>.</li>
+</ol>
+<p>Put <code>AutoGain</code> in the title of the right input to be certain. If none is found, the script
+prints <code>AutoGain | No input found. Looked for an input with &#39;AutoGain&#39; in its title, then an input of type Audio, then an input of type VideoCall. Trying again in 5 seconds.</code>
+and looks again after five seconds. A muted input is left alone.</p>
+<h2 id="settings">Settings</h2>
+<p>Levels are in decibels of the input&#39;s <code>meterF1</code> meter, where 0 dB is the loudest possible
+signal. See <a href="/projects/vmix-master/docs/reference/audio-levels/">Audio levels</a> for how they relate to the other
+vMix scales. Times are in milliseconds.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LOOP_TIME</code></td>
+<td><code>50</code></td>
+<td>How often the script reads the level</td>
+</tr>
+<tr>
+<td><code>CLIP_THRESHOLD_DB</code></td>
+<td><code>-1</code></td>
+<td>A level above this counts as clipping</td>
+</tr>
+<tr>
+<td><code>CLIP_DOWN_TIME</code></td>
+<td><code>1000</code></td>
+<td>The shortest time between two gain decreases caused by clipping</td>
+</tr>
+<tr>
+<td><code>PEAK_HIGH_DB</code></td>
+<td><code>-5</code></td>
+<td>The top of the peak range. When the highest peak of the window is above it, the gain is lowered</td>
+</tr>
+<tr>
+<td><code>PEAK_LOW_DB</code></td>
+<td><code>-6</code></td>
+<td>The bottom of the peak range. When the highest peak of the window is below it, the gain is raised</td>
+</tr>
+<tr>
+<td><code>PEAK_WINDOW</code></td>
+<td><code>5000</code></td>
+<td>How long the script collects readings before it judges the highest peak. The range changes the gain at most this often</td>
+</tr>
+<tr>
+<td><code>VOICE_THRESHOLD_DB</code></td>
+<td><code>-20</code></td>
+<td>A level above this counts as a voice</td>
+</tr>
+<tr>
+<td><code>VOICE_DURATION</code></td>
+<td><code>250</code></td>
+<td>How long the voice level must last without a break to count as speaking, so short noises are ignored</td>
+</tr>
+<tr>
+<td><code>VOICE_WAIT</code></td>
+<td><code>5000</code></td>
+<td>When there has been no voice for this long, the script stops changing the gain</td>
+</tr>
+</tbody></table>
+<h2 id="how-it-works">How it works</h2>
+<p>The script changes the input&#39;s gain in steps of 1 dB, between <strong>0 and 24 dB</strong>. It aims to keep
+the loudest peaks between <code>PEAK_LOW_DB</code> and <code>PEAK_HIGH_DB</code>.</p>
+<ul>
+<li><p><strong>Window.</strong> The script keeps the highest reading of the current window of <code>PEAK_WINDOW</code>.
+When the window is full, it judges that peak:</p>
+<ul>
+<li>above <code>PEAK_HIGH_DB</code>: the gain is lowered by 1 dB;</li>
+<li>below <code>PEAK_LOW_DB</code>: the gain is raised by 1 dB;</li>
+<li>in between: the gain is left alone.</li>
+</ul>
+<p>  Then the next window starts from zero, so a peak is judged only once.</p>
+</li>
+<li><p><strong>New window after a change.</strong> The meter shows the level after the gain, so after any gain
+change, including a clip, the window is restarted and a full new window is collected at the
+new gain. Every decision is made on <code>PEAK_WINDOW</code> of speech at the current gain, and the range
+changes the gain at most once per <code>PEAK_WINDOW</code>. A speaker who is too quiet gets about one more
+decibel every five seconds, until the peaks reach the range.</p>
+</li>
+<li><p><strong>Clip.</strong> When the level goes above <code>CLIP_THRESHOLD_DB</code>, the gain is lowered by 1 dB at
+once, without waiting for the window. This happens at most once per <code>CLIP_DOWN_TIME</code>.</p>
+</li>
+<li><p><strong>Only while someone speaks.</strong> A voice is detected when the level stays above
+<code>VOICE_THRESHOLD_DB</code> for <code>VOICE_DURATION</code>. When there has been no voice for <code>VOICE_WAIT</code>, the
+script makes no changes. Gain does not creep up during silence, and a clean pause does not
+turn a quiet room into loud noise.</p>
+</li>
+</ul>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>It adjusts a single input. With several microphones, put <code>AutoGain</code> in the title of the one
+that matters, usually the main speaker.</li>
+<li>It only changes the <strong>gain</strong>. The input&#39;s volume and the bus volumes are not touched.</li>
+<li>The gain moves slowly on purpose. After a change in the speaker or the microphone position it
+takes some seconds to settle.</li>
+<li>A narrow range keeps the peaks close to one level, but the gain changes often. If the gain
+goes up and down too much, widen the range, for example <code>-9</code> to <code>-5</code>, or make <code>PEAK_WINDOW</code>
+longer. A shorter window reacts faster, but judges each change on less speech. Keep
+<code>PEAK_LOW_DB</code> below <code>PEAK_HIGH_DB</code>, and both below <code>CLIP_THRESHOLD_DB</code>.</li>
+<li>A muted input is not measured. When it is unmuted, the script collects a full window before
+it changes the gain.</li>
+<li>The script only adjusts while it hears a voice above <code>VOICE_THRESHOLD_DB</code>. This is set high on
+purpose, so noise does not count as a voice. If a speaker is too quiet to be detected, raise
+the gain by hand until the script picks the voice up.</li>
+<li>With <a href="/projects/vmix-master/docs/scripts/translator/">Translator</a> on the same vMix, give the two inputs titles with
+<code>Translator</code> and <code>AutoGain</code>, so each script picks the input you mean.</li>
+</ul>
+<h2 id="log-messages">Log messages</h2>
+<p>The script is quiet while it works. It prints its start-up lines, the missing-input notice, and
+<code>AutoGain | Unexpected error: ...</code> when a read fails. It does not log gain changes; watch the
+input&#39;s gain in vMix to follow them.</p>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/vmix-master/blob/master/docs/2-scripts/6-auto-gain.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/vmix-master/docs/scripts/translator/"><div class="text-muted caption">Previous</div><div class="font-semibold">Translator: audio ducking for interpreters</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/vmix-master/docs/scripts/audio-fade/"><div class="text-muted caption">Next</div><div class="font-semibold">AudioFade: fade audio in and out</div></a>
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>
