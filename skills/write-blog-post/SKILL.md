@@ -1,6 +1,6 @@
 ---
 name: write-blog-post
-description: Write, illustrate and preview a Live Miracles blog post in blog/ (front matter, header image, inline images, size budget, Dev.to republishing). Use when the user asks for a blog post, article, a header or cover image for one, or to compress or fix blog images.
+description: Write, illustrate, preview and republish a Live Miracles blog post in blog/. Use when the user asks for a blog post or article, a header image for one, or to compress or fix blog images.
 ---
 
 # Write a blog post
@@ -112,13 +112,9 @@ npm test
   the result, not only the build output.
 - `HTTP 403` warnings about other projects during the build are the GitHub API
   rate limit; they cut the page count but do not affect the blog.
-- Other sessions may edit this repo at the same time. Run `git status` and read the
-  diff before committing, and do not assume every change in it is yours.
 
 ## 4. Commit, publish, republish
 
-- Commit locally in logical steps (post, images, build changes). Push only when
-  the user asks.
 - After the site deploys, republish on Dev.to with `canonical_url` set to
   `https://live-miracles.github.io/blog/<slug>/` and the cover set to the absolute
   URL of the header JPEG under `/blog/images/`. Check the preview there: Dev.to
