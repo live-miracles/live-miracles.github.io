@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Native install — Bunryu</title>
-    <meta name="description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
+    <meta name="description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services. Use Ubuntu 24.04 " />
     <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/getting-started/install/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Native install — Bunryu" />
-    <meta property="og:description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:" />
+    <meta property="og:description" content="The native install is the supported way to run Bunryu in production; the Docker image is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services. Use Ubuntu 24.04 " />
     <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/getting-started/install/" />
     <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -87,7 +87,8 @@
                 <li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#install-a-specific-version-or-re-run-without-updating">Install a specific version, or re-run without updating</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#upgrade-from-the-srs-srt-port-10080">Upgrade from the SRS SRT port (10080)</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#firewall-ports">Firewall ports</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs-and-srt-server-config">SRS and SRT server config</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>The native install is the supported way to run Bunryu in production; the
-<a href="/projects/bunryu/docs/getting-started/docker/">Docker image</a> is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services:</p>
+<a href="/projects/bunryu/docs/getting-started/docker/">Docker image</a> is for testing and demos. It targets Debian/Ubuntu on x86_64 and sets up three systemd services.
+Use <strong>Ubuntu 24.04 LTS</strong> for a new server: it is the version CI tests on.</p>
 <table>
 <thead>
 <tr>
@@ -245,7 +246,7 @@ crew knows how to edit, and add a new venue&#39;s IP before the event.</li>
 <li><code>/etc/bunryu/srs.conf</code></li>
 <li><code>/etc/bunryu/goryu.json</code></li>
 </ul>
-<p>The app&#39;s own <code>/etc/bunryu/bunryu.json</code> (the unit sets <code>BUNRYU_CONFIG</code> to it) is updated, not replaced: the installer sets only <code>port</code> and the file paths, and removes a <code>dashboard_password</code> an older version left there. Any other setting you add, such as <code>trust_proxy</code> or watchdog values, stays across updates. A file that is not valid JSON is replaced by the defaults, with a notice.</p>
+<p>The app&#39;s own <code>/etc/bunryu/bunryu.json</code> (the unit sets <code>BUNRYU_CONFIG</code> to it) is updated, not replaced: the installer sets only <code>port</code> and the file paths, and removes a <code>dashboard_password</code> an older version left there. Any other setting you add, such as <code>trust_proxy</code> or watchdog values, stays across updates. A file that is not valid JSON is replaced by a new one, with a notice.</p>
 <p>SRS only reads its config at startup, and Goryu only reads its
 JSON config file at startup.</p>
 <p>The repo&#39;s <code>goryu.json</code> ships a public default SRT passphrase; on first install the

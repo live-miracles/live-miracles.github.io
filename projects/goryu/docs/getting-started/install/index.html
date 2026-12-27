@@ -90,6 +90,8 @@
 <code>goryu-linux-x86_64.tar.gz</code>, containing the binary and the shared libraries it
 needs (libsrt 1.5.6 built with bonding, OpenSSL&#39;s libcrypto, libstdc++,
 libgcc), so it does not depend on the host&#39;s libsrt.</p>
+<p>It needs x86_64 Linux with glibc 2.38 or newer, such as Ubuntu 24.04 or Debian 13.
+Releases up to v4.1.0 also run on Ubuntu 22.04 and Debian 12 (glibc 2.35 or newer).</p>
 <h2 id="download">Download</h2>
 <pre><code class="language-bash">curl -fsSL -o goryu.tar.gz https://github.com/live-miracles/goryu/releases/latest/download/goryu-linux-x86_64.tar.gz
 mkdir goryu &amp;&amp; tar -xzf goryu.tar.gz -C goryu

@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#support-bundle">Support bundle</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#audio-settings-that-change-by-themselves">Audio settings that change by themselves</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-channel-on-both-sides">One channel on both sides</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#support-bundle">Support bundle</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>An <strong>output</strong> forwards one pipeline to one destination. Each output is a separate
 FFmpeg process, so a destination that fails or stalls never affects the others.
@@ -97,15 +97,16 @@ the stream key.</p>
 <p>An SRT destination&#39;s card shows the same figures as an RTMP one (bitrate, speed), but no
 link statistics such as loss, retransmits or round-trip time: FFmpeg does not report them
 (<a href="/projects/bunryu/docs/reference/design-decisions/#output-srt-link-statistics-are-not-shown">why</a>).</p>
-<p>For safety, outputs never connect to link-local addresses such as cloud
-metadata endpoints, and connect to loopback only on the server&#39;s own RTMP/SRT
-ports. The latter allows pipeline-to-pipeline restreams, for example feeding a
-second pipeline from an output of the first. See
-<a href="/projects/bunryu/docs/operations/security/">Security</a> for the full rules.</p>
+<p>An output can point to this server&#39;s own RTMP/SRT input ports, for example to feed a second
+pipeline from an output of the first.</p>
+<p>Any address can be saved. The card warns about one that is unlikely to be meant: this server
+itself on another port, a link-local address (<code>169.254.…</code>), or the <code>internal</code> app, which the
+<a href="#shared-encodes">shared encodes</a> use. It judges the address as typed: a name that resolves to
+one of these gets no warning.</p>
 <p>An output cannot send a pipeline back into itself. A destination on this server&#39;s
-own ingest (<code>live/&lt;stream key&gt;</code>) is refused when that key is the pipeline&#39;s own
-input, and when the pipeline it feeds leads back to it through other restreams
-(A to B and B to A).</p>
+own ingest (<code>live/&lt;stream key&gt;</code>) can be saved, but its card warns when that key is the
+pipeline&#39;s own input, or when the pipeline it feeds leads back to it through other
+restreams (A to B and B to A).</p>
 <p>In the <strong>Restream RTMP</strong> and <strong>Restream SRT</strong> presets the Pipeline list offers every other
 pipeline. One with a <a href="/projects/bunryu/docs/usage/publishing/#switching-inputs">backup input</a> is listed twice, as
 &quot;Pipeline · Main&quot; and &quot;Pipeline · Backup&quot;, and feeds that input. A pasted URL that publishes to
@@ -167,43 +168,100 @@ measured on a GCP <code>n2</code> and depend on the content; see
 <a href="/projects/bunryu/docs/getting-started/sizing/">Sizing a server</a> and
 <a href="/projects/bunryu/docs/getting-started/introduction/#capacity-and-limits">Capacity and limits</a>.</p>
 <h2 id="audio">Audio</h2>
+<p>An output copies the input&#39;s audio unless <strong>Re-encode audio</strong> is on in the output form.
+Copy forwards it unchanged: every track to an SRT destination, the first track to RTMP, which
+carries only one. A re-encode is AAC stereo 48 kHz, with three settings:</p>
+<ul>
+<li><strong>Track:</strong> the audio track to send.</li>
+<li><strong>Channels:</strong> all of them, or one channel on both sides.</li>
+<li><strong>Bitrate:</strong> 96, 128, 160 (the default), 192, 256 or 320 kbps. A higher bitrate cannot bring
+back what the input has already lost. Some platforms have a limit, such as 256 kbps.</li>
+</ul>
+<p>In the API all of this is one value, <code>audioEncoding</code>. Tracks and channels count from 0 there.</p>
 <table>
 <thead>
 <tr>
-<th>Audio setting</th>
+<th><code>audioEncoding</code></th>
 <th>Result</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>copy</code></td>
-<td>Forwards the audio unchanged: every track to an SRT destination, the first track to RTMP, which carries only one</td>
+<td>The audio unchanged</td>
 </tr>
 <tr>
 <td>Track number (<code>0</code>, <code>1</code>, ...)</td>
-<td>Forwards that track, re-encoded to AAC 128 kbps stereo 48 kHz. Outputs on the same track (and video encoding) share the encode</td>
+<td>That track, re-encoded</td>
 </tr>
 <tr>
 <td>One channel (<code>0c1</code>)</td>
-<td>Forwards that audio channel of the track (here Track 1, Ch 2) on both the left and the right, re-encoded the same way</td>
+<td>That channel of the track (here Track 1, Ch 2) on both the left and the right</td>
 </tr>
 <tr>
 <td>Several tracks (<code>0,1</code>)</td>
-<td>Forwards each listed track; SRT destinations only, since RTMP carries a single audio track. Never shared: each output encodes on its own</td>
+<td>Each listed track; SRT destinations only. The form has no choice for it, but keeps the one a saved output has</td>
+</tr>
+<tr>
+<td>With a bitrate (<code>0c1b192</code>)</td>
+<td>The same at 192 kbps; a track list takes one bitrate for all its tracks</td>
 </tr>
 </tbody></table>
-<p>When every input of the pipeline has the <a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> RTMP, the output
-form offers only <code>copy</code> and Track 1. A saved output with another selection keeps it.</p>
+<p>The output&#39;s card shows what is re-encoded, such as <code>T1 160k</code> or <code>T1 Ch2 192k</code>.</p>
+<p>The output form offers Track 1 and two channels. When the connected input has more, they are
+listed too; open the form again if the input connected while it was open. A track or channel
+that a saved output already uses is always listed, so saving keeps it.</p>
+<h3 id="audio-settings-that-change-by-themselves">Audio settings that change by themselves</h3>
+<p>Bunryu moves audio between copy and Track 1 (all channels) where the other one suits the input
+and the destination better. &quot;An SRT input&quot; means that one of the pipeline&#39;s inputs has the
+<a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> SRT.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Destination</th>
+<th>Change</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SRT</td>
+<td>RTMP</td>
+<td>copy to Track 1</td>
+<td>The destination is chosen or pasted, or the pipeline&#39;s input type changes</td>
+</tr>
+<tr>
+<td>RTMP only</td>
+<td>RTMP</td>
+<td>Track 1 to copy</td>
+<td>The destination is chosen or pasted, or the pipeline&#39;s input type changes</td>
+</tr>
+<tr>
+<td>SRT or RTMP</td>
+<td>SRT</td>
+<td>Track 1 to copy</td>
+<td>The form&#39;s destination changes from RTMP to SRT</td>
+</tr>
+</tbody></table>
+<ul>
+<li>A chosen track (Track 2 and up) or channel is never changed. Track 1 at another bitrate
+counts as Track 1 and moves too.</li>
+<li>Choosing and pasting mean the output form and a pipeline&#39;s <strong>Paste</strong>. A
+<a href="/projects/bunryu/docs/usage/publishing/#copy-a-configuration-to-another-server">configuration paste</a> keeps the audio
+of the outputs it adds, and a saved output opens with what it saved.</li>
+<li>You can change the setting again afterwards.</li>
+<li>A change of input type saves the pipeline and its RTMP outputs together, says how many outputs
+changed, and writes it to the pipeline&#39;s <strong>Log</strong>.</li>
+</ul>
 <p>With <code>copy</code> to SRT, an audio track that the input declares but sends no data on stops the
 output from starting. The card names the track while such an input is connected: fix it on
 the encoder, or select a track.</p>
-<p>When an SRT input is forwarded to an RTMP destination, select a track instead of
-<code>copy</code>: re-encoding absorbs the timestamp jitter that SRT inputs can carry, and
-the dashboard warns on outputs that don&#39;t.</p>
-<p><strong>Audio Channels</strong> in the output form is for an input with a silent or faulty side: pick the
-good channel and viewers hear it on both sides. In a stereo track Ch 1 is the left and Ch 2
-the right; a track can carry more (Ch 1 to Ch 6 for 5.1). It needs a track selected, not <code>copy</code>,
-and a single one. The output&#39;s card shows it as <code>T1 Ch2</code>. The numbers in the API count from 0,
-so that is <code>0c1</code>.</p>
+<p>When an SRT input is forwarded to an RTMP destination, re-encode instead of copying:
+re-encoding absorbs the timestamp jitter that SRT inputs can carry, and the dashboard warns on
+outputs that don&#39;t.</p>
+<h3 id="one-channel-on-both-sides">One channel on both sides</h3>
+<p><strong>Channels</strong> is for an input with a silent or faulty side: pick the good channel and viewers
+hear it on both sides. In a stereo track Ch 1 is the left and Ch 2 the right; a track can carry
+more (Ch 1 to Ch 6 for 5.1). It needs a single track.</p>
 <ul>
 <li><strong>All channels</strong>, the default, keeps the whole track: re-encoding plays mono on both sides and
 mixes 5.1 down to stereo.</li>
@@ -214,9 +272,9 @@ it on both sides.</li>
 shows a yellow line while such an input is connected.</li>
 <li>Nothing switches channels by itself: if the chosen one goes silent, so does the output.</li>
 </ul>
-<p>For an RTMP input forwarded to an RTMP destination, keep <code>copy</code> unless you need
-one channel: selecting Track 1 as it is only adds the AAC re-encode (extra CPU) with no
-timing benefit, and the dashboard warns on outputs that do it.</p>
+<p>For an RTMP input forwarded to an RTMP destination, keep <code>copy</code> unless you need one channel
+or another bitrate: re-encoding Track 1 as it is only costs CPU, with no timing benefit, and
+the dashboard warns on outputs that do it.</p>
 <h2 id="shared-encodes">Shared encodes</h2>
 <p>Outputs on the <strong>same pipeline</strong> that need the <strong>same encode</strong> share it: one
 FFmpeg pulls the input, encodes once, and the outputs forward the result in copy
@@ -229,7 +287,7 @@ to get this; that workaround is no longer needed.</p>
                ──► output C (copy video, source audio): pulls the input directly
 </code></pre>
 <p><strong>What is shared.</strong> Outputs share when their <em>recipe</em> is identical (the same
-video encoding and the same single audio track and channel) <strong>and at least two outputs of
+video encoding and the same single audio track, channel and bitrate) <strong>and at least two outputs of
 the pipeline are configured with it</strong>, whether they are running or not.</p>
 <table>
 <thead>
@@ -272,8 +330,8 @@ and you cannot point an output at the server&#39;s internal <code>internal</code
 are not counted among your outputs.</p>
 <p><strong>In the dashboard.</strong> The pipeline&#39;s side column has a <strong>Shared encodes</strong> card
 with one row per encode (an encode shows, grey, as soon as two outputs are configured with its
-recipe, even with all of them stopped), laid out like an output card: a status dot split like the SRT
-input card&#39;s (the left half is the encode&#39;s FFmpeg, the right half the pipeline&#39;s input; what is
+recipe, even with all of them stopped), laid out like an output card: a status dot split like the pipeline
+list&#39;s (the left half is the encode&#39;s FFmpeg, the right half the pipeline&#39;s input; what is
 wrong on either side is listed under the row, and the dot is grey while no output uses the encode), a restart button
 (after a confirmation; its outputs reconnect), the encoding as badges (the video
 encoding unless it is <code>copy</code>, and the audio track as <code>T1</code>, <code>T2</code>, …, where <code>T1</code> is
@@ -330,14 +388,16 @@ starts them staggered at 200 ms intervals. An output&#39;s desired state is save
 so outputs that were running are started again automatically when the input
 comes back or the server restarts.</p>
 <p>In the output editor, <strong>Paste</strong> fills the form from one copied output or a destination URL, such
-as a Key Vault copy. When that names no audio setting, the destination is RTMP and an input of
-the pipeline is SRT, a form still on <code>copy</code> switches to Track 1.</p>
+as a Key Vault copy. The audio setting is then
+<a href="#audio-settings-that-change-by-themselves">made to suit the input and the destination</a>. Over HTTP, Paste opens a box
+to <a href="/projects/bunryu/docs/usage/publishing/#pasting-over-http">paste into</a>.</p>
 <p><strong>Copy</strong> puts the pipeline&#39;s outputs on the clipboard, and <strong>Paste</strong> adds the outputs on the
 clipboard to the end of a pipeline&#39;s list, in this or another pipeline. The pasted outputs
 start stopped and the running ones are not touched, so it works at any time. An output
 whose destination URL the pipeline already uses is skipped, and a message says how many
-were added and how many skipped. A pasted output that names no <code>audioEncoding</code> gets <code>copy</code>,
-or Track 1 when it goes to RTMP and an input of the pipeline is SRT. An output that would
+were added and how many skipped. Each pasted output&#39;s audio is
+<a href="#audio-settings-that-change-by-themselves">made to suit the input and the destination</a>, and one
+that names no <code>audioEncoding</code> starts from <code>copy</code>. An output that would
 publish back into the pipeline&#39;s own
 input (or into another pipeline that leads back to it) is added too, with a yellow line on
 its card.</p>
@@ -351,7 +411,7 @@ with an empty box for each pipeline you select, and only changes what is listed:
 and Copy still act on every output of the pipeline. While it hides outputs the cards can&#39;t be
 dragged, because the saved order covers all of them.</p>
 <p>A card can also carry <strong>advice</strong> about how the output is set up, separate from what is
-happening to the stream: the same destination as another output, a destination that
+happening to the stream: the same destination as another output, an <a href="#destinations">address that is unlikely to be meant</a>, a destination that
 publishes back into this pipeline&#39;s own input (a loop; it cannot work), a destination on another pipeline&#39;s Switcher stream (it competes with that pipeline&#39;s Switcher for the name; use its Main or Backup input unless that is deliberate), a track selection the
 input cannot supply (an RTMP input has one audio track; an SRT input may have fewer than you
 chose), an audio channel the selected track does not have (the output is silent), an audio track with no data on an SRT output with copy audio (it cannot start), Track 1 re-encoding the audio (costs CPU), SRT to RTMP with copy audio (can
@@ -437,7 +497,7 @@ show it as a grey dot with a yellow outline.
 Under a known error or warning (connection refused, a rejected stream key, an
 unresolvable host, a failed SRT handshake, an output falling behind realtime) the card
 adds an info icon to the line; hover or focus it for a &quot;Hint:&quot; with what to check first.
-The input&#39;s and the SRT input card&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
+The input&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
 it has no advice for is shown as is.
 The card&#39;s status dot says the same on hover: every error and warning on the card,
 without the advice (the dot only gets the yellow outline). A yellow dot always has a line on the card (for example &quot;Output bitrate is

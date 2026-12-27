@@ -123,10 +123,9 @@ the history records are expected after an input outage.</p>
 <li><strong>No fallback SRT port.</strong> Goryu is the only SRT server, so while it is down no SRT input
 works. RTMP inputs keep running. Workaround: a backup input of type RTMP; or stop the outputs,
 change the <a href="/projects/bunryu/docs/usage/publishing/#input-type">input type</a> to RTMP and move the encoder.</li>
-<li><strong>An SRT encoder on a replaced key stays connected.</strong> After a key is regenerated or a
-pipeline deleted, Goryu cannot be told to disconnect it: it looks healthy on the encoder
-until it drops by itself, then it is refused. Nothing reads its stream. An RTMP encoder
-is disconnected at once. Workaround: restart the encoder with the new URL.</li>
+<li><strong>An encoder on a deleted pipeline&#39;s key stays connected.</strong> It looks healthy on the encoder
+until it drops by itself, then it is refused. Nothing reads its stream. Workaround: stop the
+encoder, or restart it with another pipeline&#39;s URL.</li>
 <li><strong>A passphrase reset needs Goryu and Bunryu restarted together.</strong> Reboot, or run
 <code>sudo systemctl restart goryu.service bunryu.service</code>. If only one of them restarts, they
 hold different passphrases: SRT Switchers fail with <code>Input/output error</code>, and the publish

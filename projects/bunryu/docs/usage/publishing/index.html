@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-stream-key">The stream key</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-type">Input type</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#backup-input">Backup input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-standby-input-in-trouble">A standby input in trouble</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs">Switching inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-urls">Publish URLs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-stream-key">The stream key</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#input-type">Input type</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#backup-input">Backup input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#a-standby-input-in-trouble">A standby input in trouble</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#switching-inputs">Switching inputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#automatic-switch">Automatic switch</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#publish-urls">Publish URLs</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-buttons">Pipeline buttons</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#pipeline-groups">Pipeline groups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-a-configuration-to-another-server">Copy a configuration to another server</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#pasting-over-http">Pasting over HTTP</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#test-commands">Test commands</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#without-a-camera-file-or-destination">Without a camera, file or destination</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#from-a-file">From a file</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#checking-the-input">Checking the input</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#preview">Preview</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. The <strong>+</strong> at the top of the sidebar opens a form for its
 name, group, <a href="#input-type">input type</a> and <a href="#backup-input">backup input</a>, and saving it creates the pipeline with a stream key of its own.
@@ -99,21 +99,31 @@ into an encoder by hand. Copy always copies the real value.</p>
 <p>Each pipeline has its own stream key, made when the pipeline is created, 32 random hex
 characters: the secret that lets an encoder publish to it. Two pipelines never share a key, and a key goes away with
 its pipeline (a pipeline created later never gets it back).</p>
-<p>To retire a key (an encoder was misconfigured, or the key leaked), open the pipeline&#39;s <strong>Edit</strong>
-dialog and press <strong>Regenerate key</strong>. The pipeline keeps its number and gets a new random part,
-and nothing reads the old key any more. An RTMP encoder still publishing with it is disconnected
-at once; an SRT encoder <a href="/projects/bunryu/docs/operations/known-issues/">stays connected</a> until it drops or you restart it. Reconnects are
-refused (the <strong>Rejected publishers</strong> list shows them as an unknown key) until the encoder is
-given the new key, so have the new URL ready. The input may be live, but regenerating is
-refused while any output of the pipeline is running, shared encodes included, because every
-output pulls the input by its key: stop them first, then start them again. Deleting a pipeline
-treats its publisher the same way.</p>
+<p>A key never changes. To retire one (an encoder was misconfigured, or the key leaked), replace
+its pipeline:</p>
+<ol>
+<li>Create a new pipeline with the same <a href="#input-type">input settings</a>, and
+<a href="/projects/bunryu/docs/usage/outputs/">copy the outputs</a> to it. A group&#39;s <a href="#pipeline-groups">Copy and Paste</a> does this
+for all its pipelines at once.</li>
+<li>Give the encoder the new pipeline&#39;s URL.</li>
+<li>Stop the old pipeline&#39;s outputs, then start the new one&#39;s. Both have the same destinations, so
+they must not run at the same time.</li>
+<li>Delete the old pipeline. Its key works until then.</li>
+</ol>
+<p>An encoder still publishing with a deleted pipeline&#39;s key
+<a href="/projects/bunryu/docs/operations/known-issues/">stays connected</a> until it drops or you stop it, but nothing
+reads its stream. Reconnects are refused (the <strong>Rejected publishers</strong> list shows them as an
+unknown key).</p>
 <h2 id="input-type">Input type</h2>
-<p>Each input has a type, <strong>SRT</strong> (the default) or <strong>RTMP</strong>, set in the pipeline&#39;s <strong>Add</strong> or <strong>Edit</strong>
-dialog (the API&#39;s <code>mainType</code> and <code>backupType</code>). It alone decides which server Bunryu reads the input
+<p>Each input has a type, <strong>SRT</strong> or <strong>RTMP</strong>, set in the pipeline&#39;s <strong>Add</strong> or <strong>Edit</strong>
+dialog (the API&#39;s <code>mainType</code> and <code>backupType</code>, SRT by default). A new pipeline&#39;s dialog has no type
+chosen, and saves only once you choose one. It alone decides which server Bunryu reads the input
 from; nothing is guessed from what the encoder does. Choose it before the event: like the backup
 setting it changes only while no output of the pipeline is in use. A change disconnects no encoder,
-but it stops a running preview.</p>
+but it stops a running preview. A change that leaves the pipeline with no SRT input, or gives it
+its first one, also
+<a href="/projects/bunryu/docs/usage/outputs/#audio-settings-that-change-by-themselves">moves some RTMP outputs&#39; audio</a> between
+copy and Track 1.</p>
 <p>A valid key is accepted over both protocols. An encoder on the one that is not the input&#39;s type is
 an <strong>ignored publisher</strong>: it stays connected and its stream is not read, probed or previewed. It never
 starts, stops or restarts an output. The dashboard shows it with its protocol and, when known, its IP:</p>
@@ -149,12 +159,12 @@ log has one line when an ignored publisher appears and one when it is gone.</p>
 input of the other type; switching between the two restarts the outputs (see
 <a href="#switching-inputs">Switching inputs</a>).</p>
 <h2 id="backup-input">Backup input</h2>
-<p>A pipeline can have a <strong>main input</strong> and a <strong>backup input</strong>. Tick <strong>Backup input</strong> in the
+<p>A pipeline can have a <strong>main input</strong> and a <strong>backup input</strong>. Turn on <strong>Backup input</strong> in the
 pipeline&#39;s <strong>Add</strong> or <strong>Edit</strong> dialog (the API&#39;s <code>backup</code> setting, <code>POST /api/pipelines/:id</code>).
-Below it, <strong>Switch automatically when the on-air input is down</strong> is the <code>autoSwitch</code> setting,
+With it on, <strong>Backup input type</strong> is the <a href="#input-type">input type</a> of its own that the backup
+input has, which starts as the main input&#39;s; the dialog says so when the two differ, because a
+switch then restarts the outputs. Beside it, <strong>Automatic switching</strong> is the <code>autoSwitch</code> setting,
 off by default and only for a pipeline with backup on: see <a href="#automatic-switch">Automatic switch</a>.
-The backup input has an <a href="#input-type">input type</a> of its own, which starts as the main input&#39;s; the
-dialog says so when the two differ, because a switch then restarts the outputs.
 These settings change only while no output of the pipeline is in use, as for a key, and the dialog
 disables them with that reason while one is; turning backup off puts the main input on air.
 The main encoder keeps publishing to the pipeline&#39;s stream key; backup only adds a second name for
@@ -192,8 +202,8 @@ on (the hook cannot tell the Switcher from another local publisher, see the
 <a href="/projects/bunryu/docs/operations/security-review/#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">security review</a>). The setting alone decides; the server never guesses from which name an
 encoder used. A refused attempt is listed under <strong>Rejected publishers</strong> with its reason, &quot;backup is
 off for this pipeline&quot; or &quot;this name is the Switcher&#39;s&quot;. Turning backup on or off never disconnects
-the main encoder; turning it off disconnects an RTMP backup encoder, while an SRT one stays connected, unread. Turning it either way also stops a
-running preview. Regenerating the key or deleting the pipeline does the same to all three names.</p>
+an encoder: with it off, a backup encoder that is still publishing stays connected, unread, and is refused
+when it next connects. Turning it either way stops a running preview.</p>
 <h3 id="a-standby-input-in-trouble">A standby input in trouble</h3>
 <p>While the on-air input is live, the pipeline also shows what is wrong with the other one, so that a
 backup you cannot switch to is seen before you need it:</p>
@@ -339,7 +349,8 @@ instead of a bonded group. Both URLs use the one SRT port; there is no second SR
 port to fall back to.</p>
 <p>Publish over the <a href="#input-type">input&#39;s type</a>: the other protocol is accepted but nothing reads it.</p>
 <p>While an encoder is publishing to an SRT input, the pipeline shows the SRT input card
-under the input&#39;s video and audio details. It keeps a compact summary
+under the input&#39;s video and audio details. Problems with the link are listed in those
+details, with the input&#39;s other problems. The card keeps a compact summary
 visible; select the <strong>Detailed stats</strong> icon (bars) in the card&#39;s top right corner to open a dialog sized to its
 input, per-leg, output and graph content, within the screen width. It refreshes live statistics with the dashboard&#39;s regular poll.
 At the top of the dialog each leg has its own loss and drop charts, each with its own value axis, so a
@@ -382,7 +393,7 @@ at most 4 such lines a minute are kept per pipeline; the number hidden is added 
 next line, and every change is in the diagnostics.</p>
 <h2 id="pipeline-buttons">Pipeline buttons</h2>
 <p>Hover a pipeline in the sidebar to show its <strong>Log</strong> (clock icon: input online and offline,
-probe results, legs joining or leaving), <strong>Edit</strong> (name, group, Regenerate key, <a href="#input-type">input type</a>, <a href="#backup-input">backup input</a>)
+probe results, legs joining or leaving), <strong>Edit</strong> (name, group, <a href="#input-type">input type</a>, <a href="#backup-input">backup input</a>)
 and <strong>Delete</strong> buttons. Delete is greyed out while any of its outputs is running. A touch
 screen does not show them.</p>
 <h2 id="pipeline-groups">Pipeline groups</h2>
@@ -402,6 +413,22 @@ dialog.</li>
 </ul>
 <p>A dropdown that lists pipelines (an output&#39;s destination pipeline, the Logs events filter) follows
 the sidebar&#39;s order, under a heading per group once groups are in use.</p>
+<p>A group&#39;s <strong>Copy</strong> and <strong>Paste</strong> buttons, beside Rename, do this for one group:</p>
+<ul>
+<li><strong>Copy</strong> puts the group and its pipelines, with their input settings and outputs, on the
+clipboard, in the <a href="#copy-a-configuration-to-another-server">configuration</a> form, so Paste
+configuration on another server makes the group there.</li>
+<li><strong>Paste</strong> adds every pipeline on the clipboard to this group, after asking and naming them.
+Pipeline names are unique, so one whose name is taken elsewhere is created with the next
+free number (&quot;Name&quot; becomes &quot;Name (2)&quot;, and &quot;Name (2)&quot; becomes &quot;Name (3)&quot;), with a new
+stream key of its own. The pasted outputs start stopped. Copies keep the same destinations:
+change them before starting both.</li>
+<li>A pipeline the group already has is not created again: it gets the outputs it lacks. That is
+one with the same name (ignoring case), or an earlier paste&#39;s numbered copy, which also
+shares a destination with the pasted pipeline (or neither has outputs). So a copy whose
+destinations you all changed counts as another pipeline, and pasting again makes a new one.
+Within a pipeline, an output is a duplicate when its destination URL is exactly the same.</li>
+</ul>
 <h2 id="copy-a-configuration-to-another-server">Copy a configuration to another server</h2>
 <p><strong>Settings → Configuration</strong> has two buttons that copy every group, pipeline and output of
 this server and add them to another one, to set up a second Bunryu without retyping:</p>
@@ -421,6 +448,11 @@ nothing running is touched. A copy without the input types (from an older Bunryu
 copy it again from an updated server.</li>
 </ul>
 <p>Point each encoder at the new server&#39;s pipeline key and URL after pasting.</p>
+<h3 id="pasting-over-http">Pasting over HTTP</h3>
+<p>A browser lets a page read the clipboard only over HTTPS or on <code>localhost</code>. Elsewhere every
+Paste button opens a box to paste into: press Ctrl+V (⌘V on a Mac) in it, or long-press it and
+choose Paste.
+The same box opens if you refuse the browser&#39;s clipboard permission.</p>
 <p>Pipeline names are unique, ignoring case: creating or renaming a pipeline to a name another
 one has is refused.</p>
 <h2 id="test-commands">Test commands</h2>
@@ -441,8 +473,7 @@ another on the same server:</p>
 <ol>
 <li>Create two pipelines, A and B, both with the input type RTMP.</li>
 <li>Add an output to A with the destination
-<code>rtmp://localhost:21935/live/&lt;stream-key-of-B&gt;</code>. An output may connect to
-loopback only on the server&#39;s own RTMP/SRT ports. An output cannot point back at
+<code>rtmp://localhost:21935/live/&lt;stream-key-of-B&gt;</code>. An output cannot point back at
 its own pipeline.</li>
 <li>Run the command above with A&#39;s stream key.</li>
 </ol>
@@ -516,7 +547,7 @@ short.</li>
 own about 20 s after nobody is watching (see
 <a href="/projects/bunryu/docs/operations/security/">Security</a>).</li>
 </ul>
-<p>Publishes with an unknown stream key (a typo, or the old key of a regenerated or deleted
+<p>Publishes with an unknown stream key (a typo, or the key of a deleted
 pipeline), or to any app other than <code>live</code>, are rejected before any output starts: by SRS for RTMP and
 <a href="/projects/bunryu/docs/operations/security/#srt-encoders-are-checked-at-the-srt-server">by the SRT server</a>,
 which disconnects the encoder. Recent rejected attempts are listed under the pipeline list (&quot;Rejected

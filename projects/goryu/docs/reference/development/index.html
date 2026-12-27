@@ -213,7 +213,7 @@ publisher need several cores of their own, so the script refuses to start while 
 runs on the machine. Logs go to <code>objs/load/</code>.</li>
 <li><strong>ThreadSanitizer, end to end.</strong> To run the scenarios against an instrumented relay, build
 <code>src/*.c</code> with <code>-fsanitize=thread -g -O1</code> in the <code>goryu-dev</code> image (linking libsrt and
-libcrypto, not libssl, which the host&#39;s may be too old for), put <code>libtsan.so.0</code> from the image
+libcrypto, not libssl, which the host&#39;s may be too old for), put <code>libtsan.so.2</code> from the image
 in a directory with the other libraries (<code>GORYU_LIB_DIR</code>), and point <code>GORYU_PATH</code> at a wrapper
 that starts it with <code>setarch -R</code> and
 <code>TSAN_OPTIONS=&quot;log_path=&lt;file&gt; exitcode=0 suppressions=&lt;file&gt;&quot;</code>. No report file means no race was
@@ -283,8 +283,11 @@ workflow fails. Fix forward with a new version.</p>
 libsrt tag resolves to a known commit, so a moved tag fails the build instead of
 changing what ships. To update either one:</p>
 <ul>
-<li>Base image: <code>docker buildx imagetools inspect ubuntu:22.04</code>, then copy the
-top-level <code>Digest:</code> into the <code>FROM</code> line.</li>
+<li>Base image: <code>docker buildx imagetools inspect ubuntu:24.04</code>, then copy the
+top-level <code>Digest:</code> into the <code>FROM</code> line here, in <code>scripts/links.Dockerfile</code> and
+in <code>docker/Dockerfile</code>. A newer Ubuntu release also raises the oldest glibc the
+archive runs on: update <a href="/projects/goryu/docs/getting-started/install/">Install</a> and tell the
+Bunryu side.</li>
 <li>libsrt: <code>git ls-remote https://github.com/Haivision/srt &#39;refs/tags/vX.Y.Z&#39;</code>,
 then set <code>SRT_TAG</code> and <code>SRT_COMMIT</code> in the Dockerfile. To try another version
 locally without editing files, set both <code>SRT_TAG</code> and <code>SRT_COMMIT</code> in the

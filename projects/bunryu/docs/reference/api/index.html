@@ -94,7 +94,8 @@ single destination: <code>url</code> and <code>audioEncoding</code>, plus <code>
 <code>watchUrl</code> (an <code>http(s)</code> link shown on the card, <code>&quot;&quot;</code> for none; any other scheme is a <code>400</code>).
 <code>audioEncoding</code> is <code>copy</code>, a track (<code>0</code>), one audio channel of a track sent on both sides (<code>0c1</code> is
 track 0, channel 1), or a track list for an SRT destination (<code>0,1</code>); tracks and channels count from 0
-to 49, and a list takes no channel. The input is
+to 49, and a list takes no channel. A re-encode is at 160 kbps; for another bitrate the value ends
+in <code>b96</code>, <code>b128</code>, <code>b192</code>, <code>b256</code> or <code>b320</code> (<code>0c1b192</code>), and <code>b160</code> is stored without it. The input is
 pulled over the protocol of its <a href="/projects/bunryu/docs/usage/publishing/#input-type">type</a>, <code>srt</code> or <code>rtmp</code>. An error is always
 JSON, <code>{ &quot;error&quot;: &quot;…&quot; }</code>; an unexpected failure is a 500 with a generic message
 (the detail is in the log).</p>
@@ -174,12 +175,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <tr>
 <td>POST</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Update pipeline <code>{ name, groupId?, mainType?, backup?, backupType?, autoSwitch? }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine; <code>400</code> for an unknown <code>groupId</code>). A left-out setting stays. <code>mainType</code> and <code>backupType</code> are <code>&#39;srt&#39;</code> or <code>&#39;rtmp&#39;</code> (else <code>400</code>); changing one disconnects no encoder. <code>backup</code> and <code>autoSwitch</code> are booleans; <code>autoSwitch</code> is off whenever <code>backup</code> is, and asking for it with backup off is a <code>400</code>. Turning backup off puts the main input on air and disconnects the backup encoder. Changing <code>backup</code> or a type stops a running preview. Changing any of the four is <code>409</code> while an output is <a href="#outputs-in-use">in use</a>; saving them as they are, or a name or group alone, always works. The stream key is never changed here: see the next route</td>
-</tr>
-<tr>
-<td>POST</td>
-<td><code>/api/pipelines/:id/regenerate-key</code></td>
-<td>Replace the pipeline&#39;s stream key with a new random one and answer the pipeline. <code>409</code> while an output is <a href="#outputs-in-use">in use</a>. The input may be live: whoever publishes over RTMP on the old key or its <code>back_</code> input and <code>swch_</code> Switcher stream is disconnected; an SRT publisher stays connected, unread, until it drops. A reconnect is refused as an unknown key</td>
+<td>Update pipeline <code>{ name, groupId?, mainType?, backup?, backupType?, autoSwitch? }</code> (409 when another pipeline has that name, ignoring case; saving the pipeline&#39;s own name is always fine; <code>400</code> for an unknown <code>groupId</code>). A left-out setting stays. <code>mainType</code> and <code>backupType</code> are <code>&#39;srt&#39;</code> or <code>&#39;rtmp&#39;</code> (else <code>400</code>); changing one disconnects no encoder. When the change leaves the pipeline with no SRT input, or gives it its first one, the <a href="/projects/bunryu/docs/usage/outputs/#audio-settings-that-change-by-themselves">audio of some RTMP outputs</a> is rewritten with it, and the answer&#39;s <code>audioUpdatedOutputs</code> says how many. <code>backup</code> and <code>autoSwitch</code> are booleans; <code>autoSwitch</code> is off whenever <code>backup</code> is, and asking for it with backup off is a <code>400</code>. Turning backup off puts the main input on air; a backup encoder still publishing stays connected, unread, until it drops. Changing <code>backup</code> or a type stops a running preview. Changing any of the four is <code>409</code> while an output is <a href="#outputs-in-use">in use</a>; saving them as they are, or a name or group alone, always works. The stream key never changes</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -199,7 +195,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <tr>
 <td>DELETE</td>
 <td><code>/api/pipelines/:id</code></td>
-<td>Delete pipeline and its stream key, and disconnect whoever publishes on it over RTMP (an SRT publisher stays connected, unread, until it drops) — 409 while an output is <a href="#outputs-in-use">in use</a></td>
+<td>Delete pipeline and its stream key (whoever publishes on it stays connected, unread, until it drops) — 409 while an output is <a href="#outputs-in-use">in use</a></td>
 </tr>
 <tr>
 <td>GET</td>
@@ -302,6 +298,11 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 <td>Update the server name and public host <code>{ name, publicHost? }</code></td>
 </tr>
 <tr>
+<td>POST</td>
+<td><code>/api/settings/backup-input-option</code></td>
+<td>Show or hide Backup input in the pipeline form <code>{ enabled }</code> (<code>backupInputOption</code> in <code>/api/config</code>, <code>true</code> by default)</td>
+</tr>
+<tr>
 <td>GET</td>
 <td><code>/api/settings/key-vault/status</code></td>
 <td>Whether the reports reach Key Vault: <code>{ status, nowMs }</code>. <code>status</code> is <code>null</code> while the reports are off, else <code>{ state, lastReportAtMs, problem, failingSinceMs, skipped }</code>: <code>state</code> is <code>waiting</code> (no report answered since the settings were applied), <code>ok</code> or <code>failing</code>; <code>lastReportAtMs</code> is when Key Vault last accepted a report; <code>problem</code> is the reason in plain words and <code>failingSinceMs</code> when it began (both <code>null</code> unless failing); <code>skipped</code> is how many entries Key Vault left out of the last accepted report, <code>null</code> when its answer does not say. <code>nowMs</code> is this server&#39;s clock</td>
@@ -363,7 +364,7 @@ keep the bare <code>outputId</code> next to <code>pipelineId</code>.</p>
 </tr>
 </tbody></table>
 <h2 id="outputs-in-use">Outputs in use</h2>
-<p>Changing a pipeline&#39;s key or its input settings, deleting it or its group, clearing its
+<p>Changing a pipeline&#39;s input settings, deleting it or its group, clearing its
 outputs, and resetting the SRT passphrase are refused (<code>409</code>) while an output is in use:
 wanted running, still exiting after a stop, or waiting to retry. Shared encodes count too, and one takes a few seconds to stop after its last output, so these
 succeed a few seconds after Stop all; until then the error says a shared encode is still stopping.</p>
@@ -443,12 +444,8 @@ that does not exist, 409 when it is not running or was restarted less than 5 s
 ago). A restart also restarts the outputs that read it; History records
 &quot;Restarted by user&quot; for the encode and &quot;Shared encode restarted by user&quot; for
 each reader.</li>
-<li><strong>You cannot create outputs in the <code>internal</code> app.</strong> Create, bulk create and
-update refuse a destination that resolves to this host with a path under
-<code>/internal/</code> (<code>400</code>, &quot;the internal app is reserved for shared encodes&quot;).</li>
-<li><strong>A restream loop is saved.</strong> Create, bulk create and update accept a destination that
-publishes into this server&#39;s own <code>live/&lt;key&gt;</code> when that key is the pipeline&#39;s own input
-or the chain of restreams leads back to it (the dashboard marks the card).</li>
+<li><strong>No destination is refused for where it points.</strong> Create, bulk create and update accept a
+restream loop, any address on this server and the <code>internal</code> app (the dashboard marks the card).</li>
 <li><strong>Output stats carry <code>renditionId</code></strong> (<code>GET /api/health</code>, per output): the id of
 the shared encode a running output is pulling, else <code>null</code>. The internal streams
 never affect a pipeline&#39;s own <code>input</code> (liveness, readers).</li>

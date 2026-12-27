@@ -178,6 +178,10 @@ which file and exits with status 78, which systemd does not restart (see
 <td>Per-<code>videoEncoding</code> RSS limit override (MB); libx264 transcode profiles run at a much higher legitimate baseline than <code>copy</code></td>
 </tr>
 </tbody></table>
+<p>The <code>output_watchdog</code> settings are optional and no installed file has them: without them the app
+uses the defaults above, including any an update changes. To change one, add only that one, for
+example <code>&quot;output_watchdog&quot;: { &quot;memory_limit_mb&quot;: 300 }</code>. A file written by an older install may
+still list the old values; delete the block to follow the defaults.</p>
 <p>Relative file paths are resolved from the directory of <code>bunryu.json</code>. Command names like <code>ffmpeg</code>
 and <code>ffprobe</code> are left as command names.</p>
 <p>SRS values are inferred from <code>srs.conf</code>:</p>

@@ -84,7 +84,7 @@
 <li><strong>Roles are matched on a verified email.</strong> Sign-in is Google only. The server takes the email from the Google sign-in, not from the account&#39;s own email field, and refuses it unless Google verified it.</li>
 <li><strong>bunryu never receives a stream key.</strong> It reports a keyed hash of each output&#39;s address. Its token and the hash secret are derived from one server secret under separate labels, and the token is compared in constant time. See <a href="/projects/key-vault/docs/bunryu-contract/#secrets">The bunryu link</a>.</li>
 <li><strong>The browser app is hardened.</strong> All dynamic text is HTML-escaped, links open only if they are <code>http</code> or <code>https</code>, and the page has a strict Content-Security-Policy (no inline script, no <code>eval</code>, no third-party script), HSTS, frame denial and <code>nosniff</code> (<code>vercel.json</code>). API answers are sent with <code>Cache-Control: no-store</code>, and the service worker never caches them.</li>
-<li><strong>Changes are recorded.</strong> Every change to an event, input, destination, person or admin is logged with who, when, and the row before and after, for 30 days (admins only). The order of the events on the All events page is not logged: it is only how the list is laid out, and only admins can change it.</li>
+<li><strong>Changes are recorded.</strong> Every change to an event, input, destination, person or admin is logged with who, when, and the row before and after, for 30 days (admins only).</li>
 </ul>
 <h2 id="who-can-do-what">Who can do what</h2>
 <p>Access is granted per event, and can be narrowed to one input. &quot;Granted scope&quot; is the event, or the one input within it, named in the person&#39;s role. The server enforces every row of this table (<code>access.ts</code>); the browser only shows or hides buttons.</p>
@@ -127,7 +127,7 @@
 <td>No</td>
 </tr>
 <tr>
-<td>Create, rename, reorder and delete events; inputs; share</td>
+<td>Create, rename, date and delete events; inputs; share</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>No</td>
@@ -177,6 +177,7 @@
 <li><strong>Everyone with access to an input sees and can copy its full stream keys</strong>, viewers included. Editors must read a key to check and fix it, and the viewer role exists so someone can verify a destination without being able to change it. Scope is per input and filtered on the server, so a team never receives another team&#39;s keys. A key exposed by mistake is replaced on its platform in seconds. Give access to the smallest scope that works.</li>
 <li><strong>Admins and owners see every event.</strong> A small streaming team runs every event. Owners are fixed in a server setting and cannot be changed in the app, admin changes are recorded, an admin cannot remove themselves, and only admins read the history.</li>
 <li><strong>History and the trash keep earlier stream keys for 30 days.</strong> This lets an accidental deletion during a live event be undone. Only admins can restore, and the data is removed automatically when the 30 days end.</li>
+<li><strong>A finished event is removed without anyone asking.</strong> A week after its last day an event with a date goes to the trash, when somebody next loads the data, and 30 days later it is deleted with its stream keys. Only admins set dates, a date that is already a week past is refused, the removal is in the history, and an admin can bring the event back. An event without a date is never removed.</li>
 <li><strong>An event in the trash keeps its roles, and they cannot be changed until it is restored.</strong> While an event is in the trash, nothing of it is loaded, so its roles are hidden from the Share panel and from role changes. They come back with the event. This matters only if someone leaves while an event is in the trash and the event is then restored, which is rare. Restoring is an admin&#39;s own step, so the rule is to check the restored event&#39;s Share panel and remove anyone who should no longer have access. Showing and editing the roles of trashed events was judged not worth new screens for so rare a case.</li>
 <li><strong>Owners can reveal and replace bunryu&#39;s secret</strong> in the bunryu dialog. bunryu needs it to derive its token and hash secret, and owners are the people who set bunryu up. The server allows owners only. The secret is fetched when the dialog opens, masked until revealed, and cleared from the page when it closes. Replacing it asks first, stops the old one working at once and forgets every bunryu server with its statuses, so whatever a leaked token reported is gone. A replacement is not in the change history, which records events and people; the database keeps when the current secret was made.</li>
 <li><strong>bunryu&#39;s secret is kept in the database, not in a function setting.</strong> That is one setting fewer to configure, and lets an owner replace it without the Supabase CLI. It sits in <code>public.bunryu_secret</code>, which has row-level security with no policy and no privileges for the browser&#39;s roles, so only the service role reads it, like the stream keys. Anyone with the service-role key or the Supabase dashboard can read it, as they can read every key; a database dump or backup holds it too. Supabase Vault would keep it out of dumps, but the migration check runs on plain Postgres, and replacing the secret is quick if a copy leaks.</li>
@@ -225,7 +226,7 @@
 <li><strong>Never send a service-role or secret key to the browser</strong>, and never put a stream key in a URL, a log line or bunryu&#39;s report.</li>
 <li><strong>Escape all dynamic text</strong> with <code>escapeHtml</code> and open links only through <code>safeUrl</code>. Add no inline script, inline style, <code>eval</code> or third-party script: the Content-Security-Policy forbids them. A new external host needs a deliberate change to <code>vercel.json</code>.</li>
 <li><strong>Validate every field on the server</strong> with a length limit, and take roles, platforms and kinds from fixed lists. Keep the destination rules in the shared module, so the form and the server cannot disagree.</li>
-<li><strong>Record every write</strong> in the change history, and keep it out of the browser&#39;s reach. The order of the events is the one exception.</li>
+<li><strong>Record every write</strong> in the change history, and keep it out of the browser&#39;s reach.</li>
 <li><strong>Run the checks</strong> (<code>npm test</code>, <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run format:check</code>, and <code>npm run test:db</code> for database changes) before you push. Without Docker on your machine, GitHub Actions runs <code>npm run test:db</code> on every push and pull request.</li>
 </ul>
 <h2 id="reporting-a-problem">Reporting a problem</h2>

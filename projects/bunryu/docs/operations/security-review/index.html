@@ -214,7 +214,7 @@ interrupt a live stream.</p>
 </tr>
 <tr>
 <td>Outbound policy</td>
-<td>Link-local, unspecified and loopback destinations refused by what the host resolves to, with the same host parsing FFmpeg uses; the reserved <code>internal</code> app refused; restream loops marked on the output card (SRS refuses the second publisher)</td>
+<td>Destinations are not restricted; an unlikely address and a restream loop are marked on the output card. The Key Vault link refuses link-local and unspecified addresses, by what the host resolves to</td>
 <td><a href="/projects/bunryu/docs/operations/security/">Security</a></td>
 </tr>
 <tr>
@@ -293,8 +293,8 @@ forwarded. For links that cross an untrusted network the same input accepts SRT,
 encrypted with a per-server passphrase checked at the handshake. The RTMP port is a
 non-default one to keep scanner noise out of the logs.</p>
 <p>A pipeline with backup on takes a second name for its backup encoder, <code>back_&lt;key&gt;</code>, with the
-same secret and the same handling: refused unless the pipeline has backup on, retired by a
-regenerate or a delete as below, and masked in the dashboard except for the <code>back_</code> prefix.
+same secret and the same handling: refused unless the pipeline has backup on, retired by
+deleting the pipeline as below, and masked in the dashboard except for the <code>back_</code> prefix.
 Its Switcher stream, <code>swch_&lt;key&gt;</code>, is accepted only from this host
 (<a href="#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">below</a>).</p>
 <p>A valid key is accepted over RTMP and SRT whatever the input&#39;s type. A publisher on the other
@@ -302,15 +302,16 @@ protocol is ignored: it stays connected and uses incoming bandwidth, but nothing
 cannot disturb the one on air or an output, and the dashboard and the pipeline log show it with its
 address when known. An SRT encoder also needs the passphrase; an RTMP one gets in with the key alone
 on an input set to SRT, so a passphrase does not keep such publishers off the server.</p>
-<p>A leaked key is retired by regenerating it in the pipeline&#39;s Edit dialog. Nothing
-reads the old key from then on, and new connections with it are refused as an unknown key and
-listed in the rejected publishers. Whoever still publishes with it over RTMP is disconnected at
-once. An SRT publisher stays connected, using incoming bandwidth, until it drops by itself, because
-Goryu cannot be told to disconnect it (<a href="/projects/bunryu/docs/operations/known-issues/">known issues</a>); restarting
-<code>goryu.service</code> ends it, and every other live SRT stream with it. A key belongs
+<p>A leaked key is retired by <a href="/projects/bunryu/docs/usage/publishing/#the-stream-key">replacing its pipeline</a>:
+a key never changes, and works until its pipeline is deleted. Nothing reads it
+from then on, and new connections with it are refused as an unknown key and
+listed in the rejected publishers. Whoever still publishes with it stays
+connected, using incoming bandwidth, until it drops by itself (<a href="/projects/bunryu/docs/operations/known-issues/">known issues</a>);
+restarting its server (<code>srs.service</code> for RTMP, <code>goryu.service</code> for SRT) ends it, and every other
+live stream of that server with it. A key belongs
 to one pipeline and goes away with it; a pipeline created later gets a new random key, never
-a deleted one&#39;s. Regenerating is refused while the pipeline&#39;s outputs run, so the operator
-chooses the moment, and the encoder has to be given the new key. The recommended setup also
+a deleted one&#39;s. Deleting is refused while the pipeline&#39;s outputs run, so the operator
+chooses the moment, and the encoder has to be given the new pipeline&#39;s key. The recommended setup also
 accepts publishes only from the encoders&#39; IPs (<a href="#denial-of-service">Denial of service</a>).</p>
 <h3 id="rtmps-output-certificates-are-not-verified">RTMPS output certificates are not verified</h3>
 <p>FFmpeg&#39;s default for <code>rtmps://</code> destinations is not to verify the server certificate, and
@@ -334,15 +335,13 @@ can be switched on later. Revisit if outputs move mostly to RTMPS, or when verif
 has been tested against the platforms in use. See <a href="/projects/bunryu/docs/reference/design-decisions/#give-up-on-a-blocked-rtmprtmps-destination-with-an-output--rw_timeout">Design decisions</a>.</p>
 <h3 id="the-server-connects-to-destinations-an-operator-types-in">The server connects to destinations an operator types in</h3>
 <p>An output URL makes the server open a connection, so a stolen session could aim it at
-internal hosts. Link-local addresses (cloud metadata), the unspecified address and
-loopback outside the server&#39;s own ingest ports are refused, judged by what the name
-resolves to and with the host parsed as FFmpeg parses it; a URL with no host, which
-FFmpeg would resolve to this machine, is refused. Private LAN ranges are
-allowed on purpose, because pushing to a venue encoder or a local media server is a
-real use. DNS that changes between the check and FFmpeg&#39;s own lookup cannot be ruled out. Key Vault
-reports use the same host check and refuse redirects. The connection speaks RTMP or SRT,
-not HTTP, and only FFmpeg&#39;s own error text comes back, so it cannot be used to read the
-content of internal services.</p>
+internal hosts, this server&#39;s own ports or a link-local address (cloud metadata). This is
+accepted and only marked on the output&#39;s card. The connection speaks RTMP or SRT, not HTTP, and
+only FFmpeg&#39;s own error text comes back, so it cannot be used to read the content of internal
+services; it can tell whether a port is open. Private LAN addresses were always allowed, because
+pushing to a venue encoder or a local media server is a real use. Key Vault reports are
+HTTPS requests that carry a token, so their link still refuses link-local and unspecified
+addresses, judged by what the name resolves to when it is saved, and redirects are refused.</p>
 <h3 id="srt-listener-outputs-accept-connections">SRT listener outputs accept connections</h3>
 <p>An output whose SRT URL has <code>mode=listener</code> does not connect out: FFmpeg opens a UDP port
 on the server and sends the pipeline&#39;s stream to whoever connects to it, with no stream
@@ -401,7 +400,7 @@ The key is shown only in the dashboard behind its login, and outside encoders ne
 While another publisher holds the name, the Switcher fails and the pipeline shows a
 <code>switcher-failing</code> error.
 Restream loop detection treats <code>back_&lt;key&gt;</code> and <code>swch_&lt;key&gt;</code> as the pipeline&#39;s own, so an output
-cannot be pointed at them from the same pipeline; an output of another pipeline may be, and competes
+of the same pipeline pointed at them is marked on its card; an output of another pipeline competes
 with the Switcher for the name. The Switcher&#39;s command line has the stream key in it, as every
 output&#39;s does. Revisit if the Switcher needs a credential of its own (a second key, or a source port
 the hook checks).</p>

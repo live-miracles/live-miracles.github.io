@@ -129,35 +129,29 @@ issue.</li>
 and destination URL, and the SRT passphrase in FFmpeg command lines. Its filename says so.
 Send it privately to the developers, never attach it to an issue. The password hash,
 sessions, the Key Vault secret, the config files and process environments are not in it. If
-one leaks, regenerate the stream keys and the SRT passphrase, and change the destinations&#39;
-own stream keys.</li>
+one leaks, <a href="/projects/bunryu/docs/usage/publishing/#the-stream-key">replace every pipeline</a> to retire its stream
+key, reset the SRT passphrase, and change the destinations&#39; own stream keys.</li>
 <li><strong>FFmpeg gets a minimal environment:</strong> output, preview and probe
 processes receive only <code>PATH</code>, <code>LANG</code>, <code>LC_ALL</code>, <code>TZ</code>, <code>SSL_CERT_FILE</code>,
 <code>SSL_CERT_DIR</code> and <code>LD_LIBRARY_PATH</code>. The app&#39;s own variables, such as
 <code>BUNRYU_DASHBOARD_PASSWORD</code>, stay out of the <code>/proc/&lt;pid&gt;/environ</code> of every
 FFmpeg process.</li>
-<li><strong>Output destinations:</strong> the server will not connect to
-link-local/unspecified addresses (cloud metadata such as <code>169.254.169.254</code>), and
-loopback only on the app&#39;s own RTMP/SRT ports (pipeline-to-pipeline restreams).
-Hosts are resolved the way FFmpeg resolves them, so <code>2130706433</code> or <code>0x7f.1</code> are
-treated as loopback, and a URL with no host (<code>rtmp://:1985/...</code>) is refused. Private LAN ranges and SRT <code>mode=listener</code> outputs are
-deliberately allowed. Outputs saved before the check existed are re-checked at
-startup and stopped, with the reason shown in the dashboard. DNS that changes between the check and FFmpeg&#39;s own lookup
-cannot be ruled out.</li>
+<li><strong>Output destinations are not restricted.</strong> A signed-in operator can point an output at any
+address, on this server and its network too. The card warns about this server on a port other
+than its own RTMP/SRT inputs, and about link-local addresses (<code>169.254.…</code>), judged by the
+address as typed (<a href="/projects/bunryu/docs/operations/security-review/#the-server-connects-to-destinations-an-operator-types-in">why this is accepted</a>).</li>
 <li><strong>Restream loops are marked, not refused.</strong> An output that publishes into <code>live/&lt;key&gt;</code> on
-this server&#39;s own RTMP/SRT port (loopback or one of the machine&#39;s own addresses) when
+this server&#39;s own RTMP/SRT port (<code>localhost</code>, <code>127.0.0.1</code> or the public host) when
 the key is its own pipeline&#39;s input, or the chain of such outputs leads back to it, is
 saved and shows a warning on its card. SRS refuses a second publisher on a live key
 (observed for an output into its own pipeline&#39;s key), so such an output fails and
-retries without touching the input. Outputs of that kind that are running
-are stopped at startup with the reason shown. A public address that is NAT-ed to this
-machine and is not on one of its interfaces looks like a remote host and is not
-recognised.</li>
-<li><strong>The <code>internal</code> RTMP app is reserved for shared encodes.</strong> Outputs cannot
-target it (any host spelling that resolves to this machine, with a path under
-<code>/internal/</code>), and SRS&#39;s publish hook accepts that app only over RTMP from
-loopback and only for a running shared encode. A pipeline key published there,
-or any other name, is refused like an unknown key.</li>
+retries without touching the input. Any other spelling of this machine&#39;s address is not
+recognised and gets no warning.</li>
+<li><strong>The <code>internal</code> RTMP app is for shared encodes.</strong> SRS&#39;s publish hook accepts it only over RTMP
+from loopback and only under the name of a running shared encode. A pipeline key published
+there, or any other name, is refused like an unknown key. An output on this server
+that names a running encode&#39;s stream passes that check: it fails while the encode publishes, but
+can take its place while the encode restarts. Its card warns about it.</li>
 <li><strong>HLS previews</strong> require the session cookie, and a preview nobody is fetching or
 keeping alive for 20s is stopped (closing the tab stops it at once). A dashboard
 tab left in the background for several minutes loses its preview and shows it
@@ -199,10 +193,9 @@ before a connection is accepted at all. The port Goryu serves the inputs on (<co
 none, and listens on <code>127.0.0.1</code> only. The passphrase can be replaced from Settings; see
 <a href="/projects/bunryu/docs/getting-started/install/#srs-and-srt-server-config">SRS and SRT server config</a>.</li>
 <li>Every publish attempt is checked against a per-pipeline
-stream key via SRS&#39;s <code>on_publish</code> hook (RTMP) or Goryu&#39;s <code>publish_hook</code> (SRT); unknown keys (a typo, or the old key of a
-regenerated or deleted pipeline), and any app other than
-<code>live</code>, are rejected before any restream starts. Regenerating a pipeline&#39;s key, or
-deleting the pipeline, also disconnects whoever still publishes RTMP on the old key. A pipeline
+stream key via SRS&#39;s <code>on_publish</code> hook (RTMP) or Goryu&#39;s <code>publish_hook</code> (SRT); unknown keys (a typo, or the key of a
+deleted pipeline), and any app other than
+<code>live</code>, are rejected before any restream starts. A pipeline
 with backup on also takes <code>back_&lt;key&gt;</code>, with the same secret, and <code>swch_&lt;key&gt;</code>, the Switcher
 stream, only from this host (any local publisher, not only the Switcher: see the
 <a href="/projects/bunryu/docs/operations/security-review/#with-backup-on-the-switcher-stream-is-accepted-from-loopback-not-from-the-switcher-alone">security review</a>);
@@ -220,8 +213,7 @@ but this app does not install fail2ban; see <a href="/projects/bunryu/docs/refer
 <li>Rejected publishes also appear in the dashboard under the pipeline list
 (&quot;Rejected publish attempts&quot;, kept for 5 minutes): one row per key, labelled by its first 4 hex characters (with its <code>back_</code> or <code>swch_</code> prefix),
 plus one aggregate &quot;Unrecognized&quot; row per protocol for empty or non-key
-stream names. The row shows how many distinct names it combines (counted by
-an in-memory hash, capped at 100); names are never shown or stored.
+stream names, which are never shown or stored.
 Outside <code>on_play</code> rejections are listed too, marked &quot;Play request&quot;.</li>
 </ul>
 <h3 id="srt-encoders-are-checked-at-the-srt-server">SRT encoders are checked at the SRT server</h3>
@@ -234,8 +226,8 @@ refused encoder is disconnected and listed under &quot;Rejected publish attempts
 <code>publish_hook</code> back into <code>goryu.json</code>. Goryu reads that file itself, though: with the value
 emptied by hand, the check is off until one of those has restored it and Goryu has restarted.</p>
 <ul>
-<li>Goryu asks once, when an encoder connects. After a key is regenerated or a pipeline
-deleted, an SRT encoder on the old key stays connected until it reconnects, and nothing
+<li>Goryu asks once, when an encoder connects, and so does SRS. After a pipeline is
+deleted, an encoder on its key stays connected until it drops, and nothing
 reads it.</li>
 <li>While the app is down, new encoders are refused, by Goryu and by SRS. Streams already live
 carry on, also through <a href="/projects/bunryu/docs/operations/reliability/">a restart of <code>bunryu.service</code></a>.</li>

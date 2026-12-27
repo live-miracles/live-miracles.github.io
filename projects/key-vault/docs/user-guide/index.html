@@ -78,7 +78,8 @@
 <p><img src="https://raw.githubusercontent.com/live-miracles/key-vault/master/docs/images/dashboard.webp" alt="Key Vault showing an event&amp;#39;s destinations in plain words: Live, Unstable, Problem and Not set up yet, each with what to try." loading="lazy" /></p>
 <h2 id="what-you-see">What you see</h2>
 <ul>
-<li><strong>An event</strong> is one occasion being streamed. The first page lists your events, each with how many destinations are live or in trouble; <strong>← All events</strong> brings you back to it. With only one event, you go straight into it. Admins can drag an event with the mouse to change the order, for everyone.</li>
+<li><strong>An event</strong> is one occasion being streamed. The first page lists your events, each with how many destinations are live or in trouble; <strong>← All events</strong> brings you back to it. With only one event, you go straight into it.</li>
+<li><strong>Dates.</strong> An admin can give an event a date, and a last day if it runs several days (<code>⋯</code> on the event&#39;s card → <strong>Edit name and date</strong>). Events on now or coming are listed first, soonest at the top, then those without a date. Finished ones are under them, in a group of their own called <strong>Over</strong>. <strong>A week after its last day an event is removed</strong>: it goes to <strong>Deleted events</strong>, where an admin can bring it back for 30 days. Until then its card says when. An event without a date is never removed.</li>
 <li><strong>Inputs</strong> (on the left) are the feeds of that event, such as English or Hindi. Click one to see only its destinations, or click <strong>All</strong>. A dot beside each says whether its signal is arriving.</li>
 <li><strong>Destinations</strong> are the cards: every place an input goes live, such as a YouTube channel, a Facebook page or a TV channel. On each card, a dot before <strong>Main</strong> and before <strong>Backup</strong> says whether that stream is on: green is live, yellow is unstable, red is a problem, and grey is off or not started yet. Hover a dot for the words. A destination with no backup has no backup dot, and while bunryu is not reporting there are no dots.</li>
 <li><strong>Search</strong> at the top finds a destination by name, input, platform or note. Paste a stream key into it to find who is using that key.</li>
@@ -178,7 +179,7 @@
 </tr>
 <tr>
 <td><strong>Admin</strong></td>
-<td>Everything, in every event: create, rename, delete and restore events, manage inputs, share events, and add or remove other admins. Not given under <strong>Share</strong>: admins are listed once, in the <strong>Admins</strong> dialog.</td>
+<td>Everything, in every event: create, rename, date, delete and restore events, manage inputs, share events, and add or remove other admins. Not given under <strong>Share</strong>: admins are listed once, in the <strong>Admins</strong> dialog.</td>
 </tr>
 <tr>
 <td><strong>Owner</strong></td>
@@ -192,7 +193,7 @@
 <ul>
 <li><strong>Admins</strong> (shield) lists everyone who has every event. The owners named in the server&#39;s settings are listed first and marked <strong>Fixed</strong>: they cannot be removed here. Any admin can add other admins by email and remove the ones added here, but not themselves. <strong>Share</strong> also lists them, read only.</li>
 <li><strong>History</strong> (clock) lists every change of the last 30 days, newest first, grouped by day: who did it, when, and what. Choose <strong>All events</strong>, one event, <strong>Deleted events</strong> or <strong>Admins</strong> at the top. Several changes by one person in one event within ten minutes are folded into one line; open it to see each. Stream keys are never written out in the list.<ul>
-<li><strong>Deleted events</strong> lists events deleted in the last 30 days, who deleted each, and how long is left. <strong>Bring back event</strong> returns it with its destinations, inputs and the people who had access. After 30 days it is removed for good, stream keys included.</li>
+<li><strong>Deleted events</strong> lists events deleted in the last 30 days, who deleted each, and how long is left. <strong>Bring back event</strong> returns it with its destinations, inputs and the people who had access. An event removed because it had ended comes back without its date, so give it a new one if it needs one. After 30 days it is removed for good, stream keys included.</li>
 <li>Click a change in an event that still exists to open that event&#39;s version history. <strong>History of this event</strong> in the <code>⋯</code> menu on an event&#39;s card opens the same view.</li>
 </ul>
 </li>
