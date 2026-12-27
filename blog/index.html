@@ -47,6 +47,14 @@
           </header>
           <div><article class="border-line grid gap-6 border-t py-8 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center">
               <div class="flex min-w-0 flex-col gap-2">
+                <div class="text-muted caption"><time datetime="2026-12-27">December 27, 2026</time></div>
+                <h2 class="display text-2xl"><a class="link-quiet hover:text-accent" href="/blog/ffmpeg-youtube-rtmp-chunk-size/">A 17-year-old FFmpeg default made our YouTube streams cost almost four times the CPU</a></h2>
+                <p class="text-muted text-[0.9375rem] leading-6">FFmpeg sends RTMP to YouTube in 128-byte pieces. A small patch that raises this to 4096 cut the CPU of a copy output from 7.8% to 2.1% of a core.</p>
+                <div class="flex flex-wrap gap-2 pt-1"><span class="chip">ffmpeg</span><span class="chip">youtube</span><span class="chip">rtmp</span><span class="chip">bunryu</span></div>
+              </div>
+              <a href="/blog/ffmpeg-youtube-rtmp-chunk-size/" tabindex="-1" aria-hidden="true" class="order-first sm:order-last"><img src="/blog/images/rtmp-chunk-cover.jpg" alt="A bar for 128-byte chunks at 7.8% CPU above a much shorter bar for 4096-byte chunks at 2.1%" class="w-full rounded-xl" loading="lazy" /></a>
+            </article><article class="border-line grid gap-6 border-t py-8 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center">
+              <div class="flex min-w-0 flex-col gap-2">
                 <div class="text-muted caption"><time datetime="2026-11-13">November 13, 2026</time></div>
                 <h2 class="display text-2xl"><a class="link-quiet hover:text-accent" href="/blog/delayed-youtube-for-late-joiners/">A delayed session for late joiners: keep a YouTube live stream at a fixed delay</a></h2>
                 <p class="text-muted text-[0.9375rem] leading-6">Some participants join a live session late or lose it to an internet or power cut. Delayed YouTube is a free web page that holds a YouTube live stream at a fixed delay and seeks back when YouTube jumps to live, so you can run a separate delayed session for them in vMix, OBS or any app that can embed a web page.</p>

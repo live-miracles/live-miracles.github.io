@@ -5,6 +5,13 @@
     <link>https://live-miracles.github.io/blog/</link>
     <description>Notes from running live events and building the tools behind them.</description>
     <item>
+      <title>A 17-year-old FFmpeg default made our YouTube streams cost almost four times the CPU</title>
+      <link>https://live-miracles.github.io/blog/ffmpeg-youtube-rtmp-chunk-size/</link>
+      <guid>https://live-miracles.github.io/blog/ffmpeg-youtube-rtmp-chunk-size/</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+      <description>FFmpeg sends RTMP to YouTube in 128-byte pieces. A small patch that raises this to 4096 cut the CPU of a copy output from 7.8% to 2.1% of a core.</description>
+    </item>
+    <item>
       <title>A delayed session for late joiners: keep a YouTube live stream at a fixed delay</title>
       <link>https://live-miracles.github.io/blog/delayed-youtube-for-late-joiners/</link>
       <guid>https://live-miracles.github.io/blog/delayed-youtube-for-late-joiners/</guid>
