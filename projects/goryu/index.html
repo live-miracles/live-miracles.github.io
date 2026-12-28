@@ -48,7 +48,126 @@
             <p class="lead mt-5 max-w-3xl">Goryu (合流, &quot;confluence&quot;): standalone SRT relay that accepts bonded or redundant SRT groups, or a plain SRT link, and forwards one deduplicated stream downstream.</p>
             <div class="mt-7 flex flex-wrap gap-3"><a class="pill pill-primary" href="https://github.com/live-miracles/goryu">GitHub</a></div>
             <div class="text-muted caption mt-6 flex flex-wrap gap-x-5 gap-y-1"><span class="inline-flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.31l-5.8 3.05 1.11-6.46-4.7-4.58 6.49-.94L12 2.5Z"/></svg>4</span><span class="inline-flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="12" cy="20" r="2"/><path d="M6 6v3a3 3 0 0 0 3 3h3m6-6v3a3 3 0 0 1-3 3h-3m0 0v6"/></svg>0</span><span>C</span><span>MIT license</span><span>Updated 2026-12-27</span></div>
-            <div class="mt-4 flex flex-wrap gap-2"><span class="chip">bonded-srt</span><span class="chip">bonding</span><span class="chip">c</span><span class="chip">docker</span><span class="chip">failover</span><span class="chip">libsrt</span><span class="chip">link-bonding</span><span class="chip">live-streaming</span><span class="chip">mediamtx</span><span class="chip">mpegts</span><span class="chip">relay</span><span class="chip">restreamer</span><span class="chip">srs</span><span class="chip">srt</span><span class="chip">srt-bonding</span><span class="chip">srt-relay</span><span class="chip">srt-server</span><span class="chip">video-streaming</span></div><div class="mt-10"><div class="notice">The README could not be loaded when this page was built. Open the project on GitHub for its documentation.</div></div></div></div></main>
+            <div class="mt-4 flex flex-wrap gap-2"><span class="chip">bonded-srt</span><span class="chip">bonding</span><span class="chip">c</span><span class="chip">docker</span><span class="chip">failover</span><span class="chip">libsrt</span><span class="chip">link-bonding</span><span class="chip">live-streaming</span><span class="chip">mediamtx</span><span class="chip">mpegts</span><span class="chip">relay</span><span class="chip">restreamer</span><span class="chip">srs</span><span class="chip">srt</span><span class="chip">srt-bonding</span><span class="chip">srt-relay</span><span class="chip">srt-server</span><span class="chip">video-streaming</span></div><nav class="border-line mt-8 flex gap-6 border-b" aria-label="Goryu sections">
+              <a href="/projects/goryu/" class="tab" aria-current="page">Overview</a><a href="/projects/goryu/docs/" class="tab">Documentation</a>
+            </nav><div class="mt-10"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#small-footprint">Small footprint</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#relay-works-in-front-of">Relay: works in front of</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#features">Features</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#quick-start">Quick start</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#documentation">Documentation</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#help">Help</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#license">License</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><img src="https://raw.githubusercontent.com/live-miracles/goryu/master/.github/assets/logo.png" alt="Goryu logo" width="96" align="right" />
+
+<p><em>Goryu (合流, &quot;confluence&quot;): many network paths, one stream.</em></p>
+<p><a href="https://github.com/live-miracles/goryu/actions/workflows/ci.yml"><img src="https://github.com/live-miracles/goryu/actions/workflows/ci.yml/badge.svg" alt="CI" loading="lazy" /></a>
+<a href="https://github.com/live-miracles/goryu/releases/latest"><img src="https://img.shields.io/github/v/release/live-miracles/goryu" alt="Release" loading="lazy" /></a>
+<a href="https://hub.docker.com/r/nandisha0/goryu"><img src="https://img.shields.io/badge/docker-nandisha0%2Fgoryu-2496ed?logo=docker&amp;logoColor=white" alt="Docker image" loading="lazy" /></a>
+<a href="https://github.com/Haivision/srt"><img src="https://img.shields.io/badge/libsrt-1.5.6-informational" alt="libsrt 1.5.6" loading="lazy" /></a>
+<a href="https://github.com/live-miracles/goryu/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT" loading="lazy" /></a></p>
+<p><strong>A tiny SRT server with bonding.</strong> SRT bonding sends one stream over several network links (two uplinks, two SIMs) so a failing link doesn&#39;t drop the stream. Goryu accepts a bonded group, or a plain single-link SRT caller, on one port and merges the legs into one deduplicated stream. What happens next is your choice:</p>
+<ul>
+<li><strong>Serve it:</strong> programs on the same host <a href="/projects/goryu/docs/usage/configuration/#serving-readers">read the streams from Goryu</a> over SRT (<a href="/projects/goryu/docs/reference/benchmarks/">benchmarks</a> next to SRS and MediaMTX).</li>
+<li><strong>Relay it:</strong> Goryu forwards ordinary SRT to your server under the same <code>streamid</code>. This adds bonding in front of SRS, MediaMTX and Restreamer&#39;s engine (datarhei Core), which reject a bonded group on their own.</li>
+</ul>
+<p align="center"><img src="https://raw.githubusercontent.com/live-miracles/goryu/master/.github/assets/how-it-works.svg" alt="Without Goryu a bonded SRT group over two links is rejected by SRS, MediaMTX and Restreamer. With Goryu, the legs are merged and the stream is either served to SRT readers on the same host or relayed to your server, which accepts it." width="900" /></p>
+
+<p>One C binary on <a href="https://github.com/Haivision/srt">libsrt</a> 1.5.6, a short JSON config, and a loopback JSON status API with per-leg telemetry. It is also the bonded-SRT ingress of <a href="https://github.com/live-miracles/bunryu">Bunryu</a>. Walkthrough: <a href="https://live-miracles.github.io/blog/srs-mediamtx-restreamer-reject-bonded-srt/">SRS, MediaMTX and Restreamer reject bonded SRT. Here is a relay that fixes it</a>.</p>
+<h2 id="small-footprint">Small footprint</h2>
+<p align="center"><img src="https://raw.githubusercontent.com/live-miracles/goryu/master/.github/assets/footprint.svg" alt="Serving one 10 Mbit/s stream to 100 SRT readers, Goryu used 34 MB of memory and 0.78 CPU cores, SRS 107 MB and 0.84 cores, and MediaMTX 96 MB and 1.64 cores." width="900" /></p>
+
+<p>One narrow case on one machine, measured by us: see the <a href="/projects/goryu/docs/reference/benchmarks/">method, limits and all the results</a>.</p>
+<h2 id="relay-works-in-front-of">Relay: works in front of</h2>
+<p>A bonded group was sent to each server directly and through Goryu, then the stream was read back from the server (<a href="/projects/goryu/docs/usage/downstream-servers/">details</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Bonded group sent directly</th>
+<th>Through Goryu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SRS 7.0.189</td>
+<td>rejected</td>
+<td>accepted, stream read back</td>
+</tr>
+<tr>
+<td>MediaMTX v1.21.2</td>
+<td>rejected</td>
+<td>accepted, stream read back</td>
+</tr>
+<tr>
+<td>datarhei Core 16.16.0 (Restreamer&#39;s engine)</td>
+<td>rejected</td>
+<td>accepted, stream read back</td>
+</tr>
+</tbody></table>
+<p>Those runs used legs simulated on loopback. On real links:</p>
+<ul>
+<li>A real AJA BRIDGE LIVE encoder sending two legs across the internet (about 41 to 44 ms RTT, 22.6 Mbps per leg, packet loss on both legs) was accepted and forwarded to SRS by a deployed relay. That is the setup we run our live events on every day.</li>
+<li>Unplugging one of its two cables for 45 seconds left the stream flowing at the same rate, and the leg rejoined by itself.</li>
+<li>Not tested: a link that degrades under heavy loss rather than disconnecting.</li>
+</ul>
+<p>You still need a sender that implements SRT bonding: see <a href="/projects/goryu/docs/usage/sending-bonded-srt/">Sending bonded SRT</a> for what can send one and a test caller you can run today. For SRTLA or a server with built-in bonding, see <a href="/projects/goryu/docs/getting-started/alternatives/">Alternatives</a>.</p>
+<h2 id="features">Features</h2>
+<ul>
+<li><a href="/projects/goryu/docs/getting-started/introduction/">Bonded and plain SRT</a> on one listener; the status API tells them apart.</li>
+<li><a href="/projects/goryu/docs/usage/configuration/#serving-readers">Serve mode</a>: SRT readers on the same host pull the streams; one slow reader loses only its own packets.</li>
+<li><a href="/projects/goryu/docs/usage/configuration/#streamid-routing">Relay mode</a>: each stream is forwarded to your SRT server under its own streamid.</li>
+<li><a href="/projects/goryu/docs/usage/configuration/#publish-hook">Publish hook</a> (optional): an HTTP endpoint of yours decides, per streamid, who may publish.</li>
+<li><a href="/projects/goryu/docs/usage/configuration/#passphrase">Passphrase</a> for the input and, unless you set <code>output_passphrase</code>, the downstream connection.</li>
+<li><a href="/projects/goryu/docs/reference/status-api/">Per-leg telemetry</a>: RTT, loss, latency, bandwidth and buffer occupancy for every leg, plus the output connection.</li>
+<li><a href="/projects/goryu/docs/operations/reliability/">Built to stay up</a>: bounded retry with backoff to the downstream, takeover of a stale publisher, readers that stay through an encoder&#39;s reconnect, and a hard cap on log volume.</li>
+</ul>
+<h2 id="quick-start">Quick start</h2>
+<p>No second uplink handy? <code>docker compose -f docker/compose.yaml --profile demo up --build</code> runs MediaMTX, Goryu and a bonded test sender, so you can watch the legs merge with no hardware (<a href="/projects/goryu/docs/getting-started/install/#docker">details</a>).</p>
+<p align="center"><img src="https://raw.githubusercontent.com/live-miracles/goryu/master/.github/assets/demo.gif" alt="Recording of the Docker demo: Goryu logs two bonded legs joining and the status API shows both running; one leg then closes, the log says so, and the stream keeps flowing at about 2 Mbit/s." width="880" /></p>
+
+<p><sub>The demo&#39;s own output, replayed at twice the speed. The test sender closes its second leg after 25 s (<code>SENDER_ARGS=&quot;--drop-leg 1 --drop-after 25&quot;</code>); the log line and the status come straight from Goryu v3.4.0.</sub></p>
+<pre><code class="language-bash">curl -fsSL -o goryu.tar.gz https://github.com/live-miracles/goryu/releases/latest/download/goryu-linux-x86_64.tar.gz
+mkdir goryu &amp;&amp; tar -xzf goryu.tar.gz -C goryu &amp;&amp; cd goryu
+</code></pre>
+<p>Create <code>goryu.json</code>, pointing <code>output_port</code> at your server&#39;s SRT port (for example <code>8890</code> for MediaMTX, <code>10080</code> for SRS):</p>
+<pre><code class="language-json">{
+  &quot;input_host&quot;: &quot;0.0.0.0&quot;,
+  &quot;input_port&quot;: 10081,
+  &quot;output_host&quot;: &quot;127.0.0.1&quot;,
+  &quot;output_port&quot;: 10080,
+  &quot;status_port&quot;: 8081,
+  &quot;passphrase&quot;: &quot;&quot;
+}
+</code></pre>
+<p>To read the streams from Goryu instead, replace the two <code>output_</code> keys with <a href="/projects/goryu/docs/usage/configuration/#serving-readers"><code>reader_port</code></a>.</p>
+<p>Run it, then check it is up (or use <a href="/projects/goryu/docs/getting-started/install/#docker">Docker</a>):</p>
+<pre><code class="language-bash">LD_LIBRARY_PATH=lib ./bin/goryu goryu.json
+curl http://127.0.0.1:8081/status
+</code></pre>
+<p>Point a bonded sender at <code>srt://&lt;host&gt;:10081</code> with the <code>streamid</code> your server expects for a publish (<a href="/projects/goryu/docs/usage/downstream-servers/#configure-the-streamid">per server</a>). Once a stream is flowing, the status API shows each leg (a trimmed response from the loopback test above):</p>
+<pre><code class="language-json">{
+  &quot;streamId&quot;: &quot;camera1/main&quot;,
+  &quot;inputActive&quot;: true,
+  &quot;outputConnected&quot;: true,
+  &quot;input&quot;: {
+    &quot;bonded&quot;: true,
+    &quot;legs&quot;: [
+      { &quot;ip&quot;: &quot;127.0.0.1&quot;, &quot;state&quot;: &quot;running&quot;, &quot;rttMs&quot;: 0.166, &quot;recvLossTotal&quot;: 0, &quot;rcvBufMs&quot;: 227 },
+      { &quot;ip&quot;: &quot;127.0.0.2&quot;, &quot;state&quot;: &quot;running&quot;, &quot;rttMs&quot;: 0.154, &quot;recvLossTotal&quot;: 0, &quot;rcvBufMs&quot;: 220 }
+    ]
+  }
+}
+</code></pre>
+<p>If a leg fails, it leaves <code>legs[]</code> and <code>forwardedBytes</code> keeps growing; the downstream never notices. See <a href="/projects/goryu/docs/getting-started/install/">Install</a> for systemd and the firewall port, and <a href="/projects/goryu/docs/usage/configuration/">Configuration</a> for every field.</p>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><strong>Getting started:</strong> <a href="/projects/goryu/docs/getting-started/introduction/">Introduction</a> · <a href="/projects/goryu/docs/getting-started/install/">Install</a> · <a href="/projects/goryu/docs/getting-started/alternatives/">Alternatives</a></li>
+<li><strong>Usage:</strong> <a href="/projects/goryu/docs/usage/configuration/">Configuration</a> · <a href="/projects/goryu/docs/usage/sending-bonded-srt/">Sending bonded SRT</a> · <a href="/projects/goryu/docs/usage/downstream-servers/">Downstream servers</a></li>
+<li><strong>Operations:</strong> <a href="/projects/goryu/docs/operations/reliability/">Reliability</a></li>
+<li><strong>Reference:</strong> <a href="/projects/goryu/docs/reference/status-api/">Status API</a> · <a href="/projects/goryu/docs/reference/architecture/">Architecture</a> · <a href="/projects/goryu/docs/reference/development/">Development</a></li>
+</ul>
+<h2 id="help">Help</h2>
+<p>Ask questions and share ideas in <a href="https://github.com/live-miracles/goryu/discussions">Discussions</a>. Report bugs as <a href="https://github.com/live-miracles/goryu/issues/new/choose">issues</a>.</p>
+<h2 id="license">License</h2>
+<p><a href="https://github.com/live-miracles/goryu/blob/master/LICENSE">MIT</a>. libsrt and OpenSSL are separate projects under their own licenses.</p>
+</article></div></div></div></main>
     <footer class="caption waves text-muted border-line border-t pb-28">
       <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
         <span>Live Miracles · Open tools for live teams</span>

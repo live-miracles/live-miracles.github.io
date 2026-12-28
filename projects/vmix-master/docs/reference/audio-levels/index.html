@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Audio levels — vMix Master</title>
+    <meta name="description" content="vMix describes audio on several different scales, and the numbers in its API are not the ones on the faders. This page explains them, because the thresholds of the Translator and AutoGain scripts are " />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/vmix-master/docs/reference/audio-levels/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Audio levels — vMix Master" />
+    <meta property="og:description" content="vMix describes audio on several different scales, and the numbers in its API are not the ones on the faders. This page explains them, because the thresholds of the Translator and AutoGain scripts are " />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/vmix-master/docs/reference/audio-levels/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/vmix-master.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 12%; --gx2: 75%; --gx3: 46%; --gy1: -137px; --gy2: -72px; --gy1p: 15%; --gy2p: 7%; --px: 84%; --glow-1: var(--glow-b); --glow-2: var(--glow-a); --tint: #d9694f; --glow-a: color-mix(in srgb, #d9694f 30%, transparent); --pattern: url('/assets/patterns/asanoha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/vmix-master/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="https://live-miracles.github.io/vmix-master/logo.svg" alt="" class="logo size-5 " /><span>vMix Master</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/vmix-master/docs/">Documentation</a><span aria-hidden="true">›</span><span>Reference</span>
+            </nav>
+            <h1 class="display display-lg mt-4">Audio levels</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="vMix Master sections">
+              <a href="/projects/vmix-master/" class="tab">Overview</a><a href="/projects/vmix-master/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-muted">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-muted">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="vMix Master documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/vmix-master/docs/getting-started/connect-vmix/" class="link-quiet hover:text-ink block py-1 text-muted">Connect to vMix</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Scripts</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/scripts/overview/" class="link-quiet hover:text-ink block py-1 text-muted">vMix scripts: sync, ducking, auto gain</a></li><li><a href="/projects/vmix-master/docs/scripts/slave/" class="link-quiet hover:text-ink block py-1 text-muted">Slave: make one vMix follow another</a></li><li><a href="/projects/vmix-master/docs/scripts/name-slave/" class="link-quiet hover:text-ink block py-1 text-muted">NameSlave: follow a vMix by input name</a></li><li><a href="/projects/vmix-master/docs/scripts/preview-next/" class="link-quiet hover:text-ink block py-1 text-muted">PreviewNext: preview the next input</a></li><li><a href="/projects/vmix-master/docs/scripts/translator/" class="link-quiet hover:text-ink block py-1 text-muted">Translator: audio ducking for interpreters</a></li><li><a href="/projects/vmix-master/docs/scripts/auto-gain/" class="link-quiet hover:text-ink block py-1 text-muted">AutoGain: automatic microphone gain</a></li><li><a href="/projects/vmix-master/docs/scripts/audio-fade/" class="link-quiet hover:text-ink block py-1 text-muted">AudioFade: fade audio in and out</a></li><li><a href="/projects/vmix-master/docs/scripts/duration-timer/" class="link-quiet hover:text-ink block py-1 text-muted">DurationTimer: clip countdown in a title</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/vmix-master/docs/reference/audio-levels/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Audio levels</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#the-scales">The scales</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#converting-between-them">Converting between them</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#examples">Examples</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#volumes-in-decibels">Volumes in decibels</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-to-keep-in-mind">What to keep in mind</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#thresholds-in-the-scripts">Thresholds in the scripts</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>vMix describes audio on several different scales, and the numbers in its API are not the ones
+on the faders. This page explains them, because the thresholds of the
+<a href="/projects/vmix-master/docs/scripts/translator/">Translator</a> and <a href="/projects/vmix-master/docs/scripts/auto-gain/">AutoGain</a>
+scripts are written in them.</p>
+<h2 id="the-scales">The scales</h2>
+<table>
+<thead>
+<tr>
+<th>Scale</th>
+<th>Range</th>
+<th>Where it is used</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Volume</td>
+<td>0 to 100</td>
+<td>The volume bars in the interface, and <code>SetVolumeFade</code></td>
+</tr>
+<tr>
+<td>Amplitude</td>
+<td>0 to 1</td>
+<td>The level of an audio bus or an input&#39;s meter in the API, <code>meterF1</code> and <code>meterF2</code></td>
+</tr>
+<tr>
+<td>Amplitude2</td>
+<td>0 to 100</td>
+<td>The volume of an input in the API, <code>volume</code></td>
+</tr>
+<tr>
+<td>Decibels</td>
+<td>minus infinity to 0</td>
+<td>Audio engineering. <code>0 dB FS</code> is the loudest signal that can be represented</td>
+</tr>
+</tbody></table>
+<h2 id="converting-between-them">Converting between them</h2>
+<pre><code>Amplitude  = Amplitude2 / 100
+Amplitude2 = Amplitude * 100
+Volume     = (Amplitude ^ 0.25) * 100
+Amplitude  = (Volume / 100) ^ 4
+Decibels   = 20 * Math.Log10(Amplitude)
+Amplitude  = 10 ^ (Decibels / 20)
+</code></pre>
+<p>The volume scale is not linear. It is the amplitude raised to the power of a quarter, which is
+why the middle of a fader is much quieter than half the loudness.</p>
+<h2 id="examples">Examples</h2>
+<p>What a <strong>meter</strong> reads at each volume, and what the <strong>control</strong>, the volume bar, does to a
+voice that arrives at -18 dB FS.</p>
+<table>
+<thead>
+<tr>
+<th>Volume (%)</th>
+<th>Amplitude</th>
+<th>Meter (dB FS)</th>
+<th>Control (dB FS) *</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100</td>
+<td>1.0000</td>
+<td>0.00</td>
+<td>−18.00</td>
+</tr>
+<tr>
+<td>95</td>
+<td>0.8145</td>
+<td>−1.78</td>
+<td>−19.78</td>
+</tr>
+<tr>
+<td>90</td>
+<td>0.6561</td>
+<td>−3.66</td>
+<td>−21.66</td>
+</tr>
+<tr>
+<td>85</td>
+<td>0.5220</td>
+<td>−5.65</td>
+<td>−23.65</td>
+</tr>
+<tr>
+<td>80</td>
+<td>0.4096</td>
+<td>−7.75</td>
+<td>−25.75</td>
+</tr>
+<tr>
+<td>75</td>
+<td>0.3164</td>
+<td>−10.00</td>
+<td>−28.00</td>
+</tr>
+<tr>
+<td>70</td>
+<td>0.2401</td>
+<td>−12.39</td>
+<td>−30.39</td>
+</tr>
+<tr>
+<td>65</td>
+<td>0.1785</td>
+<td>−14.97</td>
+<td>−32.97</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0.1296</td>
+<td>−17.75</td>
+<td>−35.75</td>
+</tr>
+<tr>
+<td>55</td>
+<td>0.0915</td>
+<td>−20.77</td>
+<td>−38.77</td>
+</tr>
+<tr>
+<td>50</td>
+<td>0.0625</td>
+<td>−24.08</td>
+<td>−42.08</td>
+</tr>
+<tr>
+<td>45</td>
+<td>0.0410</td>
+<td>−27.74</td>
+<td>−45.74</td>
+</tr>
+<tr>
+<td>40</td>
+<td>0.0256</td>
+<td>−31.84</td>
+<td>−49.84</td>
+</tr>
+<tr>
+<td>35</td>
+<td>0.0150</td>
+<td>−36.47</td>
+<td>−54.47</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.0081</td>
+<td>−41.83</td>
+<td>−59.83</td>
+</tr>
+<tr>
+<td>25</td>
+<td>0.0039</td>
+<td>−48.16</td>
+<td>−66.16</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.0016</td>
+<td>−55.92</td>
+<td>−73.92</td>
+</tr>
+<tr>
+<td>15</td>
+<td>0.0005</td>
+<td>−65.91</td>
+<td>−83.91</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.0001</td>
+<td>−80.00</td>
+<td>−98.00</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.0000</td>
+<td>−104.08</td>
+<td>−122.08</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.0000</td>
+<td>−160.00</td>
+<td>−178.00</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0.0000</td>
+<td>-∞</td>
+<td>-∞</td>
+</tr>
+</tbody></table>
+<p>* For a usual incoming voice signal of -18 dB FS.</p>
+<h2 id="volumes-in-decibels">Volumes in decibels</h2>
+<p>The volume bar can also be described in decibels, as the change it makes to the signal:
+<code>Decibels = 20 * Math.Log10(Amplitude)</code>, which together with the conversions above gives</p>
+<pre><code>Volume   = 100 * 10 ^ (Decibels / 80)
+Decibels = 80 * Math.Log10(Volume / 100)
+</code></pre>
+<p>The <a href="/projects/vmix-master/docs/scripts/translator/">Translator</a> settings use this, because a decibel is the same
+change of loudness anywhere on the scale, and a step of 1 on the volume scale is not.</p>
+<table>
+<thead>
+<tr>
+<th>Decibels</th>
+<th>Volume (%)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>100</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>91.7</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>84.1</td>
+</tr>
+<tr>
+<td>-9</td>
+<td>77.2</td>
+</tr>
+<tr>
+<td>-12</td>
+<td>70.8</td>
+</tr>
+<tr>
+<td>-15</td>
+<td>64.9</td>
+</tr>
+<tr>
+<td>-18</td>
+<td>59.6</td>
+</tr>
+<tr>
+<td>-24</td>
+<td>50.1</td>
+</tr>
+<tr>
+<td>-30</td>
+<td>42.2</td>
+</tr>
+<tr>
+<td>-36</td>
+<td>35.5</td>
+</tr>
+<tr>
+<td>-48</td>
+<td>25.1</td>
+</tr>
+</tbody></table>
+<h2 id="what-to-keep-in-mind">What to keep in mind</h2>
+<ul>
+<li>A <strong>meter</strong> at 100 % is 0 dB FS, the loudest possible signal. A <strong>volume bar</strong> at 100 % is
+the full incoming signal, which for a normal voice is about the target loudness of -18 dB FS.</li>
+<li>Lowering a volume bar to 50 % therefore reduces the incoming signal <strong>by</strong> 24 dB, relative
+to the signal, and not <strong>to</strong> -24 dB.</li>
+</ul>
+<h2 id="thresholds-in-the-scripts">Thresholds in the scripts</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Equivalent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/projects/vmix-master/docs/scripts/translator/">Translator</a> <code>VOICE_THRESHOLD_DB</code></td>
+<td><code>-20</code> dB</td>
+<td>0.1 amplitude</td>
+</tr>
+<tr>
+<td><a href="/projects/vmix-master/docs/scripts/auto-gain/">AutoGain</a> <code>VOICE_THRESHOLD_DB</code></td>
+<td><code>-20</code> dB</td>
+<td>0.1 amplitude</td>
+</tr>
+<tr>
+<td><a href="/projects/vmix-master/docs/scripts/auto-gain/">AutoGain</a> <code>PEAK_LOW_DB</code></td>
+<td><code>-6</code> dB</td>
+<td>0.5 amplitude</td>
+</tr>
+<tr>
+<td><a href="/projects/vmix-master/docs/scripts/auto-gain/">AutoGain</a> <code>PEAK_HIGH_DB</code></td>
+<td><code>-5</code> dB</td>
+<td>about 0.56 amplitude</td>
+</tr>
+<tr>
+<td><a href="/projects/vmix-master/docs/scripts/auto-gain/">AutoGain</a> <code>CLIP_THRESHOLD_DB</code></td>
+<td><code>-1</code> dB</td>
+<td>about 0.9 amplitude</td>
+</tr>
+</tbody></table>
+<p>To pick your own threshold, take the level you want in decibels and use
+<code>Amplitude = 10 ^ (Decibels / 20)</code>.</p>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/vmix-master/blob/master/docs/3-reference/1-audio-levels.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/vmix-master/docs/scripts/duration-timer/"><div class="text-muted caption">Previous</div><div class="font-semibold">DurationTimer: clip countdown in a title</div></a>
+              
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

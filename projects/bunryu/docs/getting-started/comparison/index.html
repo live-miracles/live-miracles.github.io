@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Comparison with alternatives — Bunryu</title>
+    <meta name="description" content="How Bunryu differs from the tools people usually consider for the same job. It is written for choosing a tool, not for ranking them: each has a case where it is the better pick. Facts about other proj" />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/getting-started/comparison/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Comparison with alternatives — Bunryu" />
+    <meta property="og:description" content="How Bunryu differs from the tools people usually consider for the same job. It is written for choosing a tool, not for ranking them: each has a case where it is the better pick. Facts about other proj" />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/getting-started/comparison/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 22%; --gx2: 92%; --gx3: 50%; --gy1: -26px; --gy2: -36px; --gy1p: 8%; --gy2p: 3%; --px: 83%; --tint: #2f6fb3; --glow-a: color-mix(in srgb, #2f6fb3 30%, transparent); --pattern: url('/assets/patterns/seigaiha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/bunryu/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="/assets/bunryu-logo.png" alt="" class="logo size-5 " /><span>Bunryu</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/bunryu/docs/">Documentation</a><span aria-hidden="true">›</span><span>Getting started</span>
+            </nav>
+            <h1 class="display display-lg mt-4">Comparison with alternatives</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="Bunryu sections">
+              <a href="/projects/bunryu/" class="tab">Overview</a><a href="/projects/bunryu/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Bunryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-muted">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Comparison with alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-muted">Outputs</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/reference/api/" class="link-quiet hover:text-ink block py-1 text-muted">REST API</a></li><li><a href="/projects/bunryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/bunryu/docs/reference/design-decisions/" class="link-quiet hover:text-ink block py-1 text-muted">Design decisions</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Bunryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-muted">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Comparison with alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-muted">Outputs</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/reference/api/" class="link-quiet hover:text-ink block py-1 text-muted">REST API</a></li><li><a href="/projects/bunryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/bunryu/docs/reference/design-decisions/" class="link-quiet hover:text-ink block py-1 text-muted">Design decisions</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#why-bunryu-exists">Why Bunryu exists</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#design-approach">Design approach</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#at-a-glance">At a glance</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#datarhei-restreamer">datarhei Restreamer</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#srs">SRS</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#mediamtx">MediaMTX</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#paid-products-and-hosted-services">Paid products and hosted services</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#when-not-to-use-bunryu">When not to use Bunryu</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>How Bunryu differs from the tools people usually consider for the same job. It is
+written for choosing a tool, not for ranking them: each has a case where it is the
+better pick. Facts about other projects come from their own READMEs, documentation
+and, where noted, source code, checked in October 2026 against Bunryu 3.0, Restreamer 2.12, SRS 6.0
+and MediaMTX 1.21; check their sites for what they offer today.</p>
+<h2 id="why-bunryu-exists">Why Bunryu exists</h2>
+<p>We needed one server for dozens of live inputs and hundreds of outputs, and looked at
+what already existed before writing anything. This is how that went. The code facts
+(libraries, versions, commit counts) were checked in October 2026; what we saw in our
+own trials is marked as that, and none of it is a benchmark.</p>
+<ul>
+<li><strong>Restreamer was the first candidate, and we considered using it.</strong> Two things ruled
+it out:<ul>
+<li>Its built-in SRT server is datarhei&#39;s own Go implementation,
+<a href="https://github.com/datarhei/gosrt">gosrt</a> (v0.6.0 in Core&#39;s <code>go.mod</code>), not
+Haivision&#39;s libsrt. On a flaky network we saw heavy pixelation in streams passing
+through it that did not appear through libsrt under the same conditions. That was an
+observation in a trial, not a measurement, and we kept no recording.</li>
+<li>In our trial the interface did not suit many outputs. Adding an output took many
+clicks, the output list grew long, and each output&#39;s bitrate and health were not
+shown beside it, so an output with a problem, or one that had restarted, was hard to
+find. Its UI repository (<code>restreamer-ui</code>) has had one commit since January 2025 and
+its last release is v1.13.0 (June 2024); the Core engine underneath is more active.</li>
+</ul>
+</li>
+<li><strong>MediaMTX has no management UI</strong>: it is configured by file and control API. Its SRT
+is gosrt as well (v0.12.0), so we expected the same weakness. What we measured was its
+SRT-to-RTMP conversion (see <a href="#mediamtx">below</a>), not its SRT ingest on its own.</li>
+<li><strong>SRS uses libsrt</strong>, which is mature and widely deployed, and that decided it. Its own
+console is minimal and its forwarding is static, so around it we built a dashboard and
+a manager that runs one FFmpeg per destination, so any output starts and stops without
+touching the others.</li>
+<li><strong>Paid products</strong> such as Wowza, and hosted services such as Restream.io, work, but
+at our number of inputs and outputs we judged the cost too high to depend on.</li>
+<li>We found no other open-source restreaming server that combined libsrt, a dashboard and
+outputs that change while the stream runs.</li>
+</ul>
+<p>The result is SRS, libsrt and FFmpeg with about 20,000 lines of TypeScript on top, which
+manage many inputs and outputs from one place.</p>
+<h2 id="design-approach">Design approach</h2>
+<p>Bunryu has no media code of its own. SRS accepts RTMP,
+<a href="https://github.com/live-miracles/goryu">Goryu</a> accepts SRT over libsrt, and FFmpeg does
+everything to the stream after that: the outputs, previews, probing and audio
+processing. What Bunryu adds is a control plane of about 11,000 lines of TypeScript
+(38 files, four runtime dependencies), a dashboard of about 8,600 more, and Goryu,
+about 2,000 lines of C over libsrt.</p>
+<p>This is deliberate. Timestamps, codec quirks and damaged input are where media
+software fails, and FFmpeg and libsrt have long production use on exactly that. In
+our tests FFmpeg stayed connected through 10% packet loss where a newer converter
+dropped its readers (<a href="/projects/bunryu/docs/reference/design-decisions/#dont-use-mediamtx-for-srt-ingest-or-srtrtmp-conversion">details</a>).
+A small codebase is also easier to read, test and reason about when something fails
+in the middle of an event.</p>
+<p>The cost is efficiency. A copy output is a whole FFmpeg process of about 65 to 90 MB
+of RAM, where a purpose-built forwarding hub used about 10x less RAM, though about
+1.5x more CPU (<a href="/projects/bunryu/docs/reference/design-decisions/#one-ffmpeg-process-per-output">details</a>).
+That is acceptable inside the supported <a href="/projects/bunryu/docs/getting-started/introduction/#capacity-and-limits">capacity</a>,
+and we chose it over writing our own.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bunryu</th>
+<th>datarhei Restreamer</th>
+<th>SRS alone</th>
+<th>MediaMTX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it is</td>
+<td>Restreaming server for long live events, with one dashboard, tested with 50 inputs and 500 outputs</td>
+<td>Restreaming app with a wizard UI, built on datarhei Core</td>
+<td>Media server (ingest and delivery)</td>
+<td>Media server and router for many protocols</td>
+</tr>
+<tr>
+<td>Forward to many destinations</td>
+<td>RTMP, RTMPS and SRT, one FFmpeg process per output</td>
+<td>RTMP, SRT and other protocols through its UI</td>
+<td><code>forward</code> entries in its config file</td>
+<td>The <code>forward</code> feature, set per path in its config file</td>
+</tr>
+<tr>
+<td>Dashboard and API</td>
+<td>Dashboard and REST API</td>
+<td>Web UI and Swagger-documented REST API</td>
+<td>HTTP API and config files</td>
+<td>Control API and config file</td>
+</tr>
+<tr>
+<td>Bonded SRT ingest</td>
+<td>Yes, through <a href="https://github.com/live-miracles/goryu">Goryu</a></td>
+<td>Not documented</td>
+<td>No (<a href="https://github.com/ossrs/srs/issues/4771">ossrs/srs#4771</a>)</td>
+<td>Not found in its docs or code</td>
+</tr>
+<tr>
+<td>SRT library</td>
+<td>libsrt (Haivision), through Goryu and FFmpeg</td>
+<td>gosrt (datarhei&#39;s Go implementation) in its built-in SRT server</td>
+<td>libsrt</td>
+<td>gosrt</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Per-output watchdogs, bounded retries, History</td>
+<td>Restart after a fixed delay, progress stall timeout, optional CPU and memory limits</td>
+<td>Not compared</td>
+<td>Not compared</td>
+</tr>
+<tr>
+<td>Viewer-facing playback</td>
+<td>Dashboard preview only</td>
+<td>Built-in player and publication page</td>
+<td>HLS, WebRTC and more</td>
+<td>WebRTC, HLS, RTSP and more</td>
+</tr>
+<tr>
+<td>Where it runs</td>
+<td>Linux x86_64 (ARM only emulated, for development)</td>
+<td>Docker on AMD64, ARMv7 and ARM64</td>
+<td>Linux and macOS on many CPU types</td>
+<td>Linux, Windows and macOS, one binary</td>
+</tr>
+<tr>
+<td>License</td>
+<td>MIT</td>
+<td>Apache-2.0</td>
+<td>MIT</td>
+<td>MIT</td>
+</tr>
+</tbody></table>
+<h2 id="datarhei-restreamer">datarhei Restreamer</h2>
+<p><strong>Core trade-off:</strong> friendlier and broader, versus built for a narrower job.</p>
+<ul>
+<li>Pick Restreamer if you want a setup wizard, a built-in player or public page for
+viewers, hardware encoding (Raspberry Pi, NVIDIA, Intel), or to run on ARM.</li>
+<li>Pick Bunryu for a Linux server that forwards many pipelines to many destinations
+through long events, where per-output recovery, a History with FFmpeg&#39;s
+last output or bonded SRT ingest matter.</li>
+</ul>
+<p>Its built-in SRT server uses gosrt, not libsrt, and in our trial its interface did not
+suit many outputs (<a href="#why-bunryu-exists">why we did not use it</a>).</p>
+<p>Both run one FFmpeg process per output, but Bunryu does more to keep outputs running
+and to explain their failures. This comes from reading Core&#39;s process supervisor
+(<code>process/process.go</code>, October 2026), not from a side-by-side test:</p>
+<ul>
+<li><strong>Retries.</strong> Core restarts a failed process after a fixed delay. Bunryu backs off
+from 1 s to 16 s with jitter, so outputs to a platform that blipped do not all
+reconnect in the same second, and an output whose input is down waits without
+spawning FFmpeg.</li>
+<li><strong>Stalls.</strong> Core kills a process whose FFmpeg progress stops. Bunryu does the same,
+and also restarts an output whose destination socket is half closed while FFmpeg
+still reports progress, a case seen on YouTube.</li>
+<li><strong>Limits.</strong> Core can kill a process above a CPU or memory limit. Bunryu enforces
+memory only: a CPU limit would kill encodes that are merely busy on a loaded host.</li>
+<li><strong>Evidence.</strong> Both keep FFmpeg&#39;s last output per run. Bunryu also keeps a History
+per output and writes timestamped diagnostics for every start, exit,
+restart and watchdog action, and groups FFmpeg&#39;s repeated timestamp warnings.</li>
+</ul>
+<h2 id="srs">SRS</h2>
+<p><strong>Core trade-off:</strong> SRS is Bunryu&#39;s RTMP ingest, and its own forwarding is static.</p>
+<p>Bunryu runs on official SRS for RTMP ingest. For outputs it does not use
+SRS&#39;s <code>forward</code>: a destination cannot be added or removed on a live stream
+without disconnecting the publisher, and a forward runs inside the SRS process, so a
+fault there can affect every stream. See
+<a href="/projects/bunryu/docs/reference/design-decisions/#dont-use-srss-built-in-forwarding-for-outputs">the design decision</a>.</p>
+<p>Use SRS alone for a media server with a fixed configuration, or when you need
+WebRTC, HLS or its other delivery protocols. Bunryu adds the management layer around
+it for restreaming.</p>
+<h2 id="mediamtx">MediaMTX</h2>
+<p><strong>Core trade-off:</strong> a flexible protocol router, versus FFmpeg&#39;s maturity on damaged
+input.</p>
+<ul>
+<li>We tested MediaMTX in two roles and kept FFmpeg in both. As an SRT-to-RTMP
+converter it closed RTMP readers under 5-10% packet loss where FFmpeg stayed
+connected (<a href="/projects/bunryu/docs/reference/design-decisions/#dont-use-mediamtx-for-srt-ingest-or-srtrtmp-conversion">details</a>).
+As a forwarding hub for copy outputs it used about 10x less RAM but about 1.5x
+more CPU than FFmpeg, and FFmpeg would still be needed for transcodes, SRT
+destinations (<a href="/projects/bunryu/docs/reference/design-decisions/#one-ffmpeg-process-per-output">details</a>).</li>
+<li>Its SRT is gosrt, like Restreamer&#39;s built-in server, not libsrt. We measured its
+conversion, not its SRT ingest on its own.</li>
+<li>Pick MediaMTX for protocol conversion, WebRTC or RTSP, recording, running on
+Windows or macOS, or a single small binary. It is not a restreaming manager, so
+you set up and watch each forward yourself.</li>
+</ul>
+<h2 id="paid-products-and-hosted-services">Paid products and hosted services</h2>
+<p>A paid product such as Wowza, or a hosted service such as Restream.io, means less to
+build or no server to run, and comes with support. Bunryu is for teams that want to run
+the server themselves: on their own infrastructure, with their own destinations and
+logs, with capacity set by their own hardware. It does not remove the work of operating
+a server; see <a href="/projects/bunryu/docs/getting-started/sizing/">sizing</a> and
+<a href="/projects/bunryu/docs/operations/reliability/">reliability</a>. We have not compared features or
+prices with these products.</p>
+<h2 id="when-not-to-use-bunryu">When not to use Bunryu</h2>
+<ul>
+<li>You need a native ARM or Apple Silicon deployment, or a Windows or macOS host.
+Bunryu installs on Ubuntu 24.04 or Debian 13 or newer, x86_64, and the <a href="/projects/bunryu/docs/getting-started/docker/">Docker image</a> is
+x86_64 only.</li>
+<li>You need hardware encoding. Bunryu&#39;s video encodings are CPU profiles, and most
+outputs are meant to copy the stream.</li>
+<li>You want a public page or embeddable player for viewers. Bunryu forwards streams
+to destinations; it does not serve viewers.</li>
+<li>You need WebRTC, RTSP or HLS delivery, or protocol conversion as a service.</li>
+<li>You need more than the tested
+<a href="/projects/bunryu/docs/getting-started/introduction/#capacity-and-limits">capacity</a>: 50 inputs and 500 outputs.</li>
+</ul>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/1-getting-started/5-comparison.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/getting-started/sizing/"><div class="text-muted caption">Previous</div><div class="font-semibold">Sizing a server</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/usage/publishing/"><div class="text-muted caption">Next</div><div class="font-semibold">Publishing to a pipeline</div></a>
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

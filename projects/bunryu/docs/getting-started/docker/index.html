@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Docker — Bunryu</title>
+    <meta name="description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and Go" />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/bunryu/docs/getting-started/docker/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Docker — Bunryu" />
+    <meta property="og:description" content="Docker is the quickest way to try Bunryu. The image is for testing, demos and development; it is not a supported production deployment. Production servers use the native install, which runs SRS and Go" />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/bunryu/docs/getting-started/docker/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/bunryu.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 22%; --gx2: 92%; --gx3: 50%; --gy1: -26px; --gy2: -36px; --gy1p: 8%; --gy2p: 3%; --px: 83%; --tint: #2f6fb3; --glow-a: color-mix(in srgb, #2f6fb3 30%, transparent); --pattern: url('/assets/patterns/seigaiha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/bunryu/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="/assets/bunryu-logo.png" alt="" class="logo size-5 " /><span>Bunryu</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/bunryu/docs/">Documentation</a><span aria-hidden="true">›</span><span>Getting started</span>
+            </nav>
+            <h1 class="display display-lg mt-4">Docker</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="Bunryu sections">
+              <a href="/projects/bunryu/" class="tab">Overview</a><a href="/projects/bunryu/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Bunryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-muted">Comparison with alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-muted">Outputs</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/reference/api/" class="link-quiet hover:text-ink block py-1 text-muted">REST API</a></li><li><a href="/projects/bunryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/bunryu/docs/reference/design-decisions/" class="link-quiet hover:text-ink block py-1 text-muted">Design decisions</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Bunryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-muted">Comparison with alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-muted">Outputs</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/reference/api/" class="link-quiet hover:text-ink block py-1 text-muted">REST API</a></li><li><a href="/projects/bunryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/bunryu/docs/reference/design-decisions/" class="link-quiet hover:text-ink block py-1 text-muted">Design decisions</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#quick-start">Quick start</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#details">Details</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>Docker is the quickest way to try Bunryu. The image is for testing, demos
+and development; it is not a supported production deployment. Production servers
+use the <a href="/projects/bunryu/docs/getting-started/install/">native install</a>, which runs SRS and Goryu as a separate,
+restricted user under systemd. The image runs on a laptop or a test machine; it does
+not get that hardening and the <a href="/projects/bunryu/docs/operations/security-review/">security review</a>
+does not cover it.</p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-bash">git clone https://github.com/live-miracles/bunryu
+cd bunryu
+docker compose up -d
+docker compose logs bunryu | grep -A3 &quot;generated the dashboard password&quot;
+</code></pre>
+<p>Open <code>http://localhost:8080</code>, log in with the password the log shows, create a
+pipeline and <a href="/projects/bunryu/docs/usage/publishing/">publish</a> to it. To choose the password
+yourself, start with <code>BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d</code>
+(see <a href="#details">Secrets</a>).</p>
+<p>No camera or local FFmpeg? Run the image&#39;s own FFmpeg as a test source
+(create the pipeline with the input type <strong>RTMP</strong>; <code>&lt;stream-key&gt;</code> is from its panel; stop it with Ctrl+C):</p>
+<pre><code class="language-bash">docker exec bunryu ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 \
+  -f lavfi -i sine=frequency=440 \
+  -c:v libx264 -preset veryfast -b:v 2500k -pix_fmt yuv420p -g 60 \
+  -c:a aac -b:a 128k \
+  -f flv rtmp://localhost:1935/live/&lt;stream-key&gt;
+</code></pre>
+<p>The image is x86_64 only. On Apple Silicon Macs and other ARM hosts it runs
+emulated, which is for trying and developing only; run production on Linux x86_64
+(see <a href="#details">Details</a>).</p>
+<h2 id="details">Details</h2>
+<p>The image bundles the control plane, SRS, goryu and the same
+pinned FFmpeg build as the native installer (x86_64 only). On an ARM host such
+as an Apple Silicon Mac, <code>compose.yaml</code> makes Docker emulate it (with plain
+<code>docker build</code> and <code>docker run</code>, add <code>--platform linux/amd64</code>); that is slower, so
+use it only to try or develop Bunryu. See
+<a href="/projects/bunryu/docs/reference/design-decisions/#the-docker-image-is-x86_64-only-arm-hosts-run-it-emulated-for-development">why there is no ARM image</a>.
+One container runs
+all three processes under a small supervisor (<code>docker/entrypoint.sh</code>) that
+keeps the native startup order: SRS starts only after <code>/api/ready</code> answers,
+each process is restarted 2 s after it exits, and every start and exit is
+logged with its status. That includes a failure only an operator can fix, such as a
+database of another schema version: the control plane logs why on every restart and SRS
+and Goryu wait. After an upgrade that changes the schema, start over with an empty volume
+(<code>docker compose down -v</code>).</p>
+<pre><code class="language-bash">docker compose up -d                       # build and start (compose.yaml)
+docker compose logs -f bunryu        # all three processes log here
+docker compose down                        # stop; data stays in the volume
+</code></pre>
+<p>Or without compose:</p>
+<pre><code class="language-bash">docker build -t bunryu .
+docker run -d --name bunryu --restart unless-stopped \
+  -p 8080:8080 -p 1935:1935 -p 10081:10081/udp \
+  -v bunryu-data:/data bunryu
+docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password&quot;
+</code></pre>
+<p>Add <code>-e BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39;</code> to choose the password.</p>
+<ul>
+<li><strong>Data</strong>: everything persistent is in the <code>/data</code> volume: <code>db.sqlite</code>,
+<code>bunryu.json</code>, the generated <code>srs.conf</code> / <code>goryu.json</code>, HLS
+previews and diagnostics. On every start the SRS and Goryu configs are
+refreshed from the image and keep their SRT passphrase, like a reinstall;
+<code>bunryu.json</code> keeps any setting you added and gets only the port and paths
+set.</li>
+<li><strong>Secrets</strong>: on the first start (an empty <code>/data</code> volume) the dashboard password is
+<code>BUNRYU_DASHBOARD_PASSWORD</code> if you set it (at least 12 characters, otherwise the
+container stops with an error). If you don&#39;t, the container generates a random one and
+prints it once in its log; it is not written to a file, so a later start does not show
+it again. Only its hash is stored, in the database. Change it in <strong>Settings → Change
+Password</strong>, or if it is lost, see
+<a href="/projects/bunryu/docs/operations/security/#authentication">Authentication</a>. A password you
+set yourself is never logged. The container also generates a random SRT passphrase.</li>
+<li><strong>Public host</strong>: set <strong>Settings → Public Host</strong> to the address encoders use,
+so the dashboard&#39;s publish URLs are correct.</li>
+<li><strong>RTMP port</strong>: 1935. For another one, start with <code>BUNRYU_RTMP_PORT=&lt;port&gt; docker compose up -d</code>
+(or put the variable in <code>.env</code>, so later starts keep it), or with
+<code>docker run -e BUNRYU_RTMP_PORT=&lt;port&gt; -p &lt;port&gt;:&lt;port&gt; …</code>. The published port and the
+variable must be the same, or the dashboard&#39;s publish URLs are wrong. Editing
+<code>/data/srs.conf</code> has no effect: it is written again on every start.</li>
+<li><strong>Limitations</strong>: the dashboard&#39;s SRS/Goryu/app log viewers read journald, so
+they are empty in Docker; use <code>docker compose logs</code>. A support bundle
+lacks those logs too, and the system parts whose command the image does not have; its
+manifest lists what is missing. The version panel
+shows the commit as <code>unknown</code>. Goryu needs UDP port 10081
+published as above. The image can&#39;t raise the kernel&#39;s UDP buffer ceiling;
+see <a href="/projects/bunryu/docs/operations/configuration/#udp-buffer-ceiling">UDP buffer ceiling</a>.</li>
+</ul>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/1-getting-started/2-docker.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/getting-started/introduction/"><div class="text-muted caption">Previous</div><div class="font-semibold">Introduction</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/getting-started/install/"><div class="text-muted caption">Next</div><div class="font-semibold">Native install</div></a>
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

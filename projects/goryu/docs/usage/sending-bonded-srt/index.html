@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Sending bonded SRT — Goryu</title>
+    <meta name="description" content="Goryu is the receiving half. Something still has to send a bonded stream, and today that is the harder half to find: most encoders and tools open an ordinary single-link SRT socket." />
+    <link rel="canonical" href="https://live-miracles.github.io/projects/goryu/docs/usage/sending-bonded-srt/" />
+    <meta property="og:site_name" content="Live Miracles" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sending bonded SRT — Goryu" />
+    <meta property="og:description" content="Goryu is the receiving half. Something still has to send a bonded stream, and today that is the harder half to find: most encoders and tools open an ordinary single-link SRT socket." />
+    <meta property="og:url" content="https://live-miracles.github.io/projects/goryu/docs/usage/sending-bonded-srt/" />
+    <meta property="og:image" content="https://live-miracles.github.io/assets/social/goryu.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/logo.png" type="image/png" />
+    <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
+    <script>
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="topbar">
+        <nav class="caption mx-auto flex h-12 w-full max-w-[1024px] items-center justify-between gap-4 px-5 sm:px-6" aria-label="Site">
+          <a href="/" class="flex items-center gap-2.5 font-semibold" aria-label="Live Miracles">
+            <img src="/assets/logo.png" alt="" class="logo size-6" />
+            <span>Live Miracles</span>
+          </a>
+          <div class="flex items-center gap-5 sm:gap-7">
+            <a href="/#projects" class="text-muted hover:text-ink transition-colors">Projects</a>
+            <a href="/blog/" class="text-muted hover:text-ink transition-colors">Blog</a>
+            <div class="-mr-2 flex items-center gap-1">
+              <a href="https://github.com/live-miracles" class="icon-btn" aria-label="Live Miracles on GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="size-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg></a>
+              <button type="button" id="theme-toggle" class="icon-btn theme-toggle" hidden><svg xmlns="http://www.w3.org/2000/svg" class="icon-sun size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+            </div>
+          </div>
+        </nav>
+      </header>
+    <main class="flex-1"><div class="wash" style="--gx1: 21%; --gx2: 84%; --gx3: 57%; --gy1: -120px; --gy2: -105px; --gy1p: 16%; --gy2p: 12%; --px: 94%; --tint: #2f6fb3; --glow-a: color-mix(in srgb, #2f6fb3 30%, transparent); --pattern: url('/assets/patterns/seigaiha.svg')"><div class="mx-auto w-full max-w-[980px] px-5 py-10 sm:px-6 sm:py-14"><nav class="text-muted caption flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
+              <a href="/projects/goryu/" class="link-quiet hover:text-ink flex items-center gap-2"><img src="/assets/goryu-logo.png" alt="" class="logo size-5 " /><span>Goryu</span></a>
+              <span aria-hidden="true">›</span><a class="link-quiet hover:text-ink" href="/projects/goryu/docs/">Documentation</a><span aria-hidden="true">›</span><span>Usage</span>
+            </nav>
+            <h1 class="display display-lg mt-4">Sending bonded SRT</h1><nav class="border-line mt-8 flex gap-6 border-b" aria-label="Goryu sections">
+              <a href="/projects/goryu/" class="tab">Overview</a><a href="/projects/goryu/docs/" class="tab" aria-current="page">Documentation</a>
+            </nav><details class="bg-parchment caption mt-6 rounded-xl p-4 lg:hidden">
+              <summary class="cursor-pointer font-semibold">Documentation menu</summary>
+              <div class="mt-3"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Goryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/goryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Install</a></li><li><a href="/projects/goryu/docs/getting-started/alternatives/" class="link-quiet hover:text-ink block py-1 text-muted">Alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/usage/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/goryu/docs/usage/sending-bonded-srt/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Sending bonded SRT</a></li><li><a href="/projects/goryu/docs/usage/downstream-servers/" class="link-quiet hover:text-ink block py-1 text-muted">Downstream servers</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/reference/status-api/" class="link-quiet hover:text-ink block py-1 text-muted">Status API</a></li><li><a href="/projects/goryu/docs/reference/architecture/" class="link-quiet hover:text-ink block py-1 text-muted">Architecture</a></li><li><a href="/projects/goryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/goryu/docs/reference/benchmarks/" class="link-quiet hover:text-ink block py-1 text-muted">Benchmarks</a></li></ul>
+              </div>
+            </nav></div>
+            </details>
+            <div class="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
+              <div class="hidden lg:block"><nav class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Goryu documentation">
+              <div class="">
+                <div class="eyebrow mb-1">Getting started</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/goryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Install</a></li><li><a href="/projects/goryu/docs/getting-started/alternatives/" class="link-quiet hover:text-ink block py-1 text-muted">Alternatives</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Usage</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/usage/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/goryu/docs/usage/sending-bonded-srt/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Sending bonded SRT</a></li><li><a href="/projects/goryu/docs/usage/downstream-servers/" class="link-quiet hover:text-ink block py-1 text-muted">Downstream servers</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Operations</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li></ul>
+              </div><div class="mt-5">
+                <div class="eyebrow mb-1">Reference</div>
+                <ul class="caption"><li><a href="/projects/goryu/docs/reference/status-api/" class="link-quiet hover:text-ink block py-1 text-muted">Status API</a></li><li><a href="/projects/goryu/docs/reference/architecture/" class="link-quiet hover:text-ink block py-1 text-muted">Architecture</a></li><li><a href="/projects/goryu/docs/reference/development/" class="link-quiet hover:text-ink block py-1 text-muted">Development</a></li><li><a href="/projects/goryu/docs/reference/benchmarks/" class="link-quiet hover:text-ink block py-1 text-muted">Benchmarks</a></li></ul>
+              </div>
+            </nav></div>
+              <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
+              <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
+              <ol class="mt-3 space-y-2">
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-the-sender-must-do">What the sender must do</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#broadcast-and-mainbackup">Broadcast and main/backup</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-can-send-one">What can send one</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#try-it-with-the-test-caller">Try it with the test caller</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#real-links">Real links</a></li>
+              </ol>
+            </details><article class="readme min-w-0"><p>Goryu is the receiving half. Something still has to send a bonded stream, and
+today that is the harder half to find: most encoders and tools open an ordinary
+single-link SRT socket.</p>
+<h2 id="what-the-sender-must-do">What the sender must do</h2>
+<p>An SRT sender that Goryu can merge is a <strong>caller</strong> that:</p>
+<ol>
+<li>creates a libsrt socket group, of type <strong>broadcast</strong> or <strong>backup</strong> (main/backup;
+see <a href="#broadcast-and-mainbackup">below</a>), which is the sender&#39;s choice, not
+something to configure on Goryu;</li>
+<li>adds one member per network link, each bound to that link&#39;s local address;</li>
+<li>sets the <strong>same <code>streamid</code></strong> on every member. Goryu copies it onto the
+downstream connection, so it must be the one your
+<a href="/projects/goryu/docs/usage/downstream-servers/">server expects</a>.</li>
+</ol>
+<p>Goryu is tested with both group types, on loopback legs. A plain single-link caller
+works on the same port and needs nothing special.</p>
+<h2 id="broadcast-and-mainbackup">Broadcast and main/backup</h2>
+<p>libsrt 1.5 offers two ways to run a group (a third, load balancing, is not in this
+version). The receiver, Goryu, treats them alike: it merges whatever arrives and
+forwards one stream. They differ in what the sender puts on each link.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Broadcast</th>
+<th>Main/backup (<code>backup</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What each link carries</td>
+<td>Every link carries the whole stream</td>
+<td>Only the main link carries it; the others sit idle with keepalives</td>
+</tr>
+<tr>
+<td>Which link is main</td>
+<td>None, all are equal</td>
+<td>The link with the highest weight</td>
+</tr>
+<tr>
+<td>If a link fails</td>
+<td>Nothing to do: the others already have every packet</td>
+<td>The sender activates a standby link once the main one is judged unstable</td>
+</tr>
+<tr>
+<td>Uplink cost</td>
+<td>Every link pays for the full bitrate (two links, twice the data)</td>
+<td>One link&#39;s worth, which matters on metered cellular data</td>
+</tr>
+<tr>
+<td>Weak spot</td>
+<td>Bandwidth</td>
+<td>The switchover: packets sent while the main link was failing but not yet declared unstable can be late or lost, so give it latency headroom</td>
+</tr>
+</tbody></table>
+<p><strong>Use broadcast if the links can carry it.</strong> It has no switchover, and libsrt&#39;s sender copes
+badly with a main/backup group whose main link keeps coming and going.</p>
+<p>In Goryu&#39;s status API the difference shows in each leg&#39;s <code>state</code>: every leg of a
+broadcast group is <code>running</code>, while the standby of a main/backup group is <code>idle</code>
+(and <code>recvRateMbps</code> is about 0) until it takes over.</p>
+<p>What was checked, on loopback legs with the test caller (<code>--type backup --weights 10,5</code>)
+and a 4 Mbps stream: the main leg was <code>running</code> at about 4.4 Mbps and the backup <code>idle</code>
+at 0.000. When the main leg was closed, the backup became <code>running</code>, <code>forwardedBytes</code>
+kept growing at about 4 Mbps, and the downstream did not reconnect (<code>retryFailures</code> 0).
+A main/backup group needs real traffic before libsrt settles on a main leg: with a
+0.12 Mbps test stream both legs stayed active. Not measured: how many packets a real
+switchover loses on a link that degrades before it dies, because loopback legs never do.</p>
+<h2 id="what-can-send-one">What can send one</h2>
+<table>
+<thead>
+<tr>
+<th>Sender</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AJA BRIDGE LIVE</td>
+<td>Sent a bonded group over two paths across the internet to a deployed Goryu v3.3.0 relay (about 41 to 44 ms RTT, 22.6 Mbps per leg), forwarded to SRS. Both legs saw packet loss and retransmissions and the stream carried on; the longest session ran 21 h 51 min. Unplugging one of its two LAN cables for about 45 s dropped the group to one leg, forwarding stayed at about 22 Mbps, the downstream never disconnected, and the leg rejoined by itself. This is the setup we run our live events on every day. AJA lists SRT bonding over the public internet from firmware v1.16 (<a href="https://www.aja.com/pdf/2024/AJA_BRIDGE-LIVE_ReleaseNotes_v1.16.pdf">release notes</a>), which needs its Annual Maintenance Option.</td>
+</tr>
+<tr>
+<td><code>tests/e2e/bonded_caller.c</code> in this repository</td>
+<td>Used by every bonded test in <code>scripts/test-e2e.sh</code>. A test tool, not a product; see below.</td>
+</tr>
+<tr>
+<td>Your own libsrt program</td>
+<td><code>srt_create_group(SRT_GTYPE_BROADCAST)</code>, then <code>srt_connect_group()</code> with one <code>srt_prepare_endpoint()</code> per link (<code>SRT_GTYPE_BACKUP</code> and a weight per link for main/backup); <code>tests/e2e/bonded_caller.c</code> is an example. Haivision&#39;s <a href="https://github.com/Haivision/srt/blob/master/docs/features/bonding-quick-start.md">bonding quick start</a> is the reference.</td>
+</tr>
+<tr>
+<td>Nimble Streamer</td>
+<td>Documents a bonded SRT push output (<code>srt-bonding-enabled</code>, <code>srt-group-nodes</code>) in <a href="https://softvelum.com/2024/07/deliver-receive-srt-bonded-streams/">its bonding guide</a>. Not tested with Goryu.</td>
+</tr>
+<tr>
+<td>FFmpeg</td>
+<td>Cannot: its <code>srt://</code> protocol opens one socket. The end-to-end tests had to write their own caller for this reason.</td>
+</tr>
+<tr>
+<td><code>srt-live-transmit</code>, <code>srt-test-live</code> (libsrt)</td>
+<td>Not usable as a sender. <code>srt-live-transmit</code> takes one input and one output; <code>srt-test-live</code> from libsrt 1.5.6 failed to create a sending group in our test (<code>group option setter: this option (21) is socket- or link-specific</code>).</td>
+</tr>
+</tbody></table>
+<p>Hardware and mobile encoders that advertise SRT bonding vary in what they send
+(libsrt socket groups, or a vendor protocol that needs the vendor&#39;s own
+receiver). Check that yours sends a libsrt socket group (broadcast or main/backup) before relying on it.</p>
+<h2 id="try-it-with-the-test-caller">Try it with the test caller</h2>
+<p>This needs no second uplink. The caller binds one leg to <code>127.0.0.1</code> and one to
+<code>127.0.0.2</code>, which Goryu sees as two peers. It reads MPEG-TS on stdin.</p>
+<p>Build it against a libsrt 1.5 built with bonding. The repository&#39;s Docker image
+has one, so after <code>bash scripts/build-local.sh</code>:</p>
+<pre><code class="language-bash">docker run --rm --user &quot;$(id -u):$(id -g)&quot; -v &quot;$PWD&quot;:/w -w /w goryu-dev:v1.5.6 \
+  sh -c &#39;gcc -O2 -o objs/bonded-caller tests/e2e/bonded_caller.c $(pkg-config --cflags --libs srt) -lpthread&#39;
+</code></pre>
+<p>Then send a test pattern to a running Goryu:</p>
+<pre><code class="language-bash">ffmpeg -re -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine \
+  -c:v libx264 -preset ultrafast -tune zerolatency -g 25 -c:a aac -f mpegts - |
+LD_LIBRARY_PATH=objs/lib objs/bonded-caller --port 10081 --streamid camera1/main \
+  --locals 127.0.0.1,127.0.0.2
+</code></pre>
+<p><code>--drop-leg 1 --drop-after 9</code> closes the second leg after nine seconds, which is
+the quickest way to see the point of bonding. <code>--type backup --weights 10,5</code> sends a
+main/backup group instead (use a real bitrate, a few Mbps, so libsrt settles on the main
+leg), and <code>--flap-leg 1 --flap-interval 1.2 --flap-toggles 18</code> makes a leg go up and down. Poll the status API during the run:</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8081/status | jq &#39;.streamStates[0] |
+  {streamId, forwardedBytes, legs: [.input.legs[] | {ip, state, rttMs}]}&#39;
+</code></pre>
+<p>With the leg dropped, <code>legs</code> goes from two entries to one, <code>forwardedBytes</code> keeps
+growing, and <code>outputConnected</code> stays <code>true</code>: the downstream never notices. In a
+run on loopback, <code>forwardedBytes</code> read 472,444, 708,008 and 933,044 at 8, 12
+and 16 seconds, with the leg dropped at 9.</p>
+<p>Loopback legs do not lose packets or add jitter. This shows leg handling and
+deduplication; <code>scripts/test-links.sh</code> runs the same sender over links with loss, jitter and
+an outage.</p>
+<h2 id="real-links">Real links</h2>
+<p>Point the sender at Goryu (<code>--host &lt;goryu-ip&gt;</code> for the test caller, which sends to <code>127.0.0.1</code>
+by default) and bind each member to the address of its own interface (<code>--locals &lt;ip1&gt;,&lt;ip2&gt;</code>).
+On Linux a socket bound to a source address still leaves by whatever route the
+destination matches, so two uplinks on different subnets usually need
+source-based routing (<code>ip rule</code> per source address) for each leg to leave through
+its own link. Check with <code>tcpdump -i &lt;iface&gt; udp port 10081</code> on each interface
+that both carry traffic.</p>
+</article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/goryu/blob/master/docs/2-usage/2-sending-bonded-srt.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/goryu/docs/usage/configuration/"><div class="text-muted caption">Previous</div><div class="font-semibold">Configuration</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/goryu/docs/usage/downstream-servers/"><div class="text-muted caption">Next</div><div class="font-semibold">Downstream servers</div></a>
+            </div></div>
+            </div></div></div></main>
+    <footer class="caption waves text-muted border-line border-t pb-28">
+      <div class="mx-auto flex w-full max-w-[980px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-6">
+        <span>Live Miracles · Open tools for live teams</span>
+        <span class="flex gap-5">
+          <a class="link-quiet" href="/blog/">Blog</a>
+          <a class="link-quiet" href="/blog/feed.xml">RSS</a>
+          <a class="link-quiet" href="https://github.com/live-miracles">GitHub</a>
+        </span>
+      </div>
+    </footer>
+    <dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
+      <button type="button" class="lightbox-close" aria-label="Close image"><svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <div class="lightbox-frame"><img alt="" /></div>
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById('lightbox');
+        if (!dialog || !dialog.showModal) return;
+        var shown = dialog.querySelector('img');
+        function zoomable(img) {
+          return !img.closest('a') && img.naturalWidth >= 300 && img.naturalHeight >= 100;
+        }
+        function mark(img) {
+          if (img.dataset.zoom || !zoomable(img)) return;
+          img.dataset.zoom = '1';
+          img.classList.add('zoomable');
+          img.tabIndex = 0;
+          img.setAttribute('role', 'button');
+          img.setAttribute('aria-label', 'Enlarge image: ' + (img.alt || 'screenshot'));
+        }
+        function open(img) {
+          shown.src = img.currentSrc || img.src;
+          shown.alt = img.alt;
+          shown.classList.remove('actual');
+          dialog.showModal();
+          dialog.scrollTo(0, 0);
+        }
+        document.querySelectorAll('.readme img').forEach(function (img) {
+          if (img.complete) mark(img);
+          else img.addEventListener('load', function () { mark(img); }, { once: true });
+        });
+        document.addEventListener('click', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom) open(img);
+        });
+        document.addEventListener('keydown', function (event) {
+          var img = event.target.closest && event.target.closest('.readme img');
+          if (img && img.dataset.zoom && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            open(img);
+          }
+        });
+        shown.addEventListener('click', function () {
+          shown.classList.toggle('actual');
+        });
+        dialog.addEventListener('click', function (event) {
+          if (event.target !== shown) dialog.close();
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        var root = document.documentElement;
+        function current() {
+          return root.dataset.theme === 'light' ? 'light' : 'dark';
+        }
+        function sync() {
+          var theme = current();
+          button.dataset.mode = theme;
+          button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        }
+        button.hidden = false;
+        sync();
+        button.addEventListener('click', function () {
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>
