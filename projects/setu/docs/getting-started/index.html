@@ -12,7 +12,7 @@
     <meta property="og:title" content="Getting started — Setu" />
     <meta property="og:description" content="How to set up a developer environment for Setu and run the app locally. To put the app in front of users, continue with Deployment. If something fails, see Troubleshooting." />
     <meta property="og:url" content="https://live-miracles.github.io/projects/setu/docs/getting-started/" />
-    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/setu/master/docs/images/demo.gif" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/setu/master/docs/images/demo-programs.gif" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/assets/logo.png" type="image/png" />
     <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
@@ -75,18 +75,17 @@ fails, see <a href="/projects/setu/docs/troubleshooting/">Troubleshooting</a>.</
 <p>To look around the app first, run the demo. It serves the real frontend, signed in as
 a fictional administrator, with invented people, programs, inventory and rosters
 instead of a Supabase project. It needs no credentials and touches no real data.
-Approving, rejecting and commenting on requests work and are kept in memory until
-you stop the server; every other change fails.</p>
+Creating requests, adding their sessions or equipment, approving, rejecting and
+commenting work and are kept in memory until you stop the server; every other
+change fails.</p>
 <pre><code class="language-bash">npm install
 npm run demo   # http://localhost:47195
 </code></pre>
 <p>The data lives in <code>build-tools/demo-data.mjs</code>, with dates relative to today, and
 <code>build-tools/demo-api.mjs</code> answers the app from it (<code>npm test</code> checks that the answers
 match the real API).</p>
-<p>The README screenshots come from the same demo: <code>npm run screenshots</code> regenerates the
-stills in <code>docs/images/</code>, and <code>npm run demo:gif</code> re-records the walkthrough GIF. Both
-need Chrome (set <code>CHROME_PATH</code> if it isn&#39;t in a standard location); the GIF also
-needs ffmpeg.</p>
+<p>The two README walkthrough GIFs come from the same demo: <code>npm run demo:gif</code> re-records them.
+It needs ffmpeg and Chrome (set <code>CHROME_PATH</code> if Chrome isn&#39;t in a standard location).</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li>Node.js 26 or newer</li>
@@ -223,8 +222,7 @@ where email = &#39;your-email@example.com&#39;;
 <h2 id="useful-commands">Useful commands</h2>
 <pre><code class="language-bash">npm run dev             # Start the local frontend
 npm run demo            # Run the app on fictional data, no Supabase needed
-npm run screenshots     # Regenerate the README stills from the demo (needs Chrome)
-npm run demo:gif        # Re-record the README walkthrough GIF (needs Chrome, ffmpeg)
+npm run demo:gif        # Re-record the README walkthrough GIFs (needs Chrome, ffmpeg)
 npm test                # Run the tests (migrations run against an in-memory Postgres)
 npm run typecheck       # Type-check backend and frontend
 npm run format:check    # Check formatting

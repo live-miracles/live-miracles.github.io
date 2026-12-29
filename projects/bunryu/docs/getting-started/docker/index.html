@@ -93,15 +93,17 @@ restricted user under systemd. The image runs on a laptop or a test machine; it 
 not get that hardening and the <a href="/projects/bunryu/docs/operations/security-review/">security review</a>
 does not cover it.</p>
 <h2 id="quick-start">Quick start</h2>
-<pre><code class="language-bash">git clone https://github.com/live-miracles/bunryu
-cd bunryu
-docker compose up -d
-docker compose logs bunryu | grep -A3 &quot;generated the dashboard password&quot;
+<p>Run the published image (the latest release; <code>:edge</code> is the newest <code>master</code>):</p>
+<pre><code class="language-bash">docker run -d --name bunryu --platform linux/amd64 --restart unless-stopped \
+  -p 8080:8080 -p 1935:1935 -p 10081:10081/udp \
+  -v bunryu-data:/data ghcr.io/live-miracles/bunryu
+docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password&quot;
 </code></pre>
 <p>Open <code>http://localhost:8080</code>, log in with the password the log shows, create a
 pipeline and <a href="/projects/bunryu/docs/usage/publishing/">publish</a> to it. To choose the password
-yourself, start with <code>BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d</code>
-(see <a href="#details">Secrets</a>).</p>
+yourself, add <code>-e BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39;</code> on the first start
+(see <a href="#details">Secrets</a>). To upgrade, <code>docker pull ghcr.io/live-miracles/bunryu</code>, then
+remove the container and run it again; the data stays in the volume.</p>
 <p>No camera or local FFmpeg? Run the image&#39;s own FFmpeg as a test source
 (create the pipeline with the input type <strong>RTMP</strong>; <code>&lt;stream-key&gt;</code> is from its panel; stop it with Ctrl+C):</p>
 <pre><code class="language-bash">docker exec bunryu ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 \
@@ -128,18 +130,15 @@ logged with its status. That includes a failure only an operator can fix, such a
 database of another schema version: the control plane logs why on every restart and SRS
 and Goryu wait. After an upgrade that changes the schema, start over with an empty volume
 (<code>docker compose down -v</code>).</p>
-<pre><code class="language-bash">docker compose up -d                       # build and start (compose.yaml)
+<p>To build the image from a clone instead, for example to try a change:</p>
+<pre><code class="language-bash">git clone https://github.com/live-miracles/bunryu
+cd bunryu
+docker compose up -d                 # build and start (compose.yaml)
 docker compose logs -f bunryu        # all three processes log here
-docker compose down                        # stop; data stays in the volume
+docker compose down                  # stop; data stays in the volume
 </code></pre>
-<p>Or without compose:</p>
-<pre><code class="language-bash">docker build -t bunryu .
-docker run -d --name bunryu --restart unless-stopped \
-  -p 8080:8080 -p 1935:1935 -p 10081:10081/udp \
-  -v bunryu-data:/data bunryu
-docker logs bunryu 2&gt;&amp;1 | grep -A3 &quot;generated the dashboard password&quot;
-</code></pre>
-<p>Add <code>-e BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39;</code> to choose the password.</p>
+<p><code>compose.yaml</code> takes <code>BUNRYU_DASHBOARD_PASSWORD</code> and <code>BUNRYU_RTMP_PORT</code> from the
+environment, for example <code>BUNRYU_DASHBOARD_PASSWORD=&#39;choose-a-long-password&#39; docker compose up -d</code>.</p>
 <ul>
 <li><strong>Data</strong>: everything persistent is in the <code>/data</code> volume: <code>db.sqlite</code>,
 <code>bunryu.json</code>, the generated <code>srs.conf</code> / <code>goryu.json</code>, HLS
@@ -163,7 +162,7 @@ so the dashboard&#39;s publish URLs are correct.</li>
 variable must be the same, or the dashboard&#39;s publish URLs are wrong. Editing
 <code>/data/srs.conf</code> has no effect: it is written again on every start.</li>
 <li><strong>Limitations</strong>: the dashboard&#39;s SRS/Goryu/app log viewers read journald, so
-they are empty in Docker; use <code>docker compose logs</code>. A support bundle
+they are empty in Docker; use <code>docker logs bunryu</code>. A support bundle
 lacks those logs too, and the system parts whose command the image does not have; its
 manifest lists what is missing. The version panel
 shows the commit as <code>unknown</code>. Goryu needs UDP port 10081

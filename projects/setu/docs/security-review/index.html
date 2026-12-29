@@ -12,7 +12,7 @@
     <meta property="og:title" content="Setu Security Review for Internal Rollout — Setu" />
     <meta property="og:description" content="Prepared for Security Review | 2 October 2026" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/setu/docs/security-review/" />
-    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/setu/master/docs/images/demo.gif" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/setu/master/docs/images/demo-programs.gif" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/assets/logo.png" type="image/png" />
     <link rel="alternate" type="application/rss+xml" title="Live Miracles blog" href="/blog/feed.xml" />
@@ -163,7 +163,7 @@
 <h3 id="image-upload-controls">Image upload controls</h3>
 <ul>
 <li>Each signed upload is tied to an existing inventory request or inventory type.</li>
-<li>Request images require Admin or Approver access, or ownership or participation while the request is in draft.</li>
+<li>Adding or replacing a request image requires Admin or Approver access (<code>canEditRequestImage</code>); the API refuses it from anyone else, on upload, create and update. Requesters and participants only see it.</li>
 <li>Inventory type images require Admin access.</li>
 <li>Storage enforces a 50 KB limit and permits only AVIF, JPEG, PNG, and WebP.</li>
 <li>Users cannot replace or delete images belonging to another user.</li>
@@ -202,8 +202,8 @@
 <li>A participant&#39;s address gives no access by itself: a person becomes a party of the request only when they sign in with a Google account whose verified email matches, and only the organisation&#39;s accounts can sign in. Removing a domain from the allowlist therefore stops a person&#39;s access, and the emails they were already listed for are not stopped; remove them from the request&#39;s participants instead.</li>
 </ul>
 <h3 id="a-requests-lead-and-email-listed-participants-are-parties">A request&#39;s lead and email-listed participants are parties</h3>
-<p>A request carries a lead email (filled from the department) and optional participants, some of whom are added by email before they have an account. A signed-in user whose profile email matches the request&#39;s lead email, or a participant&#39;s email, is a party of that request, with the requester&#39;s rights: read it (drafts included), comment, edit it while it is a draft, submit, revise a rejected request, delete it where the requester could, and manage participants and its images. Approving, rejecting, issuing and the other approver actions stay with Admins and Approvers.</p>
-<p>The match is on the profile email, which comes from Google sign-in and which users cannot change (an Admin can set the email only of a member who cannot sign in yet). One rule is applied in four places: <code>isPartyOfRequest</code> in the API (<code>requests.ts</code>, also used for comments and image uploads), the read rules <code>can_view_inventory_request</code> and <code>can_view_program_request</code>, the comment insert policy (which asks the read rule), and the workflow action functions <code>perform_*_request_action_tx</code> (20261201020000). The browser follows the same rule only to decide which buttons to show. <code>build-tools/request-policy-db-check.mjs</code> checks the policy against the SQL, and <code>build-tools/lead-and-cc-view-db-check.mjs</code> covers reading and commenting.</p>
+<p>A request carries a lead email (filled from the department) and optional participants, some of whom are added by email before they have an account. A signed-in user whose profile email matches the request&#39;s lead email, or a participant&#39;s email, is a party of that request, with the requester&#39;s rights: read it (drafts included), comment, edit it while it is a draft, submit, revise a rejected request, delete it where the requester could, and manage participants. Approving, rejecting, issuing and the other approver actions stay with Admins and Approvers.</p>
+<p>The match is on the profile email, which comes from Google sign-in and which users cannot change (an Admin can set the email only of a member who cannot sign in yet). One rule is applied in four places: <code>isPartyOfRequest</code> in the API (<code>requests.ts</code>, also used for comments), the read rules <code>can_view_inventory_request</code> and <code>can_view_program_request</code>, the comment insert policy (which asks the read rule), and the workflow action functions <code>perform_*_request_action_tx</code> (20261201020000). The browser follows the same rule only to decide which buttons to show. <code>build-tools/request-policy-db-check.mjs</code> checks the policy against the SQL, and <code>build-tools/lead-and-cc-view-db-check.mjs</code> covers reading and commenting.</p>
 <p>Accepted consequences:</p>
 <ul>
 <li>The lead email is filled in from the department, so a department&#39;s lead can see, edit and delete every draft of that department, and revise its rejected requests.</li>

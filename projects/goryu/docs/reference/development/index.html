@@ -257,9 +257,7 @@ then <code>scripts/test-e2e.sh</code> with three scenarios at a time.</li>
 </ul>
 <p>The release workflow (<code>release.yml</code>) runs that CI, builds and attests the archive,
 publishes the GitHub Release, and then builds <code>docker/Dockerfile</code> for that tag and
-pushes it to GHCR and, when the <code>DOCKERHUB_USERNAME</code> and <code>DOCKERHUB_TOKEN</code> secrets
-are set, Docker Hub (<code>nandisha0/goryu</code>, description synced from
-<code>docker/README.dockerhub.md</code>). The image job runs after the release because the image
+pushes it to GHCR (<code>ghcr.io/live-miracles/goryu</code>). The image job runs after the release because the image
 installs it, and it checks that the pushed image reports the tag&#39;s version. If it
 fails, the release stays published; re-run the job, since a published release is never
 overwritten.</p>
