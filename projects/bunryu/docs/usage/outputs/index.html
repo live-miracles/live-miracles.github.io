@@ -55,7 +55,7 @@
                 <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-muted">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-muted">Comparison with alternatives</a></li></ul>
               </div><div class="mt-5">
                 <div class="eyebrow mb-1">Usage</div>
-                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Outputs</a></li></ul>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Outputs</a></li><li><a href="/projects/bunryu/docs/usage/media/" class="link-quiet hover:text-ink block py-1 text-muted">Media</a></li><li><a href="/projects/bunryu/docs/usage/recording/" class="link-quiet hover:text-ink block py-1 text-muted">Recording</a></li></ul>
               </div><div class="mt-5">
                 <div class="eyebrow mb-1">Operations</div>
                 <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
@@ -72,7 +72,7 @@
                 <ul class="caption"><li><a href="/projects/bunryu/docs/getting-started/introduction/" class="link-quiet hover:text-ink block py-1 text-muted">Introduction</a></li><li><a href="/projects/bunryu/docs/getting-started/docker/" class="link-quiet hover:text-ink block py-1 text-muted">Docker</a></li><li><a href="/projects/bunryu/docs/getting-started/install/" class="link-quiet hover:text-ink block py-1 text-muted">Native install</a></li><li><a href="/projects/bunryu/docs/getting-started/sizing/" class="link-quiet hover:text-ink block py-1 text-muted">Sizing a server</a></li><li><a href="/projects/bunryu/docs/getting-started/comparison/" class="link-quiet hover:text-ink block py-1 text-muted">Comparison with alternatives</a></li></ul>
               </div><div class="mt-5">
                 <div class="eyebrow mb-1">Usage</div>
-                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Outputs</a></li></ul>
+                <ul class="caption"><li><a href="/projects/bunryu/docs/usage/publishing/" class="link-quiet hover:text-ink block py-1 text-muted">Publishing to a pipeline</a></li><li><a href="/projects/bunryu/docs/usage/outputs/" class="link-quiet hover:text-ink block py-1 text-ink font-semibold" aria-current="page">Outputs</a></li><li><a href="/projects/bunryu/docs/usage/media/" class="link-quiet hover:text-ink block py-1 text-muted">Media</a></li><li><a href="/projects/bunryu/docs/usage/recording/" class="link-quiet hover:text-ink block py-1 text-muted">Recording</a></li></ul>
               </div><div class="mt-5">
                 <div class="eyebrow mb-1">Operations</div>
                 <ul class="caption"><li><a href="/projects/bunryu/docs/operations/security/" class="link-quiet hover:text-ink block py-1 text-muted">Security</a></li><li><a href="/projects/bunryu/docs/operations/remote-access/" class="link-quiet hover:text-ink block py-1 text-muted">Remote access (Cloudflare Tunnel)</a></li><li><a href="/projects/bunryu/docs/operations/configuration/" class="link-quiet hover:text-ink block py-1 text-muted">Configuration</a></li><li><a href="/projects/bunryu/docs/operations/reliability/" class="link-quiet hover:text-ink block py-1 text-muted">Reliability</a></li><li><a href="/projects/bunryu/docs/operations/known-issues/" class="link-quiet hover:text-ink block py-1 text-muted">Known issues</a></li><li><a href="/projects/bunryu/docs/operations/security-review/" class="link-quiet hover:text-ink block py-1 text-muted">Security review</a></li></ul>
@@ -488,8 +488,7 @@ per process the server runs for a pipeline besides its outputs: one per
 <a href="#shared-encodes">shared encode</a>, labelled &quot;Satsang_Hall · Shared encode 720p&quot;, and one per
 <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Switcher</a> of a pipeline with backup on, &quot;Satsang_Hall · Switcher
 (Backup)&quot; (named for the input on air): status, issues,
-uptime, bitrate, CPU, RAM, a History button and a Restart button (after a confirmation; the
-outputs reading a shared encode reconnect, while a Switcher restart restarts no output), the same as an output row. The tabs and the Outputs search box
+uptime, bitrate, CPU and RAM, as an output row. A restart is made from the process&#39;s card on the pipeline page. The tabs and the Outputs search box
 filter it too (the search matches the pipeline name or the process label). Its CPU and RAM are part of the Outs column of the usage table
 at the top.</p>
 <p>The output card shows status and uptime, and a small badge for each figure that is off (and the CPU of a video encode), each
@@ -530,8 +529,11 @@ after 5 failed attempts&quot; line with the last error, and the History button s
 until you start the output again. It is a note, not a Problem: the card is not
 tinted, and the pipeline&#39;s dot and the counts ignore it, since a few outputs are always
 broken; the Issues filters and the Active tabs keep it. The Status view and the Overview
-show it as a grey dot with a yellow outline.
-Under a known error or warning (connection refused, a rejected stream key, an
+show it as a grey dot with a yellow outline.</p>
+<p>In the Overview&#39;s tables, a row that has a current error, or has failed since it was last
+started, has a <strong>History</strong> button after its name: red while it is set to run, yellow once
+stopped. Other rows have none; their History is on the pipeline page.</p>
+<p>Under a known error or warning (connection refused, a rejected stream key, an
 unresolvable host, a failed SRT handshake, an output falling behind realtime) the card
 adds an info icon to the line; hover or focus it for a &quot;Hint:&quot; with what to check first.
 The input&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
@@ -607,7 +609,7 @@ tries to enable audio when it opens. Some browsers require a click or key press 
 they allow sound; the bell still shows your saved mute setting. See <a href="/projects/bunryu/docs/reference/design-decisions/#alert-sound-beeps-for-new-problems-only-in-the-browser">the design decision</a>.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/bunryu/blob/master/docs/2-usage/2-outputs.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">
               <a class="panel link-quiet hover:bg-parchment p-5 transition-colors" href="/projects/bunryu/docs/usage/publishing/"><div class="text-muted caption">Previous</div><div class="font-semibold">Publishing to a pipeline</div></a>
-              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/operations/security/"><div class="text-muted caption">Next</div><div class="font-semibold">Security</div></a>
+              <a class="panel link-quiet hover:bg-parchment p-5 transition-colors sm:text-right" href="/projects/bunryu/docs/usage/media/"><div class="text-muted caption">Next</div><div class="font-semibold">Media</div></a>
             </div></div>
             </div></div></div></main>
     <footer class="caption waves text-muted border-line border-t pb-28">
