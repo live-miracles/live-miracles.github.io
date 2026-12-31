@@ -166,9 +166,9 @@ dashboard or API does. SRT inputs have a
 limit of their own: <a href="/projects/bunryu/docs/getting-started/sizing/#srt-readers-have-a-ceiling">about 1.2 Gbit/s to all SRT readers</a>
 (measured on a laptop).</p>
 <p><strong>Keep almost all outputs in <code>copy</code> mode.</strong> A <code>copy</code> output remuxes the input
-without decoding it: on production about 1% of a vCPU per 8 Mbps output from an RTMP
-input, so 100 outputs take an estimated 1 vCPU and 800 Mbps of egress (more with an SRT
-input). Selecting an audio track re-encodes the audio, about 10% of a vCPU per output
+without decoding it: on production about 2% of a vCPU per 8 Mbps output from an RTMP
+input, so 100 outputs take an estimated 2 vCPUs and 800 Mbps of egress (more with an SRT
+input). Selecting an audio track re-encodes the audio, about 15% of a vCPU per output
 unless outputs share the encode. A custom video encoding (<code>720p</code>, <code>1080p</code>, <code>vertical_rotate</code>,
 <code>vertical_blur</code>) transcodes the video, which is CPU-intensive: on a GCP <code>n2</code> with 50
 fps feeds about 2 vCPUs for <code>720p</code> and an estimated 1.5 for either vertical encode

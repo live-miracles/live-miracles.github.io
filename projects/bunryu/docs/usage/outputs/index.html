@@ -135,7 +135,7 @@ while the output runs, and Copy and Paste carry it with the output.</p>
 <tbody><tr>
 <td><code>copy</code></td>
 <td>Passthrough: the video is forwarded as received</td>
-<td>About 0.04 vCPU per 8 Mbps output</td>
+<td>About 0.02 vCPU per 8 Mbps output (RTMP input)</td>
 </tr>
 <tr>
 <td><code>720p</code></td>
@@ -164,7 +164,7 @@ and halve a frame rate above 30 fps (50 becomes 25, 60 becomes 30).</p>
 <p>Keep almost all outputs in <code>copy</code> mode and only a few distinct encodes on a
 transcoding profile. Ten outputs on <code>720p</code> with the same audio track are one
 <a href="#shared-encodes">shared encode</a>, so they cost one encode, not ten. The costs are
-measured on a GCP <code>n2</code> and depend on the content; see
+measured on GCP (<code>copy</code> on an <code>n2d</code>, the encodes on an <code>n2</code>) and depend on the content; see
 <a href="/projects/bunryu/docs/getting-started/sizing/">Sizing a server</a> and
 <a href="/projects/bunryu/docs/getting-started/introduction/#capacity-and-limits">Capacity and limits</a>.</p>
 <h2 id="audio">Audio</h2>

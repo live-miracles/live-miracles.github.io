@@ -127,7 +127,21 @@
 <td>No</td>
 </tr>
 <tr>
-<td>Create, rename, date and delete events; inputs; share</td>
+<td>Give someone access to an event (viewer or editor)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Granted scope only</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Change or remove someone&#39;s access</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Create, rename, date and delete events; inputs</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>No</td>
@@ -183,6 +197,7 @@
 <li><strong>bunryu&#39;s secret is kept in the database, not in a function setting.</strong> That is one setting fewer to configure, and lets an owner replace it without the Supabase CLI. It sits in <code>public.bunryu_secret</code>, which has row-level security with no policy and no privileges for the browser&#39;s roles, so only the service role reads it, like the stream keys. Anyone with the service-role key or the Supabase dashboard can read it, as they can read every key; a database dump or backup holds it too. Supabase Vault would keep it out of dumps, but the migration check runs on plain Postgres, and replacing the secret is quick if a copy leaks.</li>
 <li><strong>The <code>ingest</code> function skips Supabase&#39;s user-token check</strong> and uses a shared bearer token, because bunryu is a server and has no Google account. The token is derived from a random 32-byte secret and compared in constant time. The body is capped at 1 MB and 1,000 entries, at most 20 bunryu servers are kept (a new one replaces the one silent the longest, so a misused token cannot keep a genuine server out, and replacing the secret forgets them all), and the function can only write status rows and returns no data. Whoever holds the token can post false statuses, but cannot read anything or learn a stream key.</li>
 <li><strong>Supabase&#39;s Data API is on and reachable with the publishable key.</strong> The server function uses the service role through that same API, so it has to stay on. A direct call with the publishable key gets nothing, because every table has row-level security with no policy and the public roles hold no privileges. A table added later starts closed.</li>
+<li><strong>Editors can give other people access.</strong> The people who fill in an event know who else needs it, and should not wait for an admin during one. An editor gives at most what they can edit themselves: someone limited to one input can share only that input. Nobody becomes an admin this way, only admins change or remove access, and Share and the history record who added each person. Whoever is added sees the stream keys of what was shared, so sign-in should be limited to your organisation (see the checklist).</li>
 <li><strong>Editors see who else has access to their events</strong>, admins and owners included. Everyone is a colleague and needs to know who to ask. They also see who added each person, since the list says &quot;Added by …&quot; under each email. Viewers do not receive the list.</li>
 <li><strong>The duplicate check can say an address is &quot;already added in this event&quot;</strong> when the match is in an input the person cannot open. It has to look across the event, because the same address in two inputs would break the stream. It confirms only that an address identical to the one just typed exists, and returns no name, input or key.</li>
 <li><strong>bunryu&#39;s redacted status text reaches the browser.</strong> bunryu redacts URLs and secrets and the server redacts them again. The text is needed to write the plain-language advice that editors see. The technical text itself is shown only as a hover detail for owners.</li>
