@@ -107,8 +107,9 @@ sudo systemctl mask --runtime google-osconfig-agent.service
 <p>This temporarily affects GCP OS patch/inventory reporting or Ubuntu Pro update
 messaging; re-enable after the event or reboot.</p>
 <h2 id="an-input-outage-over-5-s-makes-shared-encodes-restart-when-the-input-returns">An input outage over 5 s makes shared encodes restart when the input returns</h2>
-<p>SRS closes an RTMP publisher, a shared encode among them, that sends no data for 5 s. After an input drops for
-longer than that, SRS closes the internal publish of each
+<p>SRS closes an RTMP publisher, a shared encode among them, that sends no data for 5 s. It checks in steps of 5 s, so a silence of
+5 to 10 s may be cut and a longer one always is. After an input drops for that long, or a damaged
+video over SRT fails until a live input takes its place (7 to 9 s), SRS closes the internal publish of each
 <a href="/projects/bunryu/docs/usage/outputs/#shared-encodes">shared encode</a> on that pipeline. Each
 encode fails with <code>Broken pipe</code> when the input comes back, restarts, and takes its
 outputs with it, so every output that reads one records &quot;Shared encode … failed: …
@@ -156,6 +157,10 @@ output, or wait for the first switch to settle before switching back.</p>
 SRT link included, <a href="/projects/bunryu/docs/usage/publishing/#a-standby-input-in-trouble">is a warning of the pipeline</a>,
 but a burst of loss or drops that lasts only seconds is not, and the SRT details window shows
 the on-air input&#39;s figures. Workaround: watch the input&#39;s own tab, which has its SRT links.</p>
+<p>A standby input that loses its video while its encoder stays connected keeps showing its last good
+probe: no output reads it, so nothing notices. (One that failed on air does stay red on standby.) It
+is probed again when it is put on air. Workaround: look at a <a href="/projects/bunryu/docs/usage/publishing/">preview</a> of
+the standby input before switching to it.</p>
 <h2 id="a-stream-can-be-accepted-by-srs-and-still-deliver-nothing-to-readers">A stream can be accepted by SRS and still deliver nothing to readers</h2>
 <p>SRS can list a stream as publishing at its normal rate while sending <strong>no media to
 anything that plays it</strong>: a player gets the handshake and the play status, then

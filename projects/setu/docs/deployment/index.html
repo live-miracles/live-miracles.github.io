@@ -66,7 +66,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#free-tier-deployment">Free-tier deployment</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#deploy-to-vercel">Deploy to Vercel</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#1-connect-the-repository-to-vercel">1. Connect the repository to Vercel</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#2-point-supabase-auth-at-the-vercel-domain">2. Point Supabase Auth at the Vercel domain</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#3-deploy-the-database-and-api-to-this-project">3. Deploy the database and API to this project</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#automatic-supabase-deploys">Automatic Supabase deploys</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#comment-email-delivery">Comment email delivery</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#email-domain-access-control">Email-domain access control</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#database-backups">Database backups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#content-security-policy-and-custom-supabase-domains">Content-Security-Policy and custom Supabase domains</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#free-tier-deployment">Free-tier deployment</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#deploy-to-vercel">Deploy to Vercel</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#1-connect-the-repository-to-vercel">1. Connect the repository to Vercel</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#2-point-supabase-auth-at-the-vercel-domain">2. Point Supabase Auth at the Vercel domain</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#3-deploy-the-database-and-api-to-this-project">3. Deploy the database and API to this project</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#automatic-supabase-deploys">Automatic Supabase deploys</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#comment-email-delivery">Comment email delivery</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#google-cloud-instances">Google Cloud instances</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#email-domain-access-control">Email-domain access control</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#database-backups">Database backups</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#content-security-policy-and-custom-supabase-domains">Content-Security-Policy and custom Supabase domains</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>Everything needed to run Setu beyond a developer machine: free-tier limits, Vercel,
 comment email delivery, the email-domain allowlist, and automatic deploys. Local
@@ -214,6 +214,34 @@ in the detail view, and the start month/year, for example
 name and comment, renders the full session or inventory list as an HTML <code>&lt;ul&gt;</code>,
 and ends with a clickable “View request” link to the request in Setu. A
 plain-text body is included as a fallback.</p>
+<h2 id="google-cloud-instances">Google Cloud instances</h2>
+<p>Optional. Admins see the Compute Engine instances, on and off, with their
+configuration and load, on the <strong>Cloud</strong> page,
+and those that are on in a card on the home screen. Every night at 23:00 India time
+(<code>setu-idle-instance-check</code>, 17:30 UTC) Setu emails about instances that are
+idle: on for at least an hour and sending under 1 Mbps on average over the last
+hour. Egress counts all traffic an instance sends, internal traffic included, so
+one that only renders or receives can look idle. The check is tried once a night;
+a failure is in the <code>email-dispatcher</code> logs. It uses the Gmail sender above, and
+the nightly emails form one conversation.</p>
+<ol>
+<li>In the Google Cloud project to watch, enable the <strong>Compute Engine</strong>, <strong>Cloud
+Monitoring</strong> and <strong>Cloud Logging</strong> APIs.</li>
+<li>Create a service account with only the <strong>Compute Viewer</strong>, <strong>Monitoring
+Viewer</strong> and <strong>Logs Viewer</strong> roles, and create a JSON key for it.</li>
+<li>Put the secrets in a file outside the repository, with the key on one line,
+load it, then delete the file and the downloaded key:</li>
+</ol>
+<pre><code class="language-text">GCP_SERVICE_ACCOUNT_KEY=&#39;&lt;the JSON key on one line&gt;&#39;
+GCP_ALERT_RECIPIENTS=&lt;address&gt;,&lt;address&gt;
+</code></pre>
+<pre><code class="language-bash">npx supabase secrets set --env-file &lt;path-to-file&gt; --project-ref &lt;project-ref&gt;
+</code></pre>
+<p>Whoever started an idle instance gets the email as well. The project is the one
+in the key; set <code>GCP_PROJECT_ID</code> to watch another one the account can read.</p>
+<p>Google cannot see memory use from outside an instance, so RAM shows &quot;No data&quot;
+until the <a href="https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent">Ops Agent</a>
+is installed on it.</p>
 <h2 id="email-domain-access-control">Email-domain access control</h2>
 <p>The Admin Settings page manages the allowed email domains. An empty list keeps
 the app open to all domains; adding the first domain switches the app to

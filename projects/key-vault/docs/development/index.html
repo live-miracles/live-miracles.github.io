@@ -89,6 +89,7 @@ npm run test:db       # applies the migrations to a throwaway Postgres in Docker
 </code></pre>
 <p>CI (<code>.github/workflows/deploy.yml</code>) runs all of them, builds both the demo and the real site, and fails on any of them. <code>npm run format</code> fixes formatting.</p>
 <p><code>npm install</code> sets up a <a href="https://typicode.github.io/husky/">Husky</a> pre-commit hook. It formats staged files with Biome, lints staged TypeScript with oxlint, and refuses a file that has both staged and unstaged edits (stage it in full). Tests sit beside the code they cover, as <code>*.test.ts</code>. The rules a change is reviewed against are in <code>CODING_STANDARDS.md</code>.</p>
+<p>When a Claude Code session starts, a hook (<code>scripts/warn-behind-master.mjs</code>, set in <code>.claude/settings.json</code>) fetches from GitHub and tells the agent if the branch is behind <code>master</code>. It changes no files.</p>
 <p>The browser code targets ES2023, so it needs a recent browser: Chrome or Edge 110, Safari 16 or Firefox 115 or newer. The target is set in <code>build-tools/build.mjs</code> and the two <code>tsconfig.json</code> files.</p>
 <p>Use Node 26, the version in <code>.nvmrc</code> (CI reads the same file). With <a href="https://github.com/Schniz/fnm">fnm</a>, run <code>fnm use</code> in the repository, or <code>fnm install</code> the first time. Tests need a Node that can load <code>.ts</code> files; some Linux distributions ship a Node without TypeScript support, and the tests fail on the first import. The Node badge at the top of the README is typed by hand, so change it when <code>.nvmrc</code> and <code>engines</code> move to a new version.</p>
 <h2 id="build-the-real-site">Build the real site</h2>
@@ -116,7 +117,7 @@ npm run test:db       # applies the migrations to a throwaway Postgres in Docker
 │                        #   operations.ts (the operations, over a Store), status.ts, types.ts
 ├── build-tools/         # build.mjs (esbuild, demo and real modes), dev.mjs (dev server),
 │                        #   migrations-db-check.mjs (needs Docker)
-├── scripts/             # Git hook helpers
+├── scripts/             # Git and agent hook helpers
 ├── skills/              # Agent skills (also reached as .claude/skills and .agents/skills)
 └── docs/                # These pages, plus adr/ (decisions) and images/
 </code></pre>

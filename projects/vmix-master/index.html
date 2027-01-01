@@ -207,7 +207,7 @@ npm test
 npm run format
 npm run format:check
 </code></pre>
-<p>The project uses npm scripts only. The website root lives in <code>public/</code>, and the TypeScript source lives in <code>public/ts/</code>. <code>npm run dev</code> serves the site at <code>http://localhost:3000</code> with live reload for TypeScript, HTML, CSS, and static asset changes. <code>npm run build</code> compiles browser scripts into ignored <code>public/js/</code> and Tailwind CSS into ignored <code>public/output.css</code>.</p>
+<p>The project uses npm scripts only. The website root lives in <code>public/</code>, and the TypeScript source lives in <code>public/ts/</code>. <code>npm run dev</code> serves the site at <code>http://localhost:3000</code> with live reload for TypeScript, HTML, CSS, and static asset changes. <code>npm run build</code> compiles browser scripts into ignored <code>public/js/</code>. The styles are plain CSS in <code>public/style.css</code>, with no build step.</p>
 <p>The demo is a small simulated vMix in <a href="https://github.com/live-miracles/vmix-master/blob/master/public/ts/demo.ts"><code>public/ts/demo.ts</code></a>. Boxes whose host is <code>demo</code>, <code>demo2</code>, and so on are answered by it instead of the network, and <code>?demo</code> opens three grouped ones.</p>
 <p>Every push to <code>master</code> runs GitHub Actions, executes the unit tests, builds the ignored assets, and publishes the current site to the <code>gh-pages</code> branch.</p>
 <h2 id="feedback">Feedback</h2>

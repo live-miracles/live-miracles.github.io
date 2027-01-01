@@ -78,7 +78,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#from-a-folder-to-vmix">From a folder to vMix</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#supported-inputs">Supported inputs</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#from-a-folder-to-vmix">From a folder to vMix</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#several-playlists-at-once">Several playlists at once</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#supported-inputs">Supported inputs</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>vMix Folder Player turns a folder of numbered media files into a vMix playlist. You put
 the videos, audio, images, photo folders and PowerPoint decks for a session in one folder,
@@ -92,9 +92,9 @@ cameras, mics and outputs in the folder or its parent (see <a href="/projects/fo
 </li>
 <li><p>Choose the folder with the <strong>Browse</strong> button in the left sidebar (the folders you
 open are kept under <strong>Recent folders</strong>). The playlist editor lists every playlist item
-with its type and options, with a report of any problems above the list. If you choose
-a folder that holds several playlists, they appear in the folder tree on the left; click
-one to open it.</p>
+with its type and options, with a <a href="/projects/folder-player/docs/content-folder/options/#report">report</a> of any
+problems above the list. If you choose a folder that holds several playlists, you get an
+<a href="#several-playlists-at-once">overview of the event</a> instead.</p>
 </li>
 <li><p>Review the playlist. For each item you can turn the camera and microphone on or off (for
 example, to put the host on camera over a lower-third image), and set loop, volume or
@@ -112,10 +112,16 @@ rename the folder, the old preset moves to the Recycle Bin the next time you cre
 preset.</p>
 <p><img src="https://raw.githubusercontent.com/live-miracles/folder-player/master/assets/folder-player-report.png" alt="The report after creating the preset: one folder, no issues" loading="lazy" /></p>
 </li>
-<li><p>Open that preset in vMix.</p>
+<li><p>Click <strong>Open in vMix</strong> in that window.</p>
 <p><img src="https://raw.githubusercontent.com/live-miracles/folder-player/master/assets/folder-player-vmix.png" alt="The generated Film Night preset open in vMix, with the playlist inputs after the Cam and Mic inputs from the base preset" loading="lazy" /></p>
 </li>
 </ol>
+<h2 id="several-playlists-at-once">Several playlists at once</h2>
+<p>Choose the folder of a whole event to see every playlist below it in one table: how many items
+each has, its problems, and whether its preset is
+<a href="/projects/folder-player/docs/content-folder/options/#is-the-preset-up-to-date">up to date</a>. <strong>Create All Presets</strong>
+builds them all. A folder counts as a playlist once you have saved its options or created its
+preset, so a new day&#39;s folder is missing from the table until then.</p>
 <h2 id="supported-inputs">Supported inputs</h2>
 <p>Images, video files, audio files, folders of photos (played as a slideshow) and PowerPoint
 <code>.pptx</code> files.</p>

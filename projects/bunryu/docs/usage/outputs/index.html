@@ -443,7 +443,7 @@ URLs, refuses the whole paste, and the message says which item it is.</p>
 for the input), those with a warning or an error and those stopped after repeated failures,
 so the ones you stopped yourself are out of the way; Issues keeps the outputs with a line on
 their card: an error, a warning or advice (see below). Each tab shows how many it keeps. The
-filter box matches an output&#39;s name or destination as you type. Drag a card anywhere to reorder the outputs. Its History, Edit and Delete buttons show when you hover the card (a touch screen shows them always). The filter is per browser, starts on All
+filter box matches an output&#39;s name or destination as you type. Drag a card anywhere to reorder the outputs. Edit and Delete, and History when there is any, show when you hover the card (a touch screen shows them always). The filter is per browser, starts on All
 with an empty box for each pipeline you select, and only changes what is listed: <strong>Start all</strong>, <strong>Stop all</strong>
 and Copy still act on every output of the pipeline. While it hides outputs the cards can&#39;t be
 dragged, because the saved order covers all of them.</p>
@@ -459,15 +459,13 @@ covers both inputs, so a switch brings no surprise, and names the input when the
 the on-air input connected.
 Each is one yellow line on the card. The output&#39;s dot on its card and on the <strong>Status</strong> view, and its status
 on the <strong>Overview</strong>, get a yellow outline (a stopped output is a grey dot with the outline
-instead of the dash), and the lines are listed in the dot&#39;s hover text and in the Overview&#39;s
-Issues column. It does not tint the card or change a colour, and it is not in the pipeline
+instead of the dash), and the lines are listed in the Status dot&#39;s hover text and under the row on the Overview. It does not tint the card or change a colour, and it is not in the pipeline
 list or a status count, because you may do it on purpose (a backup pipeline with the
 same destination as the primary). The <strong>Issues</strong> filters on this list, the Overview and the
 Status view still keep it.</p>
 <h3 id="overview">Overview</h3>
-<p>The dashboard&#39;s <strong>Overview</strong> lists every input and every output in two tables. Open it with
-the grid icon at the start of the navbar (the sidebar&#39;s warning and error counts open it on
-the Issues tab). The
+<p>The dashboard&#39;s <strong>Overview</strong> lists every input and every output in two tables. Open it with <strong>Overview</strong> in the navbar (the sidebar&#39;s warning and error counts open it at
+the tables, on the Issues tab). The browser&#39;s Back button returns to the page before. The
 <strong>All</strong>, <strong>Active</strong> and <strong>Issues</strong> tabs narrow both. Active keeps an output set to run (even
 one waiting for its input), one with a warning or an error, and one stopped after repeated
 failures, and an input that is connected, has an active output or has a warning or an error;
@@ -476,7 +474,10 @@ advice, plus an offline input whose outputs are affected, with the reason. The s
 you type. An input matches on its name, stream key or publish URL; an output on its own
 name, its pipeline&#39;s name or its destination URL, so a full URL or a stream key finds it. The heading badge
 shows how many rows are left (&quot;20 of 500&quot;).</p>
-<p>The charts at the top show the server&#39;s CPU, RAM, downlink and uplink over the last 15 minutes,
+<p>The host charts are at the top. Under them, <strong>Needs attention</strong> lists the worst issues, errors first; outputs of a
+pipeline that say the same share one line. A row&#39;s issues are on a line of their own under it, and
+in a narrow window its stream specification too.</p>
+<p>The charts show the server&#39;s CPU, RAM, downlink and uplink over the last 15 minutes,
 1, 6 or 24 hours. The arrows go back and forward, <strong>Live</strong> returns to now, and a click on a
 chart zooms in around that time, down to 15 minutes; a stretch in the past stays put while new
 samples come in. Point at a chart for the time and value. On a long range one pixel covers many
@@ -489,8 +490,8 @@ per process the server runs for a pipeline besides its outputs: one per
 <a href="/projects/bunryu/docs/usage/publishing/#backup-input">Switcher</a> of a pipeline with backup on, &quot;Satsang_Hall · Switcher
 (Backup)&quot; (named for the input on air): status, issues,
 uptime, bitrate, CPU and RAM, as an output row. A restart is made from the process&#39;s card on the pipeline page. The tabs and the Outputs search box
-filter it too (the search matches the pipeline name or the process label). Its CPU and RAM are part of the Outs column of the usage table
-at the top.</p>
+filter it too (the search matches the pipeline name or the process label). Its CPU and RAM are part of the Outs column of the <strong>Host usage</strong> table
+at the end of the page.</p>
 <p>The output card shows status and uptime, and a small badge for each figure that is off (and the CPU of a video encode), each
 with its own tooltip; a healthy output has none (every figure, per output, is in the
 Overview&#39;s Outputs table). The badges are:</p>
@@ -536,7 +537,7 @@ stopped. Other rows have none; their History is on the pipeline page.</p>
 <p>Under a known error or warning (connection refused, a rejected stream key, an
 unresolvable host, a failed SRT handshake, an output falling behind realtime) the card
 adds an info icon to the line; hover or focus it for a &quot;Hint:&quot; with what to check first.
-The input&#39;s problems on the pipeline page, and the Overview&#39;s Issues column, get the same info icon. An error
+The input&#39;s problems on the pipeline page, and those on the Overview, get the same info icon. An error
 it has no advice for is shown as is.
 The card&#39;s status dot says the same on hover: every error and warning on the card,
 without the advice (the dot only gets the yellow outline). A yellow dot always has a line on the card (for example &quot;Output bitrate is
@@ -544,10 +545,10 @@ below 200 kb/s.&quot;); a healthy output&#39;s dot has no hover text.
 See <a href="/projects/bunryu/docs/operations/reliability/">Reliability</a> for what is detected and when
 outputs are restarted.</p>
 <h3 id="status">Status</h3>
-<p>The pulse icon in the navbar opens <strong>Status</strong>: every pipeline on one page, without the
+<p><strong>Status</strong> in the navbar shows every pipeline on one page, without the
 pipeline list. Each pipeline is a card in the sidebar&#39;s groups and order, with a large dot
-for its input and a small dot for each of its outputs: green is running, yellow a warning,
-red with a ring failed, and hollow stopped. A yellow outline round a dot means the output has
+for its input and a small dot for each of its outputs: a green disc is running, a yellow triangle a warning,
+a red cross failed, and a hollow ring stopped. The marks are the same on every page. A yellow outline round a dot means the output has
 advice (see above), including one stopped after repeated failures, which is then a filled grey
 dot. The input dot also shows the SRT link&#39;s warning
 or error (an unstable or lost leg, interval alerts such as dropped packets or loss), even
@@ -567,8 +568,8 @@ tab, so Status can stay on a second screen. About 500 outputs in the shape of 10
 50 outputs on the first pipelines and 4 to 5 on the rest fit a 1920×1080 screen; a larger
 set scrolls.</p>
 <h3 id="events">Events</h3>
-<p>The clock icon in the navbar opens <strong>Server Logs</strong>. Its <strong>Events</strong> table lists what just
-happened across every pipeline: inputs going online or offline, probe and SRT input errors,
+<p><strong>Logs</strong> in the navbar opens <strong>Server Logs</strong>. Its <strong>Events</strong> table lists what just
+happened across every pipeline: inputs going online or offline, probe errors,
 each output&#39;s crashes, watchdog restarts, warnings, starts and stops, and the Server
 events (SRS, Goryu and host alerts). Like the log tails below it, it reads from the oldest
 event at the top to the newest at the bottom, opens scrolled to the newest, and scrolls

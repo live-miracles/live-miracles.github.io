@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>The bunryu link — Key Vault</title>
-    <meta name="description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. GLOSSARY.md says " />
+    <meta name="description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, how Key Vault turns that into the status of a destination, and what Key Vault copies for bunryu to paste. It is the contrac" />
     <link rel="canonical" href="https://live-miracles.github.io/projects/key-vault/docs/bunryu-contract/" />
     <meta property="og:site_name" content="Live Miracles" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="The bunryu link — Key Vault" />
-    <meta property="og:description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. GLOSSARY.md says " />
+    <meta property="og:description" content="How bunryu, the streaming server, tells Key Vault what each output is doing, how Key Vault turns that into the status of a destination, and what Key Vault copies for bunryu to paste. It is the contrac" />
     <meta property="og:url" content="https://live-miracles.github.io/projects/key-vault/docs/bunryu-contract/" />
     <meta property="og:image" content="https://raw.githubusercontent.com/live-miracles/key-vault/master/frontend/logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -72,9 +72,9 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#heartbeat">Heartbeat</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#matching">Matching</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-a-destination-shows">What a destination shows</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#secrets">Secrets</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#bunryus-side">bunryu&#39;s side</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#heartbeat">Heartbeat</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#matching">Matching</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#what-a-destination-shows">What a destination shows</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#copy-and-paste">Copy and paste</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#secrets">Secrets</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#bunryus-side">bunryu&#39;s side</a></li>
               </ol>
-            </details><article class="readme min-w-0"><p>How bunryu, the streaming server, tells Key Vault what each output is doing, and how Key Vault turns that into the status of a destination. It is the contract both repositories keep. <code>GLOSSARY.md</code> says why it exists.</p>
+            </details><article class="readme min-w-0"><p>How bunryu, the streaming server, tells Key Vault what each output is doing, how Key Vault turns that into the status of a destination, and what Key Vault copies for bunryu to paste. It is the contract both repositories keep. <code>GLOSSARY.md</code> says why it exists.</p>
 <pre><code class="language-text">bunryu ──POST /functions/v1/ingest (every 60 s, bearer token)──► Edge Function `ingest`
                                                                   └─► tables ingest_instances, stream_outputs, stream_inputs
 Browser → Vercel static app → Supabase Auth
@@ -182,6 +182,14 @@ Browser → Vercel static app → Supabase Auth
 </tbody></table>
 <p>bunryu only runs during events, so silence is normal and never shown as a problem.</p>
 <p><strong>A silent bunryu is not shown as running.</strong> Once every bunryu that has reported has been silent for <code>FRESH_MS</code> (3 minutes), the report says <code>off: true</code>. A destination&#39;s last status can no longer be trusted, so each destination whose link was in bunryu&#39;s last report is <code>stopped</code> (the output is off) with no message or failure count, and each that was not is <code>not_configured</code>, exactly as the last report said. Which links bunryu has is remembered from the stored last heartbeat (kept for 30 days); what it was doing is not. Inputs are not remembered: no pipeline has a status while bunryu is off. Before any bunryu has ever reported, <code>off</code> is false and nothing is claimed. A live bunryu always wins: <code>off</code> is false while any bunryu is reporting.</p>
+<h2 id="copy-and-paste">Copy and paste</h2>
+<p>The <strong>for bunryu</strong> copies put JSON on the clipboard, built in <code>frontend/src/bunryu-outputs.ts</code> and read by bunryu&#39;s <code>public/ts/core/output-payload.ts</code>:</p>
+<ul>
+<li><strong>Copy all</strong> is a list, pasted into a pipeline. Each output has <code>name</code>, <code>videoEncoding</code> (<code>&quot;copy&quot;</code>), <code>url</code> and <code>watchUrl</code>. No audio encoding is named, so bunryu picks the one that suits the pipeline&#39;s input and the destination.</li>
+<li><strong>One destination</strong> is a single object, pasted into bunryu&#39;s output form. It has <code>name</code>, <code>url</code> and <code>watchUrl</code> only, so the form keeps the encodings chosen there.</li>
+<li><strong>An address must survive bunryu&#39;s form.</strong> bunryu rebuilds an SRT address when the output is saved. If the result is spelled differently, its hash changes and the destination shows &quot;Not set up yet&quot;.</li>
+</ul>
+<p><code>frontend/src/bunryu-clipboard-vectors.json</code> holds examples of all three. bunryu has the same file as <code>test/fixtures/key-vault-clipboard-vectors.json</code>: Key Vault&#39;s tests check that it writes them, bunryu&#39;s that it accepts them. Nothing compares the two files, so change both together. When the new form needs a newer bunryu, update every server before Key Vault ships it, because a push to <code>master</code> is live at once.</p>
 <h2 id="secrets">Secrets</h2>
 <p>One secret, 64 hex characters (32 random bytes), kept in the database in <code>public.bunryu_secret</code> (one row, service role only). The <code>api</code> function makes it the first time it is needed; an owner can replace it from the bunryu dialog, which in the same transaction forgets every bunryu server with its statuses (<code>replace_bunryu_secret()</code>). Two values are derived from it, each by HMAC-SHA256 under its own label (<code>_shared/secrets.ts</code>): the <strong>ingest token</strong>, which travels in a header on every heartbeat, and the <strong>hash secret</strong>, which never leaves bunryu and the server. Knowing the token reveals nothing about the hash secret. <code>ingest</code> reads the secret on every heartbeat, so a replaced one stops working at once. bunryu takes the same secret (owners copy it, with the link, from the bunryu dialog in the app) and derives both itself; both repositories pin the derivation in tests.</p>
 <p>The function secrets:</p>

@@ -81,7 +81,7 @@
                 <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#sources">Sources</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#box-status">Box status</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#worth-knowing">Worth knowing</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#sizing">Sizing</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>A box is one source with its own player, audio meter and alerts. Drag a box by its grip to reorder it.</p>
-<p>The global toolbar stays shown while the gallery has no boxes. Once you add one, it hides. Move the pointer to the top edge to reveal it, or press <strong>Tab</strong> to reach it with the keyboard. The Preset and YouTube menus open on hover as well as click. Hover over Rotate while it is enabled to see its settings. The toolbar stays visible while a menu is open. Revealing it overlays the gallery without resizing boxes.</p>
+<p>The global toolbar stays shown while the gallery has no boxes. Once you add one, it hides. Move the pointer to the top edge to reveal it, or press <strong>Tab</strong> to reach it with the keyboard. If the pointer runs past the top edge, onto a monitor above, the toolbar stays for 2 seconds so you can come back to it. The Preset and YouTube menus open on hover as well as click. Hover over Rotate while it is enabled to see its settings. The toolbar stays visible while a menu is open. Revealing it overlays the gallery without resizing boxes.</p>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>YouTube, including privacy-enhanced <code>youtube-nocookie</code> links and YouTube Studio links such as <code>studio.youtube.com/video/&lt;id&gt;/livestreaming</code></li>
@@ -99,20 +99,24 @@
 <li><strong>No video</strong>: no player appeared within 20 s.</li>
 <li><strong>Load failed</strong>: the page itself could not load.</li>
 </ul>
-<p>A red box has an active <a href="/projects/live-gallery/docs/reference/alerts/">alert</a>. The box you are hearing has a cyan outline and a speaker beside its name.</p>
+<p>A box with a red border has an active <a href="/projects/live-gallery/docs/reference/alerts/">alert</a>, named at the top left of its picture. The box you are hearing has a cyan outline and a speaker beside its name.</p>
 <p>The toolbar counts the wall by these states. Click a count other than <strong>live</strong> to jump to the next box it counts.</p>
 <h2 id="worth-knowing">Worth knowing</h2>
 <ul>
+<li>The meter colour shows the level: dark green below -36 dB, green from -36 to -18, bright green from -18 to -6, yellow from -6 to -1, and red above -1. A dark line separates the ranges. A thin line marks the latest peak on each side: it holds for 3 s, then sinks back to the current level.</li>
 <li>A box meters all the sound its page makes, mixed into one meter: every <code>&lt;video&gt;</code> and <code>&lt;audio&gt;</code> element that is playing, and anything the page plays through Web Audio. Muted elements are ignored, and so is sound inside embedded frames.</li>
+<li>The speaker button plays only that box and mutes the rest; click it again for silence. <strong>Ctrl</strong>+click it (Cmd on macOS) to add or remove one box and hear several at once.</li>
 <li>The copy button copies the box&#39;s URL.</li>
+<li><strong>Make this the main box</strong>, next to Expand, gives one box the main part of the window and fits the others around it. Press it on another box to swap, or on the main box to go back to equal sizes. Streams keep playing, and the choice is kept after a restart and in <a href="/projects/live-gallery/docs/usage/presets/">presets</a>.</li>
 <li>Expand fills the window; press <strong>Esc</strong> to go back.</li>
 <li>A removed box can be restored with <strong>Undo</strong> for 8 s. You can remove every box; the empty wall then offers quick ways to start: paste, choose a file, share a screen, or fill in a form.</li>
 </ul>
 <h2 id="sizing">Sizing</h2>
 <ul>
-<li><strong>Fit</strong> (the grid button next to the box size, on by default) sizes the boxes to fill the window. It never makes them smaller than 100%: when more boxes than that fit, it fills the width and the wall scrolls.</li>
+<li><strong>Fit</strong> (the grid button next to the box size, on by default) sizes the boxes to fill the window. It never makes them smaller than 100%: when more boxes than that fit, it fills the width and the wall scrolls. A single box is sized as if there were two; use Expand to fill the window with it.</li>
+<li>With a main box, Fit and the box size apply to the other boxes, and the main box takes the room they leave. If the others don&#39;t all fit, the wall scrolls.</li>
 <li><strong>Box size</strong> (<code>-</code> and <code>+</code> in the toolbar, or the <a href="/projects/live-gallery/docs/reference/shortcuts/">shortcuts</a>) goes from 50% to 1000%. Choosing a size turns Fit off.</li>
-<li><strong>Interface size</strong> in <strong>Settings → Accessibility</strong> scales the whole window, from 75% to 200%.</li>
+<li><strong>Interface size</strong> in <strong>Settings → General</strong> scales the whole window, from 75% to 200%. <strong>Accent colour</strong>, next to it, changes the colour of buttons and switches.</li>
 </ul>
 <p>The app reopens on the same display, position and full-screen state. In full screen the toolbar shows a close button (×) at its right end, so you can quit without leaving full screen.</p>
 </article><a class="more caption mt-8 inline-block" href="https://github.com/live-miracles/live-gallery/blob/master/docs/2-usage/1-boxes.md">Edit this page on GitHub</a><div class="mt-12 grid gap-4 sm:grid-cols-2">

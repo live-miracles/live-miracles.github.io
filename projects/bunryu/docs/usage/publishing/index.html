@@ -89,7 +89,7 @@
             </details><article class="readme min-w-0"><p>A <strong>pipeline</strong> is one live input. The <strong>+</strong> at the top of the sidebar opens a form for its
 name, group, <a href="#input-type">input type</a> and <a href="#backup-input">backup input</a>, and saving it creates the pipeline with a stream key of its own.
 The pipeline panel&#39;s <strong>Publish to this input</strong> card names the input type and shows the URLs of that
-type only. Each row shows a value, shortened with an ellipsis if it is long, and a
+type only. It folds away while an encoder is connected; click its heading to open it. Each row shows a value, shortened with an ellipsis if it is long, and a
 copy button (two overlapping squares): server URL, key, stream ID or passphrase separately for encoders
 that ask for them in separate fields, and the full publish URL (SRT has two: <strong>Single-link URL</strong> for an ordinary encoder, and <strong>Bonded URL</strong> for one that sends over several links). The stream key, the
 key in the stream ID and the passphrase are masked whole (<code>••••••••</code>; an input of a pipeline with
@@ -191,11 +191,11 @@ Inputs table, and one on its video an <strong>On video</strong> badge. There a p
 two rows, <strong>Main</strong> and <strong>Backup</strong> (and a third, <strong>Video</strong>, while a video is chosen), under
 one name; the <strong>Input</strong> column marks the one that is <strong>On air</strong> (and says &quot;—&quot; for a pipeline
 without backup), and Status, Issues, Uptime, Bitrate, Type and Stream Specification are each
-input&#39;s own. <strong>Type</strong> is the input&#39;s type, shown before an encoder connects, and reads <strong>Bonded</strong>
+input&#39;s own, except that the on-air row&#39;s Status and Issues are the pipeline&#39;s. <strong>Type</strong> is the input&#39;s type, shown before an encoder connects, and reads <strong>Bonded</strong>
 while a bonded group feeds an SRT input. An input&#39;s own issues are on its row; the advice
 about the pipeline (below) is on the on-air row. The pipeline&#39;s
 status follows the on-air input, and a <a href="#a-standby-input-in-trouble">standby input in trouble</a> adds to it. The &quot;switch in the Backup tab&quot; line and the format difference are
-advice, listed in the hover text and the Overview&#39;s Issues column but not counted as problems.</p>
+advice, listed in the hover text and under the row on the Overview but not counted as problems.</p>
 <p>With backup on, the main encoder publishes to <code>&lt;stream-key&gt;</code> as before and the backup encoder to
 <code>back_&lt;stream-key&gt;</code> (the URLs in the table below with that name in place of the key), each over its
 input&#39;s type, with the same secret (masked as <code>back_••••••••</code>). With backup off <code>back_</code> is refused. The
@@ -287,6 +287,8 @@ from.</p>
 <li>It never switches only because the other input came back: an on-air input that is fine stays.
 When both inputs are down nothing is switched, and the input shows its usual &quot;not
 connected&quot; state.</li>
+<li>It never switches to an input whose last probe failed, such as one you switched away from because
+it lost its video. That input is probed again every 30 s, and the switch is made once a probe passes.</li>
 <li>At most one automatic switch (or failed attempt) per pipeline per minute. When the on-air
 input drops again inside the minute, the switch waits for the minute to end. A switch you make
 yourself is always allowed and is not counted. The bound is kept in memory only: a restart of
@@ -333,8 +335,11 @@ off. In the API these are the pipeline&#39;s <code>video</code> (a file name, or
 the live input it replaces: codec, profile, level, resolution, frame rate, interlacing and each
 audio track&#39;s codec, profile, sample rate and channels. Otherwise the Video tab warns beforehand
 (<code>videoMismatch</code> in the pipeline&#39;s health), and a switch to the video and the switch back are
-each refused until confirmed, then restart the running outputs once. Export the video in the
-encoder&#39;s format.</li>
+each refused until confirmed, then restart the running outputs once. While the video is on
+air, a live input of another type (SRT or RTMP) than the stream carries counts as a difference too.
+Export the video in the encoder&#39;s format.</li>
+<li><strong>Tracks.</strong> The video and its audio tracks are played: all of them on an SRT input type, the
+first on RTMP. Subtitles, a cover image and other tracks are left out.</li>
 <li><strong>Play once</strong> ends with the video: the Switcher puts Main back on air, or Backup when only
 Backup is publishing, by itself. The pipeline log has a <code>video_ended</code> line and the Switcher&#39;s
 History &quot;Video slate.mp4 played to its end; switched to main&quot;. It is not a crash. A file
@@ -422,17 +427,6 @@ only <strong>D</strong> (Drop; L and R show a dash), the packets still missing a
 what actually damages the stream, so it turns amber when it is above zero. A drop on one
 leg does not: the other leg usually delivered the packet. The Overview&#39;s SRT links table
 uses the same figures; the dialog&#39;s detailed rows (the totals since the stream connected) and graphs are cumulative.</p>
-<p>When the SRT server has recorded an error, a <strong>History</strong> button (clock icon, as on an
-output) appears beside the card&#39;s title and opens it (with backup on, the open tab&#39;s input&#39;s). The SRT server keeps only its latest
-error per stream, and keeps it across reconnects, so the card shows the error line
-and turns the button red only while it is unresolved: the stream is up and has not
-forwarded a packet since the error. Once packets flow again, or the stream is idle,
-the line goes away and the error stays in History.</p>
-<p>Because the SRT server forgets that error when the session ends, each new one is also
-written to the pipeline log as &quot;SRT input error: …&quot; (with backup on, after the name of the input). A stream that keeps failing the same
-way (a rejected key retries every few seconds) stays one line, updated to &quot;(seen N
-times over 3 min)&quot; instead of filling the log; N counts the errors a 5 s poll saw, so
-it can be lower than the SRT server&#39;s own retries.</p>
 <p>Whatever the protocol, the pipeline&#39;s log records the encoder&#39;s address each time a
 publisher connects (<code>Publisher: rtmp from &lt;ip&gt;</code>), which is how you tell afterwards
 which encoder was on a key. A bonded input logs its legs instead.</p>
@@ -489,7 +483,8 @@ this server and add them to another one, to set up a second Bunryu without retyp
 <li><strong>Copy configuration</strong> puts the groups, each pipeline with its group, its input
 settings (<code>mainType</code>, <code>backup</code>, <code>backupType</code>, <code>autoSwitch</code>; not which input is on air) and its
 outputs on the clipboard. Stream keys and the <a href="/projects/bunryu/docs/usage/recording/">Record</a> setting are not copied: every pipeline gets its own where it is created.</li>
-<li><strong>Paste configuration</strong> adds what the clipboard has and this server lacks. Groups and
+<li><strong>Paste configuration</strong> adds what the clipboard has and this server lacks, after asking with
+the number of groups, pipelines and outputs. Groups and
 pipelines are matched by name, ignoring case. A pipeline that exists gets the pasted
 outputs it does not have yet (an output whose destination it already uses is skipped, as
 when pasting outputs) and, only if it is in no group, the pasted group; one that is in a
@@ -566,7 +561,8 @@ and recommends 2 s; with a longer interval the pipeline gets a warning alert, an
 preview starts late. Set the encoder&#39;s keyframe interval to 2 s (the commands above
 do). <strong>Preview</strong> plays the input in the dashboard.</p>
 <p>The input is probed once when the publisher connects (and again every 30 s while
-the probe fails). After changing something on the encoder without reconnecting it,
+the probe fails). With backup on both inputs are probed this way, and an input is probed again
+when a switch puts it on air. After changing something on the encoder without reconnecting it,
 press the refresh button next to <strong>probed ... ago</strong> to read the input again. The
 keyframe interval is measured only once per publisher, so the button does not repeat it.</p>
 <p>Whatever is wrong with the input (no audio track, a very low bitrate, an alert) is

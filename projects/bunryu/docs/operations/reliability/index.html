@@ -179,16 +179,13 @@ run that lasted at least 60 s starts the sequence over, so a drop late in a long
 event is retried after about a second. Each wait is shortened by up to a quarter
 at random, so outputs that fail together (a platform ingest blip) do not respawn
 in lockstep.</p>
-<p>Every second the Job runner&#39;s reconcile pass starts (staggered) any output that
-should be running but has no process, no pending retry and no start in progress,
-except one whose start threw. Every 30 s a backstop also looks for outputs in
-that state on a live input and starts them (with an
-<code>job-restarted-by-backstop</code> diagnostics event); an output has to look that
-way on two checks in a row. It is what retries a start that threw. Such a start leaves
-&quot;Start failed: <error>&quot; in the output&#39;s History (shown in red), and a backstop
-start leaves &quot;Watchdog: it should have been running but nothing was starting it; starting it&quot;, each once
+<p>A start that fails before FFmpeg runs (a locked database, no memory to spawn a process)
+is a failed attempt like any other and waits the same way. It leaves
+&quot;Start failed: <error>&quot; in the output&#39;s History (shown in red), once
 until the output spawns again, so a start that keeps failing does not fill the
-history. However a start is triggered (API, retry, health poll or backstop), the
+history. Every second the Job runner&#39;s reconcile pass also starts (staggered) any output
+that should be running but has no process and no pending retry.
+However a start is triggered (API, retry, health poll or reconcile pass), the
 spawn itself refuses to run a second FFmpeg for an output that already has one
 (<code>job-start-skipped</code> event), so overlapping triggers cannot leave an orphaned
 process.</p>
@@ -228,17 +225,17 @@ succeeds:</p>
 <td>Media validation</td>
 <td>Connected RTMP/SRT inputs without a successful probe yet for this publisher</td>
 <td>Immediate probe (staggered across pipelines), then retried every <code>FFPROBE_FAILED_REFRESH_MS</code> (30s) while it keeps failing</td>
-<td>Stops re-probing once a probe succeeds for the current publisher, except for the re-check below; a new probe cycle starts on the next publisher change. Every failed probe is written to diagnostics as <code>media-probe-failed</code> (reason <code>timeout</code>/<code>exit</code>/<code>parse</code>/<code>unusable</code>, elapsed time, exit status, ffprobe stderr tail) and the first failure and the later recovery per publisher are added to the pipeline log (<code>probe_failed</code> / <code>probe_recovered</code>). Input liveness and output recovery do not wait for a valid ffprobe result — ffprobe fills in media/track details when available.</td>
+<td>Stops re-probing once a probe succeeds for the current publisher, except for the re-check below; a new probe cycle starts on the next publisher change. Every failed probe is written to diagnostics as <code>media-probe-failed</code> (reason <code>timeout</code>/<code>exit</code>/<code>parse</code>/<code>unusable</code>, elapsed time, exit status, ffprobe stderr tail) and the first failure and the later recovery per publisher are added to the pipeline log (<code>probe_failed</code> / <code>probe_recovered</code>), with the input named when backup is on. Input liveness and output recovery do not wait for a valid ffprobe result — ffprobe fills in media/track details when available.</td>
 </tr>
 <tr>
-<td>Re-check after an output watchdog</td>
-<td>An input whose last probe passed, when one of its outputs is killed for getting no input data or for a progress stall, or <a href="#output-stopped-moving-forward">stops moving forward</a></td>
-<td>One ffprobe at once, at most one per pipeline per 5 minutes (<code>media-probe-requested</code> with <code>reason: output-watchdog</code>)</td>
+<td>Re-check of a suspect input</td>
+<td>An input whose last probe passed, when one of its outputs is killed for getting no input data or for a progress stall, or <a href="#output-stopped-moving-forward">stops moving forward</a>; or when a switch takes it off the air</td>
+<td>One ffprobe at once, at most one per input per 5 minutes (<code>media-probe-requested</code> with <code>reason: output-watchdog</code>, or <code>left-air</code>)</td>
 <td>An encoder that lost its source (an SDI feed switched off) keeps sending at the same bitrate with nothing decodable, so the connect-time probe stays green. A failing re-check turns the input red and the 30 s retry above watches for its recovery; outputs keep retrying meanwhile. Needs a running output. Why: <a href="/projects/bunryu/docs/reference/design-decisions/#re-probe-an-input-when-an-outputs-watchdog-finds-it-stuck-not-on-a-timer">Re-probe an input when an output&#39;s watchdog finds it stuck</a>.</td>
 </tr>
 <tr>
 <td>Keyframe interval</td>
-<td>Each publisher, once, 60 s after its first successful probe</td>
+<td>Each publisher on air, once, 60 s after its first successful probe</td>
 <td>One more ffprobe that reads the video packets for 12 s, at most 4 at a time (the rest queue)</td>
 <td>Never retried: a failed check is a <code>keyframe-probe-failed</code> diagnostics event and leaves the media state alone. See <a href="#input-keyframe-interval">Input keyframe interval</a>.</td>
 </tr>
@@ -246,14 +243,17 @@ succeeds:</p>
 <p><strong>Control-plane errors.</strong> The health poll and the output watchdog
 each catch errors from their own tick and run again on the next one. They log the
 first failure (and any new error) and a recovery event with the count, not one line
-per tick. An error that escapes everything else is logged as
+per tick. Inside the health poll each pipeline is on its own: one whose check throws gets a
+<code>pipeline-unchecked</code> error alert, keeps its last known input and shows its outputs as they are
+(<code>pipeline-poll-failed</code> / <code>-recovered</code> in the diagnostics), and the others go on. An error that escapes everything else is logged as
 <code>uncaught-exception</code> / <code>unhandled-rejection</code> and the process keeps running, because
 exiting would stop every output. A startup failure is the exception: if the hook or
 dashboard port cannot be bound, the app writes <code>server-start-failed</code> and exits so
 systemd restarts it, instead of running without a dashboard. A diagnostics write
 failure (disk full, directory unwritable) drops and counts events instead of
 crashing; see
-<a href="/projects/bunryu/docs/operations/configuration/">Configuration</a>. On SIGTERM each shutdown step runs on its own,
+<a href="/projects/bunryu/docs/operations/configuration/">Configuration</a>. With the disk full, a restart still starts the outputs and
+signing in still works, for an hour at most at a time; changes fail until there is space. On SIGTERM each shutdown step runs on its own,
 so one that throws cannot stop the others or the exit. An output whose stored History
 cannot be read is treated as having none (logged once as <code>[db] unreadable output History</code>) instead of failing every output listing; its next error
 replaces it.</p>
@@ -305,8 +305,8 @@ inputs. The rules, the same for both servers (<code>services/liveStreams.ts</cod
 other server says never changes what is read or restarts an output. While that server cannot be read, the
 input keeps its last known state: no disconnect line, no restart, no automatic switch. The
 dashboard shows it as not connected, and nothing that reads it is started; what runs is left to
-its watchdogs, which pause. A bonded input&#39;s lost legs stay counted too, until Goryu can be
-read again (or a restarted Goryu forms the group anew).</li>
+its watchdogs, which pause. A bonded input&#39;s lost legs stay counted too, until the encoder
+connects anew and forms another group.</li>
 <li><strong>The other server&#39;s inputs are unaffected.</strong> With SRS down an SRT input stays live and its
 direct outputs run and start; with Goryu down RTMP inputs do.</li>
 <li><strong>A shared encode of an SRT input needs both</strong>, as do the outputs that read it: it pulls from
@@ -373,7 +373,9 @@ Settings is the open view. Key Vault&#39;s answer is read up to 4 KB, only for t
 entries it left out, and an answer that cannot be read never turns an accepted report into
 a failure.</li>
 <li>Nothing is sent before the first health poll after a start, so a restart does not
-show every output as failed.</li>
+show every output as failed. Nor is anything sent once the last health poll is over 60 s old
+(<code>key-vault-health-stale</code>): a report would repeat the old state as if it were current. Key
+Vault then shows the outputs as not sending, and the next poll sends a report at once.</li>
 <li>The link is a setting, never part of start-up: a value that cannot be saved is refused
 when it is typed, and a stored one that cannot be used (the database edited by hand)
 leaves the reports off with <code>key-vault-settings-invalid</code> in the journal and
@@ -547,15 +549,16 @@ its own stop. The diagnostics event <code>rendition-dependents-restarted</code> 
 A deliberate stop does not do this: an idle stop happens only when no reader is
 running, and a restart by the user restarts the readers on purpose (below).</li>
 <li><strong>While the input is down</strong> the encode and its outputs are left running, as for
-direct outputs, and their watchdogs do not act: an output&#39;s watchdog also pauses
+direct outputs, and their watchdogs do not act: the time it is down does not count
+towards the stall time. An output&#39;s watchdog also pauses
 while its shared encode is not ready, because a missing feed is then not that
 output&#39;s fault. An <strong>SRT input</strong> differs: Goryu ends an SRT pull 10 s after the publisher
 has gone, so an encode or a direct output reading such
 an input exits during a longer outage, records it as a failure, and waits for the input
 on the normal retry path. A shorter outage restarts no direct output. One consequence for encodes: SRS closes an RTMP publisher that sends
 nothing for 5 s
-(<code>rtmp: publish timeout 5000ms</code>), so an input outage longer than that makes SRS
-drop the shared encode&#39;s internal publish. The FFmpeg process stays up and fails
+(<code>rtmp: publish timeout 5000ms</code>, checked every 5 s), so an input outage of 5 to 10 s can end
+the shared encode&#39;s internal publish, and a longer one always does. The FFmpeg process stays up and fails
 with <code>Broken pipe</code> when data returns, which restarts it and its outputs (the
 &quot;exits on its own&quot; case above, so each output records &quot;Shared encode … failed: …
 Broken pipe&quot;). Measured with an RTMP input stopped for 40 s: nothing restarted
@@ -715,12 +718,12 @@ the pipeline log; the alert is what makes a pattern visible without reading it.<
 <code>input-keyframe-interval</code>, <code>input-interlaced</code>, <code>input-auto-switched</code>, <code>video-failed</code>, <code>switcher-failing</code>,
 <code>recording-failing</code>, <code>recording-disk-full</code>, <code>standby-input-dropped</code>, <code>standby-input-failing</code>) belong
 to the input itself, so they show on every input, RTMP included: the pipeline&#39;s
-status icon and the Inputs table&#39;s status and Issues column turn to warning (error for
+status icon and the Inputs table&#39;s status and issues line turn to warning (error for
 <code>switcher-failing</code>, <code>recording-failing</code> and <code>recording-disk-full</code>, and for <code>standby-input-dropped</code>
 in its first minute), with the time the alert began. The SRT link-quality alerts (loss, drops, retransmissions,
-belated packets, latency, a bitrate collapse) stay with the SRT input views, and
-they set its status too: it turns to a warning, or an error for 5% or 1000 dropped packets in one 5 s interval, 10% loss, or
-a bitrate down to a fifth. They come from one interval, so each stays in the payload for 30 s
+belated packets, latency) stay with the SRT input views, and
+they set its status too: it turns to a warning, or an error for 5% or 1000 dropped packets in one 5 s interval or
+10% loss. They come from one interval, so each stays in the payload for 30 s
 after it was last raised and the status does not blink with every poll.</p>
 <p>Two of the thresholds follow from what the counters mean. The latency the SRT server reports is
 the one <strong>negotiated</strong> for the connection, the encoder&#39;s setting, so it neither fluctuates
@@ -761,8 +764,7 @@ A switch to or from the <a href="/projects/bunryu/docs/usage/publishing/#video-i
 restart per pipeline per minute, so an encoder that alternates formats cannot start a
 restart storm. A change inside that minute is held back, not dropped: when the minute
 is over, the outputs that started before its publisher are restarted, so they never stay
-on a stale header. An input that disconnects meanwhile drops it, since going live again
-restarts every output.</li>
+on a stale header, also when the input disconnected meanwhile.</li>
 <li>Each change is an <code>input-format-changed</code> diagnostics event (outputs restarted,
 <code>suppressed</code>), and a held-back restart an <code>input-format-deferred-restart</code> event when it
 runs; each is a line in the pipeline log, and a &quot;Restarted: input format changed
@@ -889,9 +891,10 @@ line in the pipeline log (error) and a <code>switcher_recovered</code> line ends
 <code>ffmpeg-exited</code> diagnostics event with the stderr tail. A stop is SIGTERM, then SIGKILL
 after 5 s, and a new process starts only after the old one has exited: a switch is a stop, a
 wait for exit and a start of the one Job, so two of them never share the Switcher stream. An
-input that does not deliver for 10 s ends the process (<code>-rw_timeout</code>), so a dead input does
-not leave it hanging. A start that fails (the process cannot be spawned) is not retried at
-once; the Job&#39;s backstop starts it within about a minute. Its CPU, RAM and bitrate are measured like an output&#39;s, a stall or a high CPU is
+RTMP input that does not deliver for 10 s ends the process (<code>-rw_timeout</code>), and the SRT server
+closes the connection about 10 s after an SRT encoder went away, so a dead input does
+not leave it hanging. A start that fails (the process cannot be spawned) is retried the same
+way, and a switch or a restart by the operator tries it at once. Its CPU, RAM and bitrate are measured like an output&#39;s, a stall or a high CPU is
 the Switcher&#39;s warning (<code>warningReason</code>), and its History is stored like an output&#39;s
 (<code>GET /api/pipelines/:id/switcher/history</code>), so it survives a restart of the server and is
 deleted with the pipeline. The Overview lists it in the Pipeline processes table. Starting and
