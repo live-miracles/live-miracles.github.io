@@ -360,7 +360,8 @@ first, because FFmpeg&#39;s text names the destination. The URL itself is never 
 <li>Shared-encode rows, which Bunryu manages itself, are not reported.</li>
 </ul>
 <p><code>inputs</code> has one entry for every pipeline, also one with no outputs. It is the state of the
-signal coming in, from the same rules as the input&#39;s dot on the dashboard:</p>
+signal coming in, from the same rules as the input&#39;s dot on the dashboard, except for the SRT
+link: of its alerts only packets the input dropped are reported, as a warning.</p>
 <table>
 <thead>
 <tr>
@@ -375,7 +376,7 @@ signal coming in, from the same rules as the input&#39;s dot on the dashboard:</
 <td>Receiving</td>
 </tr>
 <tr>
-<td>Warning (no audio, low bitrate, still probing, an alert about the input)</td>
+<td>Warning (no audio, low bitrate, still probing, an alert about the input, packets the SRT input dropped)</td>
 <td><code>warning</code></td>
 <td>Unstable</td>
 </tr>

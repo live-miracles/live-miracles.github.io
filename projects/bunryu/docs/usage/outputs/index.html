@@ -84,7 +84,7 @@
               <div class="min-w-0"><details class="bg-parchment text-muted caption mb-8 rounded-xl p-4">
               <summary class="text-ink cursor-pointer font-semibold">On this page</summary>
               <ol class="mt-3 space-y-2">
-                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#audio-settings-that-change-by-themselves">Audio settings that change by themselves</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-channel-on-both-sides">One channel on both sides</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#what-paste-accepts">What Paste accepts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#support-bundle">Support bundle</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
+                <li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#destinations">Destinations</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#watch-link">Watch link</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#video-encoding">Video encoding</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#audio">Audio</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#audio-settings-that-change-by-themselves">Audio settings that change by themselves</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#one-channel-on-both-sides">One channel on both sides</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#shared-encodes">Shared encodes</a></li><li class=""><a class="link-quiet hover:text-accent block leading-5 text-ink" href="#running-outputs">Running outputs</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#what-paste-accepts">What Paste accepts</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#overview">Overview</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#status">Status</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#events">Events</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#diagnostic-report">Diagnostic report</a></li><li class="pl-4"><a class="link-quiet hover:text-accent block leading-5 " href="#alert-sound">Alert sound</a></li>
               </ol>
             </details><article class="readme min-w-0"><p>An <strong>output</strong> forwards one pipeline to one destination. Each output is a separate
 FFmpeg process, so a destination that fails or stalls never affects the others.
@@ -584,18 +584,19 @@ connections</strong>: what the
 turned away since the server booted, with the time and the source address (<code>SRC=</code>). At most
 a few lines a minute are written, so it shows who was refused, not how often. It should be
 empty.</p>
-<h3 id="support-bundle">Support bundle</h3>
-<p><strong>Download support bundle</strong>, at the top of Server Logs, saves one <code>.tar.gz</code> for the developers to
+<h3 id="diagnostic-report">Diagnostic report</h3>
+<p><strong>Download diagnostic report</strong>, at the top of Server Logs, saves one <code>.tar.gz</code> for the developers to
 explain a failure: the diagnostics, the logs of the dashboard, SRS, Goryu and the kernel, the
 pipelines and outputs with their Histories and pipeline logs, a snapshot of the server
 and the last 24 hours of its CPU, memory and network and of the SRT links&#39; losses
-(<a href="/projects/bunryu/docs/reference/api/#support-bundle">full contents</a>). It can be downloaded while streams
-run (<a href="/projects/bunryu/docs/operations/reliability/#support-bundle">how they are protected</a>).</p>
+(<a href="/projects/bunryu/docs/reference/api/#diagnostic-report">full contents</a>). It can be downloaded while streams
+run (<a href="/projects/bunryu/docs/operations/reliability/#diagnostic-report">how they are protected</a>).</p>
 <p><strong>It is not redacted: it holds stream keys and passwords. Send it privately to the developers,
 never post it publicly</strong> or attach it to an issue (<a href="/projects/bunryu/docs/operations/security/">Security</a>).</p>
-<p>The button stays disabled while the bundle is prepared (up to about a minute) and downloaded;
-closing or reloading the page cancels it. Only one bundle is prepared at a time. A download that
-breaks off saves nothing: press the button again.</p>
+<p>It is an ordinary download: the browser shows its progress and keeps it going if you leave the
+page. Preparing can take up to about a minute before it appears there. Only one report is
+prepared at a time, so a second download started meanwhile fails. If a download fails, start it
+again.</p>
 <h3 id="alert-sound">Alert sound</h3>
 <p>The dashboard beeps for 5 s when something goes wrong that needs attention: an output
 crashes or is restarted by a watchdog, an input goes offline while its outputs are

@@ -124,8 +124,8 @@ and the dashboard keep FFmpeg&#39;s stderr as-is, including full
 destination URLs, stream keys and SRT passphrases. They are private to the
 server and its operators; redact before copying any of it into a commit or
 issue.</li>
-<li><strong>A support bundle is a secret:</strong> any signed-in user can download one from Server Logs
-(<a href="/projects/bunryu/docs/reference/api/#support-bundle">what it holds</a>): the logs above, every stream key
+<li><strong>A diagnostic report is a secret:</strong> any signed-in user can download one from Server Logs
+(<a href="/projects/bunryu/docs/reference/api/#diagnostic-report">what it holds</a>): the logs above, every stream key
 and destination URL, and the SRT passphrase in FFmpeg command lines. Its filename says so.
 Send it privately to the developers, never attach it to an issue. The password hash,
 sessions, the Key Vault secret, the config files and process environments are not in it. If

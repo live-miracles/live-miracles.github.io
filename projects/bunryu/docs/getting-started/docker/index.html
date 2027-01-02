@@ -162,7 +162,7 @@ so the dashboard&#39;s publish URLs are correct.</li>
 variable must be the same, or the dashboard&#39;s publish URLs are wrong. Editing
 <code>/data/srs.conf</code> has no effect: it is written again on every start.</li>
 <li><strong>Limitations</strong>: the dashboard&#39;s SRS/Goryu/app log viewers read journald, so
-they are empty in Docker; use <code>docker logs bunryu</code>. A support bundle
+they are empty in Docker; use <code>docker logs bunryu</code>. A diagnostic report
 lacks those logs too, and the system parts whose command the image does not have; its
 manifest lists what is missing. The version panel
 shows the commit as <code>unknown</code>. Goryu needs UDP port 10081

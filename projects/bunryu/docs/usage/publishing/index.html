@@ -439,17 +439,16 @@ the leg has stayed healthy for 30 s. A plain SRT input is logged the same way as
 at most 4 such lines a minute are kept per pipeline; the number hidden is added to the
 next line, and every change is in the diagnostics.</p>
 <h2 id="pipeline-buttons">Pipeline buttons</h2>
-<p>Hover a pipeline in the sidebar to show its <strong>Log</strong> (clock icon: input online and offline,
+<p>The header of the selected pipeline ends with its <strong>Log</strong> (clock icon: input online and offline,
 probe results, legs joining or leaving), <strong>Edit</strong> (name, group, <a href="#input-type">input type</a>, <a href="#video-input">backup and video input</a>, <a href="/projects/bunryu/docs/usage/recording/">recording split</a>)
-and <strong>Delete</strong> buttons. Delete is greyed out while any of its outputs is running. A touch
-screen does not show them.</p>
+and <strong>Delete</strong> buttons. Delete is greyed out while any of its outputs is running.</p>
 <h2 id="pipeline-groups">Pipeline groups</h2>
 <p>Groups fold related pipelines together in the sidebar. Everything is done in the sidebar,
 and each change is saved at once:</p>
 <ul>
 <li><strong>Add:</strong> the folder button beside <strong>+</strong> at the top of the list asks for a name.</li>
-<li><strong>Rename or delete:</strong> the pencil and bin on a group&#39;s header (shown on hover; a touch
-screen does not show them). Deleting a group deletes the pipelines in it and their outputs,
+<li><strong>Rename or delete:</strong> the pencil and bin on a group&#39;s header (shown on hover, and always
+on a touch screen). Deleting a group deletes the pipelines in it and their outputs,
 and asks first, listing them. As for deleting one pipeline, it is refused while any of
 those pipelines has an output that is not stopped: stop those outputs, or drag the pipeline
 into another group, first.</li>
